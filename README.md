@@ -60,6 +60,7 @@ Chess Roguelike installs like an app: its own icon, full screen, no browser bar,
 This is a playtest and every message is read. Press the **feedback** button beside the board in the game, or [open an issue](https://github.com/LazyCodey314/chess-ii/issues/new/choose) (bug report or idea).
 
 ## What's new
+- **6.1.0**: A new painted menu, a carved tabletop map with 15 totems, a random boss with a unique ability in Acts 1 and 2, nine new boss arenas, a hustler you can really play for a bet, 11 piece sets, 24 icons, 23 trophies, nine songs and a new app icon.
 - **6.0.0**: Every boss has a home arena, a redrawn park, your own piece walking the map, a starting power, 16 events with real stakes, 18 painted boards, 28 banners, rebalanced Adventure, and progress that survives closing the page.
 - **5.9.0**: All rivals redrawn as illustrated portraits, Ascension banners and frames in oak, silver, gold, roses and crystal, and new faces for Burrito Hank and XDD.
 - **5.8.1**: Opponents hold real conversations, and Leafy Roseman's garden is redrawn with lifelike roses and leaves.
@@ -99,5 +100,5 @@ This is a playtest and every message is read. Press the **feedback** button besi
 
 ## Credits
 - Engine: Stockfish compiled to WebAssembly (stockfish.js by Nathan Rugg), GPLv3. See [`licenses/`](licenses/NOTICE.txt).
-- Pieces via Lichess: Cburnett (GPLv2+), Merida (GPLv2+), Chessnut (Apache 2.0), Fantasy (MIT).
+- Pieces via Lichess: Cburnett (GPLv2+), Merida (GPLv2+), Chessnut (Apache 2.0), Fantasy, Celtic and Spatial by Maurizio Monge (MIT), RhosGFX (CC0), Papercut by Nikolay Anzarov (CC BY 4.0). The painted sets are made from these; see the notice.
 - Music: Makai-symphony, MUSIC4VIDEO.

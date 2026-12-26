@@ -8,10 +8,16 @@ Piece sets (via Lichess, https://github.com/lichess-org/lila/tree/master/public/
   Cburnett - Colin M.L. Burnett, GPLv2+
   Merida - Armando Hernandez Marroquin, GPLv2+
   Chessnut - Alexis Luengas, Apache 2.0
-  Fantasy - Maurizio Monge, MIT
+  Fantasy, Celtic, Spatial - Maurizio Monge, MIT (https://github.com/maurimo/chess-art)
+  Terracotta - RhosGFX (https://rhosgfx.itch.io), CC0 1.0
+  Paper Cut - Nikolay Anzarov (https://nikoichu.itch.io), CC BY 4.0
+  Painted sets, re-shaded in new materials for this game (licenses/painted-pieces.py makes them):
+    Carved Wood and Brass & Iron from Celtic (MIT); Sea Glass and Jade & Ruby from Spatial (MIT);
+    Marble and Rose & Wine from Papercut (CC BY 4.0, changed: new colours, light and texture); Amethyst from Merida (GPLv2+)
 
 Music: Makai-symphony, MUSIC4VIDEO (credited in the game's menu).
   HoliznaCC0 - "City In The Rearview", "Puppy Love", "Sleep", "Dancing"; CleytonKauffman - "Buy Something!". TAD - "Vampire's Piano" (rearranged). Published on OpenGameArt under CC0 1.0, cut into loops for this game.
+  Komiku (Loyalty Freak Music) - "I'm on a boat !", "Quiet Saturday", "A maze that smells fruits", "Shoe shop", "Road 4 Fight", "Frozen Jungle", "Chill Out Theme"; IndieDevs - "Dark Forest Waltz"; jomusic - "Forgotten Shrine in the Forest". Published on OpenGameArt under CC0 1.0, cut into loops for this game.
 
 Sound effects: Kenney (kenney.nl), SFX Kit by Wyzowl, and recordings shared on OpenGameArt and Freesound, all CC0 1.0.
   "Unlock game notification" - Mixkit, Mixkit Sound Effects Free License (https://mixkit.co/license/#sfxFree).
