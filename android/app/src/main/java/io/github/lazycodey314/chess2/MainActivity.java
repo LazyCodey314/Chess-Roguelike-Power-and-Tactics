@@ -29,7 +29,7 @@ import android.webkit.WebViewClient;
 /** Chess Roguelike for Android: the live game in a full-screen WebView. Game updates arrive with the website; app updates are offered in-app by Updater. */
 public class MainActivity extends Activity {
   static final String HOST = "lazycodey314.github.io";
-  static final String HOME = "https://" + HOST + "/chess-ii/play/";
+  static final String HOME = "https://" + HOST + "/Chess-Roguelike-Power-and-Tactics/play/";
   static final int BG = 0xFF141A16;                     // matches the game's dark UI (#141a16)
   /** Shown when the game can't load at all (no connection and nothing cached yet). Retry asks the app to reload the live game. */
   static final String OFFLINE = "<!DOCTYPE html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'>"

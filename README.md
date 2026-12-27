@@ -2,16 +2,16 @@
 <h1 align="center">Chess Roguelike: Powers &amp; Tactics</h1>
 <p align="center"><b>Chess with superpowers.</b> Freeze, Detonate, Double Move. Quick Match a random opponent online, play Pass &amp; Play on one phone, climb a 20-rival campaign or survive a three-act roguelike.</p>
 <p align="center">
-  <a href="https://lazycodey314.github.io/chess-ii/play/"><b>▶ Play free in your browser</b></a> ·
-  <a href="https://lazycodey314.github.io/chess-ii/play/?pvp">⚡ Quick Match</a> ·
-  <a href="https://lazycodey314.github.io/chess-ii/play/?daily">📅 Today's Daily Challenge</a> ·
+  <a href="https://lazycodey314.github.io/Chess-Roguelike-Power-and-Tactics/play/"><b>▶ Play free in your browser</b></a> ·
+  <a href="https://lazycodey314.github.io/Chess-Roguelike-Power-and-Tactics/play/?pvp">⚡ Quick Match</a> ·
+  <a href="https://lazycodey314.github.io/Chess-Roguelike-Power-and-Tactics/play/?daily">📅 Today's Daily Challenge</a> ·
   <a href="#-android-and-iphone">📱 Android &amp; iPhone</a> ·
-  <a href="https://lazycodey314.github.io/chess-ii/">Website</a>
+  <a href="https://lazycodey314.github.io/Chess-Roguelike-Power-and-Tactics/">Website</a>
 </p>
 <p align="center">
-  <a href="https://github.com/LazyCodey314/chess-ii/releases/download/android/Chess-II-Android.apk"><img alt="Download for Android" height="44" src="https://img.shields.io/badge/%F0%9F%93%B1%20Download%20for%20Android-APK-3fae5a?style=for-the-badge"></a>
+  <a href="https://github.com/LazyCodey314/Chess-Roguelike-Power-and-Tactics/releases/download/android/Chess-II-Android.apk"><img alt="Download for Android" height="44" src="https://img.shields.io/badge/%F0%9F%93%B1%20Download%20for%20Android-APK-3fae5a?style=for-the-badge"></a>
   &nbsp;
-  <a href="https://lazycodey314.github.io/chess-ii/play/"><img alt="Play in your browser" height="44" src="https://img.shields.io/badge/%E2%96%B6%20Play-in%20your%20browser-d9a441?style=for-the-badge"></a>
+  <a href="https://lazycodey314.github.io/Chess-Roguelike-Power-and-Tactics/play/"><img alt="Play in your browser" height="44" src="https://img.shields.io/badge/%E2%96%B6%20Play-in%20your%20browser-d9a441?style=for-the-badge"></a>
 </p>
 <p align="center">
   <img alt="Free" src="https://img.shields.io/badge/price-free-d9a441">
@@ -28,9 +28,9 @@ Regular chess, but you bring **powers** into the match. Freeze an attacker, shie
 ## Play with friends
 | | |
 |---|---|
-| ⚡ **[Quick Match](https://lazycodey314.github.io/chess-ii/play/?pvp)** | One tap and you're paired with a random opponent online. Live clock, chat and powers. |
-| 🔗 **[Private room](https://lazycodey314.github.io/chess-ii/play/?pvp)** | Make a room and send the code or link. Draft, random or mirrored powers. |
-| 👥 **[Pass & Play](https://lazycodey314.github.io/chess-ii/play/)** | Two players, one device, powers on. The board turns for each player. |
+| ⚡ **[Quick Match](https://lazycodey314.github.io/Chess-Roguelike-Power-and-Tactics/play/?pvp)** | One tap and you're paired with a random opponent online. Live clock, chat and powers. |
+| 🔗 **[Private room](https://lazycodey314.github.io/Chess-Roguelike-Power-and-Tactics/play/?pvp)** | Make a room and send the code or link. Draft, random or mirrored powers. |
+| 👥 **[Pass & Play](https://lazycodey314.github.io/Chess-Roguelike-Power-and-Tactics/play/)** | Two players, one device, powers on. The board turns for each player. |
 
 ## Modes
 | Mode | What it is |
@@ -52,14 +52,15 @@ In the game, press **?** (or **H**) to see exactly what each power in your match
 
 ## 📱 Android and iPhone
 Chess Roguelike installs like an app: its own icon, full screen, no browser bar, and it works offline.
-- **Android app (APK, under 1 MB, Android 7+):** [download Chess-II-Android.apk](https://github.com/LazyCodey314/chess-ii/releases/download/android/Chess-II-Android.apk) on your phone and open it. If Android asks, allow installs from your browser. The app always runs the latest version of the game, and **updates itself**: when a new app version is out it asks once and installs in a tap.
-- **Android, no download:** open the [game](https://lazycodey314.github.io/chess-ii/play/) in **Chrome**, tap **📱 Install on Android** at the bottom of the menu (or ⋮ → **Install app**).
+- **Android app (APK, under 1 MB, Android 7+):** [download Chess-II-Android.apk](https://github.com/LazyCodey314/Chess-Roguelike-Power-and-Tactics/releases/download/android/Chess-II-Android.apk) on your phone and open it. If Android asks, allow installs from your browser. The app always runs the latest version of the game, and **updates itself**: when a new app version is out it asks once and installs in a tap.
+- **Android, no download:** open the [game](https://lazycodey314.github.io/Chess-Roguelike-Power-and-Tactics/play/) in **Chrome**, tap **📱 Install on Android** at the bottom of the menu (or ⋮ → **Install app**).
 - **iPhone / iPad:** open it in **Safari** → Share → **Add to Home Screen**.
 
 ## Feedback
-This is a playtest and every message is read. Press the **feedback** button beside the board in the game, or [open an issue](https://github.com/LazyCodey314/chess-ii/issues/new/choose) (bug report or idea).
+This is a playtest and every message is read. Press the **feedback** button beside the board in the game, or [open an issue](https://github.com/LazyCodey314/Chess-Roguelike-Power-and-Tactics/issues/new/choose) (bug report or idea).
 
 ## What's new
+- **6.1.5**: The game has a new web address.
 - **6.1.4**: Bosses fight with normal powers only, no abilities. The map is ready right after a battle, and 9 bugs are fixed.
 - **6.1.3**: A new icon, the Dead King.
 - **6.1.2**: Freezes and shields no longer cancel each other. Fairer boss cooldowns.
@@ -75,7 +76,7 @@ This is a playtest and every message is read. Press the **feedback** button besi
 - **5.7.1**: New steel knight app icon, a realistic sword-and-shield victory, cleaner and more varied portraits, glowing armed powers.
 - **5.7.2**: Hidden power combos, the unmasking, a Daily Run, power puzzles, win clips for TikTok, veterans, Ascension boards and pieces.
 - **5.5.1**: New gold logo with the knight icon, in the game, on the website and on the links page.
-- **5.5.0**: New name, Chess Roguelike: Powers & Tactics, and a links page at [/links](https://lazycodey314.github.io/chess-ii/links/).
+- **5.5.0**: New name, Chess Roguelike: Powers & Tactics, and a links page at [/links](https://lazycodey314.github.io/Chess-Roguelike-Power-and-Tactics/links/).
 - **5.4.3**: Hand-drawn Adventure maps: a pond, a rose fountain and a dark pine forest, scenery that stays off your route.
 - **5.4.2**: Clear power icons, rose garden boss arena, Champion of the Park finale, smoother pieces.
 - **5.4**: Play with friends: Quick Match a random online opponent in one tap, Pass &amp; Play with powers on one phone, louder and punchier sound, a new phone layout with a bottom bar, victory slams and shareable win cards. The Android app gets a proper "No connection" screen with a Retry button.

@@ -17,7 +17,7 @@
         <action android:name="android.intent.action.VIEW" />
         <category android:name="android.intent.category.DEFAULT" />
         <category android:name="android.intent.category.BROWSABLE" />
-        <data android:scheme="https" android:host="lazycodey314.github.io" android:pathPrefix="/chess-ii" />
+        <data android:scheme="https" android:host="lazycodey314.github.io" android:pathPrefix="/Chess-Roguelike-Power-and-Tactics" />
       </intent-filter>
     </activity>
   </application>

@@ -8,8 +8,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Chess Roguelike: Powers &amp; Tactics">
 <meta property="og:description" content="Freeze, Detonate, Double Move. 30 powers, 20 rivals, a final boss and a roguelike mode. Free in your browser.">
-<meta property="og:url" content="https://lazycodey314.github.io/chess-ii/">
-<meta property="og:image" content="https://lazycodey314.github.io/chess-ii/media/cover.jpg">
+<meta property="og:url" content="https://lazycodey314.github.io/Chess-Roguelike-Power-and-Tactics/">
+<meta property="og:image" content="https://lazycodey314.github.io/Chess-Roguelike-Power-and-Tactics/media/cover.jpg">
 <meta property="og:image:width" content="630"><meta property="og:image:height" content="500">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#141a16">
@@ -5121,8 +5121,12 @@ const Coach = (() => {
 const TYPE_CH = ' PNBRQK';
 
 // ---------- version + changelog ----------
-const VERSION = '6.1.4';
+const VERSION = '6.1.5';
 const CHANGELOG = [
+  { v: '6.1.5', date: '27 Dec 2026', title: 'A new address', items: [
+    'The game has moved to lazycodey314.github.io/Chess-Roguelike-Power-and-Tactics. Your progress comes with you',
+    'Share links, pictures and the Android app all point to the new address',
+  ] },
   { v: '6.1.4', date: '27 Dec 2026', title: 'Fair Bosses', items: [
     'Bosses have no abilities any more. They have powers, the same ones you can own, with the same cooldowns, one a turn. That is all they have',
     'Every opponent has powers that work together, and more of them the deeper you go. The camp lists a boss\'s powers with their cooldowns',
@@ -5264,7 +5268,7 @@ const CHANGELOG = [
   ] },
   { v: '5.5.0', date: '25 Dec 2026', title: 'A new name', items: [
     'The game has a new name: Chess Roguelike: Powers & Tactics. Same game, same link, same saves',
-    'One page with every link: play the game, the YouTube channel, TikTok and the Android app, at lazycodey314.github.io/chess-ii/links',
+    'One page with every link: play the game, the YouTube channel, TikTok and the Android app, at lazycodey314.github.io/Chess-Roguelike-Power-and-Tactics/links',
     'YouTube buttons now open the channel',
   ] },
   { v: '5.4.3', date: '25 Dec 2026', title: 'A map worth reading', items: [
@@ -5450,7 +5454,7 @@ const CHANGELOG = [
     'Trophies: 24 achievements across every mode (Speedrun, Regicide, Deicide, Duelist, Hat Trick…), with your lifetime stats in the new Trophies tab and an unlock card at the end of a game',
     'Long tips now wrap on phones instead of running off the screen'] },
   { v: '4.8', date: '19 Dec 2026', title: 'A new home page and a smoother app', items: [
-    'Chess Roguelike has a proper website now: lazycodey314.github.io/chess-ii shows the modes, the powers and how to install it; the game itself lives at /play/',
+    'Chess Roguelike has a proper website now: lazycodey314.github.io/Chess-Roguelike-Power-and-Tactics shows the modes, the powers and how to install it; the game itself lives at /play/',
     'Daily Challenge links (from the share button) open today\'s challenge straight away',
     'Installed app on Android: the Back button closes panels and returns to the menu instead of quitting; sound pauses when you switch apps; no accidental zoom or pull-to-refresh; nothing hides behind the camera notch',
     'First powers game: a quick tip shows how to use a power',
@@ -5467,7 +5471,7 @@ const CHANGELOG = [
     'The website version loads about 6x faster: music now streams in per opponent instead of all at once'] },
   { v: '4.5', date: '19 Dec 2026', title: 'Phones, tablets and a fairer Double Move', items: [
     'Share your wins: a "Share this win" button on the victory screen copies a challenge for your friends (or opens your phone\'s share sheet)',
-    'Chess Roguelike now has a home on the web: https://lazycodey314.github.io/chess-ii/ (links show a preview card when shared)',
+    'Chess Roguelike now has a home on the web: https://lazycodey314.github.io/Chess-Roguelike-Power-and-Tactics/ (links show a preview card when shared)',
     'Chess Roguelike now plays properly on phones and tablets: the board fills the screen, the menu stacks into one column and the speech bubbles no longer squash beside the clock',
     'Double Move reworked: move one piece twice in a row, and the second step cannot capture. In test games the old version won 94% of the time; the new one sits with the other powers',
     'First-time players get a short welcome that explains Campaign, Powers and Adventure',
@@ -9538,7 +9542,7 @@ let installEvt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#installWrap').hidden = false; });
 window.addEventListener('appinstalled', () => { installEvt = null; $('#installWrap').hidden = true; toast('Chess Roguelike is installed. Find the knight icon on your home screen', 2600); });
 // v4.13: one clear "Get the app" place (Board tab, a banner on phones, the footer link)
-const APK_URL = 'https://github.com/LazyCodey314/chess-ii/releases/download/android/Chess-II-Android.apk';
+const APK_URL = 'https://github.com/LazyCodey314/Chess-Roguelike-Power-and-Tactics/releases/download/android/Chess-II-Android.apk';
 const IN_APP = /Chess2Android/.test(navigator.userAgent), IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
 const AS_APP = (() => { try { return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || !!navigator.standalone; } catch (e) { return false; } })();
 function getApp() {
@@ -9707,7 +9711,7 @@ $('#bFeedback').onclick = openFeedback;
 document.getElementById('bStats') && (document.getElementById('bStats').onclick = () => Stats.open());
 document.getElementById('mStats') && (document.getElementById('mStats').onclick = () => Stats.open());
 $('#bFeedback2').onclick = openFeedback;
-const SITE_URL = 'https://lazycodey314.github.io/chess-ii/';
+const SITE_URL = 'https://lazycodey314.github.io/Chess-Roguelike-Power-and-Tactics/';
 function shareText() {
   const ch = botChar(), foe = isGod() ? 'the Machine God' : `${ch.name} (${botLabel()[1]})`;
   const mine = (G.myPowers || []).filter(k => POWERS[k]).map(k => POWERS[k].name);
@@ -9741,7 +9745,7 @@ async function shareCard() {
   x.textAlign = 'left'; { const gr = x.createLinearGradient(0, H - 205, 0, H - 140); gr.addColorStop(0, '#fff1c2'); gr.addColorStop(.5, '#f2c86b'); gr.addColorStop(1, '#b9822a'); x.fillStyle = gr; }
   x.font = '900 58px Cinzel, Georgia, serif'; x.fillText('CHESS ROGUELIKE', 260, H - 150);
   x.fillStyle = '#eadfc3'; x.font = '700 30px Cinzel, Georgia, serif'; if ('letterSpacing' in x) x.letterSpacing = '6px'; x.fillText('POWERS & TACTICS', 262, H - 100); if ('letterSpacing' in x) x.letterSpacing = '0px';
-  x.fillStyle = '#cfe3d5'; x.font = '600 30px system-ui, sans-serif'; x.fillText('lazycodey314.github.io/chess-ii', 260, H - 56);
+  x.fillStyle = '#cfe3d5'; x.font = '600 27px system-ui, sans-serif'; x.fillText('lazycodey314.github.io/Chess-Roguelike-Power-and-Tactics', 260, H - 56, 780);
   return await new Promise(r => { try { c.toBlob(b => r(b), 'image/png'); } catch (e) { r(null); } });
 }
 $('#eShare').onclick = async () => {
@@ -9818,7 +9822,7 @@ const WinClip = (() => {
       x.fillStyle = 'rgba(0,0,0,.4)'; x.fillRect(0, H - 170, W, 170);
       if (icon) { x.save(); x.beginPath(); x.roundRect(60, H - 140, 100, 100, 24); x.clip(); x.drawImage(icon, 60, H - 140, 100, 100); x.restore(); }
       x.textAlign = 'left'; x.fillStyle = '#fbeed0'; x.font = '800 32px system-ui, sans-serif'; x.fillText('Chess with superpowers', 182, H - 96);
-      x.fillStyle = '#cfe3d5'; x.font = '600 24px system-ui, sans-serif'; x.fillText('Play free: lazycodey314.github.io/chess-ii', 182, H - 58); x.textAlign = 'center';
+      x.fillStyle = '#cfe3d5'; x.font = '600 19px system-ui, sans-serif'; x.fillText('lazycodey314.github.io/Chess-Roguelike-Power-and-Tactics', 182, H - 58, 512); x.textAlign = 'center';
     }
     // the hit: the king flies off, sparks, a shockwave (d = ms since the blow)
     function drawHit(d, fb, fa, target) {

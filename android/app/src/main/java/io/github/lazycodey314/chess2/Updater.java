@@ -38,9 +38,9 @@ import java.util.TimeZone;
  * The game itself is the live website, so game updates never need a new APK.
  */
 final class Updater {
-  static final String API = "https://api.github.com/repos/LazyCodey314/chess-ii/releases/tags/android";
+  static final String API = "https://api.github.com/repos/LazyCodey314/Chess-Roguelike-Power-and-Tactics/releases/tags/android";
   static final String ASSET = "Chess-II-Android.apk";
-  static final String FALLBACK = "https://github.com/LazyCodey314/chess-ii/releases/download/android/" + ASSET;
+  static final String FALLBACK = "https://github.com/LazyCodey314/Chess-Roguelike-Power-and-Tactics/releases/download/android/" + ASSET;
   static final String ACTION_STATUS = "io.github.lazycodey314.chess2.INSTALL_STATUS";
   static final long CHECK_EVERY = 30 * 60 * 1000L;      // at most one check per 30 minutes
   static final long SNOOZE = 12 * 60 * 60 * 1000L;      // "Later" hides that update for 12 hours
