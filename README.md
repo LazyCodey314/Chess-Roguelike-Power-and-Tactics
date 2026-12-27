@@ -60,10 +60,11 @@ Chess Roguelike installs like an app: its own icon, full screen, no browser bar,
 This is a playtest and every message is read. Press the **feedback** button beside the board in the game, or [open an issue](https://github.com/LazyCodey314/chess-ii/issues/new/choose) (bug report or idea).
 
 ## What's new
+- **6.1.4**: Bosses fight with normal powers only, no abilities. The map is ready right after a battle, and 9 bugs are fixed.
 - **6.1.3**: A new icon, the Dead King.
 - **6.1.2**: Freezes and shields no longer cancel each other. Fairer boss cooldowns.
 - **6.1.1**: Fixed opponents freezing in boss fights and the totem picker in the menu. New flat icon. Play and Fight always stay on screen.
-- **6.1.0**: A new painted menu, a carved tabletop map with 15 totems, a random boss with a unique ability in Acts 1 and 2, nine new boss arenas, a hustler you can really play for a bet, 11 piece sets, 24 icons, 23 trophies, nine songs and a new app icon.
+- **6.1.0**: A new painted menu, a carved tabletop map with 15 totems, a random boss in Acts 1 and 2, nine new boss arenas, a hustler you can really play for a bet, 11 piece sets, 24 icons, 23 trophies, nine songs and a new app icon.
 - **6.0.0**: Every boss has a home arena, a redrawn park, your own piece walking the map, a starting power, 16 events with real stakes, 18 painted boards, 28 banners, rebalanced Adventure, and progress that survives closing the page.
 - **5.9.0**: All rivals redrawn as illustrated portraits, Ascension banners and frames in oak, silver, gold, roses and crystal, and new faces for Burrito Hank and XDD.
 - **5.8.1**: Opponents hold real conversations, and Leafy Roseman's garden is redrawn with lifelike roses and leaves.

@@ -2152,7 +2152,7 @@ body { --bfull: var(--board); }
 .map-scroll { flex: 1; overflow: hidden auto; background: #120b06; scrollbar-color: #6b4a26 #120b06; }
 .map-sheet { position: relative; width: 100%; overflow: hidden; background: #4a4a2c; } .map-sheet.a2 { background: #1d231a; }
 .map-sheet::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 46px 8px rgba(10,6,2,.75), inset 0 0 0 1px rgba(0,0,0,.6); }
-.map-land { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .35s ease-out; } .map-land.on { opacity: 1; }
+.map-land { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .12s ease-out; } .map-land.on { opacity: 1; }
 .pmap { position: relative; display: block; width: 100%; height: 100%; }
 .pmap .pm-night, .pmap .pm-fog, .pmap .walker { pointer-events: none; }
 .pmap .path { fill: none; stroke: #3b2614; stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: .1 9; opacity: .78; } .pmap.a2 .path { stroke: #e6cf9a; opacity: .5; }
@@ -2178,9 +2178,6 @@ body { --bfull: var(--board); }
 .tt .spr { width: 100%; max-width: 96px; aspect-ratio: 1; margin-bottom: -4px; filter: drop-shadow(0 3px 3px rgba(0,0,0,.5)); } .tt b { font-size: 13px; line-height: 1.15; } .tt small { font-size: 11px; line-height: 1.2; color: var(--muted); }
 .tt:hover:not(:disabled) { transform: translateY(-2px); border-color: rgba(242,200,107,.6); } .tt.on { border-color: #f2c86b; box-shadow: 0 0 0 1px #f2c86b, 0 0 18px rgba(242,200,107,.22); } .tt:disabled { cursor: default; } .tt:disabled .spr { filter: brightness(.28) saturate(.3); }
 .adv-ev.totems { width: min(680px, calc(100vw - 20px)); } @media (max-width: 640px) { .tt-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-/* what makes a boss a boss */
-.spec { display: flex; flex-direction: column; gap: 2px; margin: 8px 0 4px; padding: 8px 12px; border-left: 3px solid #e0533c; border-radius: 0 10px 10px 0; background: rgba(224,83,60,.12); text-align: left; } .spec b { font: 700 15px Cinzel, Georgia, serif; color: #ffb59a; } .spec span { font-size: 13px; line-height: 1.35; }
-.boss-cut .spec { max-width: 420px; margin: 10px auto; text-align: center; border-left: 0; border-radius: 10px; } .hud-spec { padding: 2px 8px; border-radius: 8px; background: rgba(224,83,60,.2); color: #ffc4ae; font-size: 12px; } .hud-spec b { color: inherit; }
 .adv-ev .tt { background: radial-gradient(80% 60% at 50% 45%, rgba(255,250,232,.85), rgba(120,84,40,.14)); border-color: rgba(90,60,25,.3); } .adv-ev .tt small { color: #6b5231; } .adv-ev .tt-set { color: #7a4a18; } .adv-ev .tt.on { border-color: #a8281f; box-shadow: 0 0 0 1px #a8281f, 0 4px 14px rgba(90,40,10,.3); }
 
 /* =====================================================================
@@ -3204,7 +3201,7 @@ function ENGINE() {
       this.sh = this.sh.slice(); this.fz = this.fz.slice();
       const gone = q => this.dropMarks(q);
       const k = m.power;
-      const combo = COMBOS[k] && COMBOS[k].when(this, m) ? COMBOS[k] : null;   // read the board before the power lands
+      const combo = COMBOS[k] && this.rules.plain !== us && COMBOS[k].when(this, m) ? COMBOS[k] : null;   // read the board before the power lands
       if (k === 'sac') { b[m.a] = 0; gone(m.a); }
       else if (k === 'shield') this.sh[m.a] = 1;   // v4.18: one enemy turn
       else if (k === 'freeze') this.fz[m.a] = 2;
@@ -3298,7 +3295,7 @@ function ENGINE() {
       if (k === 'pass') return true;
       if (k === 'sac') return own(m.a) && (b[m.a] & 7) !== K;
       if (k === 'shield') return own(m.a);
-      if (k === 'freeze') return m.a >= 0 && m.a < 64 && b[m.a] && (b[m.a] >> 3) === them && ((b[m.a] & 7) !== K || lone(them));
+      if (k === 'freeze') return m.a >= 0 && m.a < 64 && b[m.a] && (b[m.a] >> 3) === them && (b[m.a] & 7) !== K && b.some((p, q) => p && q !== m.a && (p >> 3) === them && !this.fz[q]);
       if (k === 'royal') { const ks = this.kings[us];   // v4.16: the king may land on and take an enemy pawn, knight or bishop (not a shielded one)
         if (ks < 0 || this.fz[ks] || m.a < 0 || m.a > 63 || !KNIGHT[ks].includes(m.a)) return false;
         return !b[m.a] || ((b[m.a] >> 3) === them && (b[m.a] & 7) <= B && !this.sh[m.a]); }
@@ -3416,7 +3413,10 @@ function ENGINE() {
     }
 
     legal() {
-      if (this.rules.kingCapture) return this.pseudo();   // Powers mode: moving into check is allowed (the king can be taken)
+      if (this.rules.kingCapture) {   // Powers mode: moving into check is allowed (the king can be taken)
+        const list = this.pseudo(); if (list.length || !this.fz.some((f, q) => f && this.b[q] && (this.b[q] >> 3) === this.turn)) return list;
+        const ice = this.fz; this.fz = new Int8Array(64); const free = this.pseudo(); this.fz = ice; return free;   // ice never ends a game: a side that is frozen solid breaks out
+      }
       const out = [], us = this.turn;
       for (const m of this.pseudo()) {
         this.make(m);
@@ -4011,6 +4011,7 @@ function AI(E) {
 
   // opts: { rating, style, time, powers: [ready power ids] }  →  { move, score, depth, nodes, actions?, power? }
   function think(pos, opts = {}) {
+    const tag = (opts.style || 'balanced') + pos.turn; if (styleTag !== tag) { ttKey.fill(0); styleTag = tag; }   // what one player worked out is never read by another
     if (opts.powers && opts.powers.length && pos.rules.kingCapture) {
       const L = opts.cfg || strengthFor(opts.rating || 1200);
       W = STYLES[opts.style] || STYLES.balanced; BOT = pos.turn; qsLimit = L.qs;
@@ -4025,7 +4026,6 @@ function AI(E) {
   function thinkMove(pos, opts = {}) {
     const L = opts.cfg || strengthFor(opts.rating || 1200);
     W = STYLES[opts.style] || STYLES.balanced; BOT = pos.turn;
-    if (styleTag !== (opts.style || 'balanced')) { ttKey.fill(0); styleTag = opts.style || 'balanced'; }
     const rootMoves = pos.legal();
     if (!rootMoves.length) return null;
     const kingTake = rootMoves.find(takesKing);
@@ -5121,8 +5121,21 @@ const Coach = (() => {
 const TYPE_CH = ' PNBRQK';
 
 // ---------- version + changelog ----------
-const VERSION = '6.1.3';
+const VERSION = '6.1.4';
 const CHANGELOG = [
+  { v: '6.1.4', date: '27 Dec 2026', title: 'Fair Bosses', items: [
+    'Bosses have no abilities any more. They have powers, the same ones you can own, with the same cooldowns, one a turn. That is all they have',
+    'Every opponent has powers that work together, and more of them the deeper you go. The camp lists a boss\'s powers with their cooldowns',
+    'No more hidden extras for opponents: relics and secret combos are yours alone',
+    'The boss of Act 2 was a wall and is now a fight. The last boss is harder',
+    'The map and your rewards are ready right after a battle. Click or tap to skip the ending',
+    'Fixed: during an opponent\'s Double Move you could move in between',
+    'Fixed: freezing their last piece ended the game as a draw',
+    'Fixed: closing the page could undo your last move or their power, or let you walk away from a losing battle',
+    'Fixed: Rewind after a Shield or Freeze only took back that power',
+    'Fixed: a double click on a reward also took the next one, and cancelling Transform left its buttons on screen',
+    'Fixed: a retry after a Lucky Charm could change your opponent, and Bounty Board lost its count when the page was closed',
+  ] },
   { v: '6.1.3', date: '27 Dec 2026', title: 'The Dead King', items: [
     'A new icon: the Dead King, in the game, the browser tab and the Android app',
     'The Dead King is also a profile icon, open to everyone. The Knight has a new picture',
@@ -5588,7 +5601,7 @@ const POWERS = {
   reinf:  { name: 'Reinforce', icon: 'i-reinf', color: '#6e9b3c', type: 'turn', cd: 5, desc: 'A new pawn appears on an empty square of your second rank (max 8 pawns).' },
   sac:    { name: 'Sacrifice', icon: 'i-sac', color: '#d9534f', type: 'free', cd: 4, desc: 'Free action: remove one of your own pieces (not the king), then move as normal. Your other powers recharge by its value (pawn 1, knight/bishop 3, rook 5, queen 9 turns).' },
   shield: { name: 'Shield', icon: 'i-shield', color: '#3d8bfd', type: 'free', cd: 11, desc: "Free action: your piece can't be captured on the opponent's next turn, even if it moves." },
-  freeze: { name: 'Freeze', icon: 'i-freeze', color: '#5bc0eb', type: 'free', cd: 16, desc: "Free action: an enemy piece can't move for 2 of its turns. Works on the king once it stands alone." },
+  freeze: { name: 'Freeze', icon: 'i-freeze', color: '#5bc0eb', type: 'free', cd: 16, desc: "Free action: an enemy piece can't move for 2 of its turns. Their last piece that can still move can't be frozen." },
   rush:   { name: 'Pawn Rush', icon: 'i-rush', color: '#3fa86b', type: 'relic', cd: 0, desc: 'Relic: an unmoved pawn may advance up to 4 squares, and any pawn may step 2 squares, on a clear path.' },
   bstep:  { name: 'Bishop Step', icon: 'i-bstep', color: '#c9a227', type: 'relic', cd: 0, desc: 'Relic: bishops may also step (or capture) one square straight.' },
   retreat:{ name: 'Retreat', icon: 'i-retreat', color: '#8d7bb8', type: 'relic', cd: 0, desc: 'Relic: pawns may step one square back, and capture diagonally backwards too (never onto your first rank).' },
@@ -6250,7 +6263,7 @@ const Music = (() => {
 })();
 
 // ---------- what happened to the board outside the moves ----------
-// A game is its start plus its moves, except when something else changes the board (a boss ability, a battle picked up again).
+// A game is its start plus its moves, except when something else changes the board (a battle picked up again).
 // Each such change leaves a page here, and everything that replays a game starts from the last page before the move it wants.
 const turnPage = (at = G.hist.length) => { G.pages = (G.pages || []).filter(x => x.at < at).concat({ at, fen: G.pos.fen(), spell: G.pos.spell() }); };
 const lastPage = n => G.pages.findLast(x => x.at <= n);
@@ -6925,7 +6938,7 @@ function renderMoves() {
   $('#opening').textContent = G.puzzle ? G.puzzle.tip : G.view === null ? (G.openingName || (G.hist.length ? '' : 'Starting position')) : name;
 }
 // v5.1: in an Adventure battle, what's at stake is always in view: one life, what can save you, gold, items working this fight
-document.addEventListener('click', e => { if (e.target.closest('#hudCamp') && G.adventure && !G.hist.length) { G.searchId++; G.over = true; SFBot.stop(); Sound.play('ui'); openCamp(); } });
+document.addEventListener('click', e => { if (e.target.closest('#hudCamp') && G.adventure && !advBegun()) { G.searchId++; G.over = true; SFBot.stop(); Sound.play('ui'); openCamp(); } });
 function renderAdvHud() {
   let h = $('#advHud'); if (!G.adventure) { if (h) h.hidden = true; return; }
   if (!h) { h = document.createElement('div'); h.id = 'advHud'; h.className = 'adv-hud'; $('#gameinfo').after(h); }
@@ -6934,8 +6947,8 @@ function renderAdvHud() {
   h.hidden = false;
   h.innerHTML = `<span class="hud-life${savers ? ' safe' : ''}" title="${savers ? 'If you lose, something saves you once' : 'Lose this battle and the run is over'}">${savers ? `<svg class="emb" viewBox="0 0 512 512"><use href="#e-tshield"/></svg> ${savers} save${savers > 1 ? 's' : ''}` : '<svg class="emb" viewBox="0 0 512 512"><use href="#e-skull"/></svg> One life'}</span>
     <span class="hud-where">${EMB(act.icon)} ${act.name} · ${ADV.hustle ? `${ADV.hustle.bet} gold on the table` : n ? NODE[n.t].name : 'Battle'}</span><span class="hud-gold"><svg><use href="#i-coin"/></svg>${ADV.gold}</span>
-    ${!G.hist.length && !G.over && !ADV.hustle ? '<button type="button" class="hud-camp" id="hudCamp" title="Go back to rearrange your army (nothing is lost before the first move)"><svg class="emb" viewBox="0 0 512 512"><use href="#e-campfire"/></svg> Back to camp</button>' : ''}
-    ${Boss.chip()}${fx.map(k => `<span class="hud-fx" title="${k === 'curse' ? 'Cursed: your opponent has an extra power' : ITEMS[k].desc}">${EMB(k === 'curse' ? 'candle' : ITEMS[k].ic)}</span>`).join('')}`;
+    ${!advBegun() && !G.over && !ADV.hustle ? '<button type="button" class="hud-camp" id="hudCamp" title="Go back to rearrange your army (nothing is lost before the first move)"><svg class="emb" viewBox="0 0 512 512"><use href="#e-campfire"/></svg> Back to camp</button>' : ''}
+    ${fx.map(k => `<span class="hud-fx" title="${k === 'curse' ? 'Cursed: your opponent has an extra power' : ITEMS[k].desc}">${EMB(k === 'curse' ? 'candle' : ITEMS[k].ic)}</span>`).join('')}`;
 }
 function gameInfoText() {
   if (G.puzzle) return `Power puzzle ${G.puzzle.i + 1} of ${Puzzles.LIST.length} · take the king within two turns`;
@@ -6962,7 +6975,7 @@ function renderAll(opts = {}) { renderPieces(opts); renderMarks(); renderCards()
 
 // ---------- turn logic ----------
 const isPowers = () => !!G.powersOn && G.mode === 'bot';
-const isPlayersTurn = () => !G.over && (G.mode === '2p' || G.pos.turn === G.player) && !(G.net && G.net.busy);   // online: wait until their whole turn has played out
+const isPlayersTurn = () => !G.over && (G.mode === '2p' || G.pos.turn === G.player) && !(G.net && G.net.busy) && !G.acting;   // online: wait until their whole turn has played out
 const myColor = () => G.mode === '2p' ? G.pos.turn : G.player;
 function clearSelection() { G.sel = null; G.dests = []; }
 // moves the player may make now (during a Double Move, neither move may capture the king)
@@ -7109,7 +7122,7 @@ const BANNERS = { sac: 'Sacrifice: click one of your pieces to remove it (then m
   whirl: 'Whirlwind: click the centre square of the ring to turn', quake: 'Quake: knock the enemy pawns on your half back' };
 function banner(text, color) { const b = $('#banner'); b.textContent = text || ''; b.classList.toggle('on', !!text); b.style.setProperty('--bc', color || '#e0a526'); }
 const doubleBanner = () => { const t = G.double ? (G.haste ? BANNERS.haste : BANNERS.double) : ''; return G.double === 1 ? t.replace(' (tap the power again to cancel)', '') : t; };
-function disarm() { if (!G.arm) return; G.arm = null; Sound.play('unflick'); banner(doubleBanner()); renderMarks(); renderPowerBar(); }
+function disarm() { if (!G.arm) return; if (G.arm.kind === 'transform') hideToast(); G.arm = null; Sound.play('unflick'); banner(doubleBanner()); renderMarks(); renderPowerBar(); }
 // Double Move / King's Haste armed but no step taken yet: tap it again (or Esc) to take it back, cooldown refunded
 function cancelDouble() {
   if (!(G.double === 2) || !G.usedThisTurn || !['double', 'haste'].includes(G.usedThisTurn)) return false;
@@ -7120,6 +7133,7 @@ function armPower(k) {
   if ((k === 'double' || k === 'haste') && G.double === 2 && G.usedThisTurn === k) { cancelDouble(); return; }
   if (G.arm && G.arm.kind === k) { disarm(); return; }
   if (!canUsePower(k)) return;
+  if (G.arm && G.arm.kind === 'transform') hideToast();
   Sound.init(); Sound.play('flick');
   if (k === 'double' || k === 'haste') {
     if (k === 'haste' && !G.legal.some(m => (m.piece & 7) === K && !takesKing(m))) { toast('Your king has no move', 1500); return; }
@@ -7162,7 +7176,7 @@ function usePower(kind, a, b = -1) {
 // called when the player has finished a whole turn: cooldowns tick down, the power just used starts its cooldown
 function endPlayerTurn() {
   for (const k in G.cd) if (G.cd[k] > 0) G.cd[k]--;
-  for (const u of new Set([...(G.usedNow || []), G.usedThisTurn].filter(Boolean))) G.cd[u] = POWERS[u].cd + Boss.slow();   // every power used this turn starts its cooldown
+  for (const u of new Set([...(G.usedNow || []), G.usedThisTurn].filter(Boolean))) G.cd[u] = POWERS[u].cd;   // every power used this turn starts its cooldown
   G.usedThisTurn = null; G.usedNow = [];
   G.freeDone = false;
 }
@@ -7264,14 +7278,11 @@ function commit(m, dropSq = -1, o = {}) {
   }
   const st = G.pos.status(G.legal);
   if (st.over) { G.finMove = { m, drop: dropSq === m.to }; endGame(st.result, st.reason); return; }
-  if (G.adventure && !m.power && m.captured) { if (mover === G.player) Boss.lost(m); else Boss.took(m); }
   requestEval();
   if (!o.noFollow) afterCommit();
 }
 function afterCommit() {
   if (G.over) return;
-  const last = G.hist[G.hist.length - 1];
-  if (G.adventure && last && last.mover !== G.player && G.pos.turn === G.player && last.move.power !== 'pass') Boss.turn();
   if (G.puzzle && G.mode === 'bot' && G.pos.turn !== G.player && !Puzzles.check()) return;
   if (G.mode === 'bot' && G.pos.turn !== G.player) botMove();
   else if (G.premoves.length) {
@@ -7335,7 +7346,9 @@ function botMove() {
 function runBotActions(list, power, fast) {
   const id = G.searchId, c = botChar();
   const run = G.net ? (G.net.run = (G.net.run || 0) + 1) : 0;
+  if (G.adventure && ADV.battle) { ADV.battle.next = { list, power }; saveAdv(); }   // closing the page now changes nothing: they still play this turn
   if (G.net) G.net.busy = true;
+  G.acting = true;   // from the first step to the last the turn is theirs, also between the two moves of a Double Move
   botEndTurn(power);
   if (power) {
     Sound.play('flick');
@@ -7346,6 +7359,7 @@ function runBotActions(list, power, fast) {
   let i = 0;
   const finish = () => {
     if (id !== G.searchId || G.over) return;
+    G.acting = false; renderPowerBar(); if (G.adventure) advKeepBattle();
     setTimeout(() => { if (!G.double) banner(''); }, 900);
     if (G.net && G.net.run !== run) return;   // a newer remote turn is being played: it finishes the job
     if (G.net) { G.net.mark = G.hist.length; G.net.busy = false;
@@ -7699,9 +7713,13 @@ function endGame(result, reason) {
   const gid = G.gameId;
   fillEvalGaps(() => { if (G.gameId === gid) showStats(); });
   const openEnd = () => { if (G.over && G.gameId === gid && !$('#menu').classList.contains('on')) $('#endOv').classList.add('on'); };
+  if (G.adventure) guard('next map', () => MapArt.warm());
   const scene = outcome === 'win' && G.mode === 'bot' && !G.net && !G.hot ? finalScene() : null;
   if (scene) setTimeout(() => { if (G.over && G.gameId === gid) scene.show(openEnd); }, (slamOn ? 1700 : 500) + fin);
-  else setTimeout(openEnd, (slamOn ? 1650 : 700) + fin);
+  else {   // a click, a tap or a key goes straight to the result
+    const wait = setTimeout(go, (!slamOn ? 500 : G.adventure ? 450 : 1650) + fin), first = setTimeout(() => ['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, go)), 350);
+    function go() { clearTimeout(wait); clearTimeout(first); ['pointerdown', 'keydown'].forEach(t => document.removeEventListener(t, go)); document.querySelectorAll('.vslam').forEach(e => e.remove()); openEnd(); }
+  }
 }
 
 // ---------- clocks ----------
@@ -7765,7 +7783,7 @@ boardEl.addEventListener('pointerdown', e => {
   const own = pc && (pc >> 3) === myColor();
   if (G.sel !== null && G.dests.includes(s) && !own && S.input !== 'drag') { if (tryMove(G.sel, s, false)) return; }
   if (own) {
-    const wasSel = G.sel === s;
+    const wasSel = G.sel === s && !(G.double === 1 && !G.haste);   // the piece of a Double Move stays in the hand
     selectSq(s);
     drag = { s, startX: e.clientX, startY: e.clientY, moved: false, over: s, wasSel, el: pieceElAt(s) };
     boardEl.setPointerCapture(e.pointerId);
@@ -7912,9 +7930,10 @@ function takeBackTurn() {
 // Rewind power: the takeback, earned and paid for with a long cooldown (works in Campaign and Daily too)
 function doRewind() {
   if (G.net) return;
-  if (!G.hist.some(h => h.mover === G.player && h.snap)) { toast('Rewind: nothing to take back yet', 1600); return; }
-  const keep = { ...G.cd };
-  G.searchId++; G.thinking = false; G.premoves = []; G.hint = null; SFBot.stop(); closePromo(); G.arm = null;
+  let now = G.hist.length; while (now && G.pos.turn === G.player && G.hist[now - 1].mover === G.player) now--;   // a free power used this turn is taken back first
+  if (!G.hist.slice(0, now).some(h => h.mover === G.player && h.snap)) { toast('Rewind: nothing to take back yet', 1600); return; }
+  const keep = { ...(now < G.hist.length ? G.hist[now].snap.cd : G.cd) }; while (G.hist.length > now) { G.pos.unmake(); G.hist.pop(); }
+  G.searchId++; G.thinking = G.acting = false; G.premoves = []; G.hint = null; SFBot.stop(); closePromo(); G.arm = null;
   const snap = takeBackTurn();
   if (!snap) { renderAll(); return; }
   PFX.rewind();
@@ -7931,7 +7950,7 @@ function doRewind() {
 }
 $('#bUndo').onclick = () => {
   if (G.net || G.over || !G.hist.length) return;
-  G.searchId++; G.thinking = false; G.premoves = []; G.hint = null; SFBot.stop();
+  G.searchId++; G.thinking = G.acting = false; G.premoves = []; G.hint = null; SFBot.stop();
   closePromo(); G.arm = null; Chat.hide();
   if (G.mode === '2p') { G.pos.unmake(); G.hist.pop(); }
   else {
@@ -8035,7 +8054,7 @@ $('#bNew').onclick = async () => {
   // Adventure: leaving a battle that has started counts as a loss (it's a roguelike); before the first move it just goes back to camp
   if (G.adventure && !G.over && G.mode === 'bot') {
     // New game always means the main menu. Before the first move nothing is lost; after it, leaving is a forfeit
-    if (!G.hist.length) { G.searchId++; G.over = true; SFBot.stop(); openMenu(false); return; }
+    if (!advBegun()) { G.searchId++; G.over = true; SFBot.stop(); openMenu(false); return; }
     if (!(await askYesNo('Leave this battle? In Adventure that counts as a loss, and a loss ends your run.', 'Forfeit'))) return;
     endGame(G.player === WHITE ? '0-1' : '1-0', 'resignation'); return;
   }
@@ -8474,7 +8493,7 @@ const Totem = (() => {
     const body = el.querySelector('.wk-body'), pic = body.querySelector('svg'), light = ov.querySelector('#pmLight'), from = [+el.dataset.x, +el.dataset.y], to = node.getAttribute('transform').match(/-?[\d.]+/g).map(Number);
     const len = path ? path.getTotalLength() : Math.hypot(to[0] - from[0], to[1] - from[1]), sc = ov.querySelector('.map-scroll');
     const at = k => { if (path) { const p = path.getPointAtLength(len * k); return [p.x, p.y]; } return [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k]; };
-    const hops = Math.max(3, Math.round(len / 21)), still = matchMedia('(prefers-reduced-motion: reduce)').matches || S.anim === 'none', ms = still ? 1 : hops * 230;
+    const hops = Math.max(3, Math.round(len / 21)), still = matchMedia('(prefers-reduced-motion: reduce)').matches || S.anim === 'none', ms = still ? 1 : Math.min(780, hops * 110);
     const top0 = sc ? sc.scrollTop : 0, rise = sc ? (from[1] - to[1]) * sc.scrollHeight / ov.querySelector('.pmap').viewBox.baseVal.height : 0;
     return new Promise(res => {
       let t0 = null, landed = 0;
@@ -8486,7 +8505,7 @@ const Totem = (() => {
         if (light) { light.setAttribute('cx', x.toFixed(1)); light.setAttribute('cy', (y - 14).toFixed(1)); }
         if (Math.floor(h) > landed) { landed = Math.floor(h); guard('footstep', () => Sound.play('step')); if (landed < hops) puff(el, x, y); }
         if (sc) sc.scrollTop = top0 - rise * k;
-        if (k < 1) requestAnimationFrame(frame); else { node.classList.add('reached'); guard('arrival', () => Sound.play('reinf')); App.buzz(18); setTimeout(res, still ? 0 : 420); }
+        if (k < 1) requestAnimationFrame(frame); else { node.classList.add('reached'); guard('arrival', () => Sound.play('reinf')); App.buzz(18); setTimeout(res, still ? 0 : 110); }
       };
       requestAnimationFrame(frame);
     });
@@ -8575,12 +8594,22 @@ const MapArt = (() => {
     g.globalCompositeOperation = 'screen'; for (const [x, y] of L.lights) { const q = g.createRadialGradient(x, y, 2, x, y, 62); q.addColorStop(0, 'rgba(255,190,90,.62)'); q.addColorStop(1, 'rgba(255,170,60,0)'); g.fillStyle = q; g.fillRect(x - 62, y - 62, 124, 124); }
     g.globalCompositeOperation = 'source-over'; canvas.classList.add('on');
   }
-  return { LOOK, layout, paint };
+  // an act's landscape is worked out and painted once, then kept: opening the map costs nothing after that
+  let kept = null;
+  function plan(map, act, seed, wide) { const key = `${act}:${seed}:${wide}:${map.flat().map(n => n.c + n.t[0]).join('')}`; if (!kept || kept.key !== key) kept = { key, L: layout(map, act, seed, wide), art: null }; return kept.L; }
+  async function show(canvas, L) {
+    if (!kept || kept.L !== L) return paint(canvas, L);
+    if (!kept.art) { const art = document.createElement('canvas'); kept.art = paint(art, L).then(() => art); }
+    const { art } = kept, done = await art; canvas.width = done.width; canvas.height = done.height; canvas.getContext('2d').drawImage(done, 0, 0); canvas.classList.add('on');
+  }
+  // paint the map that will be needed next, while a battle or its last moment is still on screen
+  function warm() { const L = plan(ADV.map, ADV.act, ADV.seed, innerWidth > 760); if (!kept.art) show(document.createElement('canvas'), L); if (ADV.act < 2) image(`map/ground${ADV.act + 1}.webp`); }
+  return { LOOK, plan, paint, show, warm };
 })();
 
 // the map of the current act as HTML; MapArt.paint then fills its canvas
 function advMapView(wide) {
-  const map = ADV.map, A = ADV.act, act = ACTS[A], L = MapArt.layout(map, A, ADV.seed, wide), look = MapArt.LOOK[A], { W, H, at } = L, f = v => Math.round(v * 10) / 10;
+  const map = ADV.map, A = ADV.act, act = ACTS[A], L = MapArt.plan(map, A, ADV.seed, wide), look = MapArt.LOOK[A], { W, H, at } = L, f = v => Math.round(v * 10) / 10;
   const trail = new Set((ADV.trail || []).map(([r, c]) => r + ':' + c)), done = (r, c) => trail.has(r + ':' + c), boss = CHARS[advBoss()];
   const roads = L.roads.map(({ r, n, m, q }) => { const walked = done(r, n.c) && (done(r + 1, m.c) || (r + 1 === ADV.layer && ADV.next !== null && map[r + 1][ADV.next] === m)), d = `M${f(q[0])} ${f(q[1])} Q${f(q[2])} ${f(q[3])} ${f(q[4])} ${f(q[5])}`;
     return (walked ? `<path class="cord-shade" d="${d}"/>` : '') + `<path class="path${walked ? ' walked' : ''}" data-e="${r}:${n.c}:${m.c}" d="${d}"/>`; }).join('');
@@ -8602,72 +8631,40 @@ function advMapView(wide) {
     ${ADV.over ? '' : Totem.onMap([px, py], facing)}</svg></div>` };
 }
 
-// The bosses who may run an act, and the one thing each of them does that nobody else can.
-// Hooks: start (the battle begins), turn (your turn begins; `every` = once every so many of your turns), took (he captured), lost (you captured).
+// Who may run an act, and the powers each opponent brings to an Adventure battle.
+// Opponents have powers and nothing else: the same powers you can own, with the same cooldowns, one a turn, all shown beside the board.
 const BOSS_POOL = [['hank', 'mei', 'bo', 'mo', 'ines'], ['sal', 'okafor', 'marco', 'vex', 'ana', 'ray']];
-const VAL = [0, 1, 3, 3, 5, 9, 0];
-const SPECIALTY = {
-  hank: { name: 'Extra Spicy', text: 'Whatever takes one of his pieces is too hot to touch: it cannot move on your next turn.', lost: (p, m) => chill(p, m.to) },
-  mei: { name: 'Knitted Cosy', every: 3, text: 'Every 3rd turn she wraps her most precious piece up warm. It cannot be captured that turn.', turn: p => cover(p, best(p, BLACK)) },
-  bo: { name: 'Encore', every: 5, text: 'Every 5th turn the crowd shouts for more, and a pawn comes back for one more verse.', turn(p) {
-    const free = squares(q => q >> 3 === 6 && !p.b[q]); if (!free.length || count(p, BLACK, P) >= 8) return null; const q = one(free); p.b[q] = (BLACK << 3) + P; return { sq: q, fx: 'reinf', moved: true }; } },
-  mo: { name: 'Leg Day', every: 3, text: 'Every 3rd turn one of his pawns takes an extra step forward. For free. Every rep counts.', turn(p) {
-    const go = squares(q => p.b[q] === (BLACK << 3) + P && q >> 3 > 1 && !p.b[q - 8] && !p.fz[q]), calm = go.filter(q => !p.attacked(q - 8, WHITE)); if (!go.length) return null;
-    const q = one(calm.length ? calm : go); p.b[q - 8] = p.b[q]; p.b[q] = 0; p.carry(q, q - 8); return { sq: q - 8, fx: 'reinf', moved: true }; } },
-  ines: { name: 'Case File', text: 'She has read up on you. Your best power is locked away for your first 6 turns.', start() {
-    const mine = G.myPowers.filter(k => !isRelic(k)).sort((a, b) => POWERS[b].cd - POWERS[a].cd)[0]; if (!mine) return null; G.cd[mine] = 6; return { note: `${POWERS[mine].name} is locked for 6 turns` }; } },
-  sal: { name: 'Light Fingers', text: 'Every piece he takes costs you 5 gold as well. Beat him and he pays it all back, twice.', took() {
-    const n = Math.min(5, ADV.gold); if (!n) return null; ADV.gold -= n; ADV.pinched = (ADV.pinched || 0) + n; return { note: `He pocketed ${n} of your gold` }; } },
-  okafor: { name: 'Pop Quiz', text: 'He makes you explain your work. Every power you use takes 3 turns longer to recharge.', slow: 3 },
-  marco: { name: 'Flambé', every: 6, text: 'Every 6th turn he sets fire to one of your pawns. Dinner is served.', turn(p) {
-    const mine = squares(q => p.b[q] === (WHITE << 3) + P); if (mine.length < 2) return null; const q = one(mine); p.b[q] = 0; p.carry(-1, q); return { sq: q, fx: 'smite', moved: true }; } },
-  vex: { name: 'Caricature', every: 4, text: 'Every 4th turn she sketches your strongest piece. It holds the pose: no moving that turn.', turn: p => chill(p, best(p, WHITE)) },
-  ana: { name: 'Royal Decree', text: 'Nobody touches her queen until you have taken three of her pieces.', start: p => decree(p), turn: p => decree(p), quiet: true },
-  ray: { name: 'Seen It All', every: 5, text: 'Every 5th turn he smiles and remembers an old trick: his powers are ready 3 turns sooner.', turn() {
-    if (!Object.values(G.botCd).some(c => c > 0)) return null; for (const k in G.botCd) G.botCd[k] = Math.max(0, G.botCd[k] - 3); return { note: 'His powers are ready 3 turns sooner' }; } },
+// in order: a harder battle takes more from the front of the list. The powers of one list work together
+const KITS = {
+  pidge: ['gust', 'blink', 'swap', 'smite'], bao: ['reinf', 'rocket', 'gust', 'shove'], jen: ['rocket', 'rally', 'haste', 'smite'], timmy: ['rally', 'split', 'smite', 'rocket'],
+  kai: ['royal', 'blink', 'gust', 'shove'], knightfall: ['leap', 'transform', 'gust', 'smite'], statue: ['shield', 'recall', 'quake', 'demote'], owl: ['freeze', 'blink', 'gust', 'confuse'],
+  hank: ['shove', 'smite', 'gust', 'reinf'],             // clears the counter
+  mei: ['shield', 'reinf', 'quake', 'swap'],             // sits behind a wall and mends it
+  bo: ['rally', 'gust', 'rocket', 'reinf'],              // everybody on their feet, then one step back
+  mo: ['rocket', 'shove', 'boom', 'rally'],              // pushes forward, then pushes you
+  ines: ['magnet', 'recall', 'demote', 'freeze'],        // pulls you in for questioning
+  sal: ['swap', 'confuse', 'magnet', 'gust'],            // now you see it
+  okafor: ['demote', 'freeze', 'recall', 'shield'],      // marks you down, one grade at a time
+  marco: ['smite', 'gust', 'split', 'quake'],            // high heat
+  vex: ['transform', 'blink', 'freeze', 'swap'],         // redraws the board
+  ana: ['shield', 'blink', 'demote', 'reinf'],           // nobody touches her queen for long
+  ray: ['magnet', 'gust', 'freeze', 'recall'],           // reels you in, throws you back
+  keeper: ['smite', 'reinf', 'demote', 'double', 'freeze', 'quake'],
+  leafy: ['leap', 'smite', 'reinf', 'demote', 'shield', 'freeze'],
 };
-const one = list => list[Math.floor(Math.random() * list.length)];
-const squares = ok => Array.from({ length: 64 }, (_, q) => q).filter(ok);
-const count = (p, c, t) => p.b.reduce((n, x) => n + (x && x >> 3 === c && (!t || (x & 7) === t) ? 1 : 0), 0);
-const best = (p, c) => squares(q => p.b[q] && p.b[q] >> 3 === c && (p.b[q] & 7) !== K).sort((a, b) => VAL[p.b[b] & 7] - VAL[p.b[a] & 7])[0] ?? -1;
-// your piece cannot move on your next turn
-function chill(p, q) { if (q < 0 || !p.b[q] || (p.b[q] & 7) === K) return null; p.fz[q] = Math.max(1, p.fz[q]); return { sq: q, fx: 'freeze' }; }
-// their piece cannot be captured this turn
-function cover(p, q) { if (q < 0) return null; p.sh[q] = 1; return { sq: q, fx: 'shield' }; }
-function decree(p) { const queen = p.b.indexOf((BLACK << 3) + Q); return queen < 0 || (ADV.foeArmy || '').length - (count(p, BLACK) - 1) >= 3 ? null : cover(p, queen); }
+const ANY_KIT = ['gust', 'smite', 'reinf', 'shove', 'swap', 'freeze', 'shield', 'rocket'];
+// how many powers: none in the first two fights of a run, then one or two, one more for an elite. Bosses bring 2, 2 and 5, and the one behind the mask 6.
+// Measured over simulated battles: a 1000 player who uses powers well beats the final boss about half the time (sim/runs.js)
+function advKit(id, node, now = true) {
+  const t = advTier(), boss = node.t === 'boss', elite = node.t === 'elite', asc = advAsc();
+  let n = boss ? (id === 'leafy' ? 6 : [2, 2, 5][ADV.act]) : (t < 2 && !elite ? 0 : t < 5 ? 1 : 2) + (elite ? 1 : 0);
+  if (asc >= 3 && (elite || boss)) n++; if (asc >= 5 && boss) n++;      // Ascensions 3 and 5
+  if (now && ADV.fx.curse) n++; if (ADV.thorn) n++;                            // a candle blown out, a crown of thorns
+  return [...new Set([...(KITS[id] || []), ...ANY_KIT])].slice(0, n);
+}
+const kitText = kit => kit.map(k => `${POWERS[k].name} (${POWERS[k].cd}-turn cooldown)`).join(', ');
 
-const Boss = (() => {
-  const now = () => G.adventure && !ADV.hustle && advNode() && advNode().t === 'boss' ? SPECIALTY[G.charId] : null;
-  const turns = () => (G.advMoves0 || 0) + G.hist.filter(h => h.mover === G.player && !h.move.power).length;
-  const left = s => { const n = turns() % s.every; return s.every - n; };   // your turns until it happens
-  // run one hook. A change to the board starts a fresh page of history: Rewind cannot reach back past it
-  function run(hook, m) {
-    const s = now(); if (!s || !s[hook] || G.over) return;
-    const p = G.pos, board = Int8Array.from(p.b), spell = p.spell();
-    p.sh = p.sh.slice(); p.fz = p.fz.slice();   // the stack still holds the old ones
-    const r = s[hook](p, m); if (!r) return;
-    if (r.moved) { p.ep = -1; G.hist.forEach(h => { h.snap = null; }); }
-    p.computeHash();
-    if (hook !== 'lost' && !p.legal().length) {   // it would leave you without a move: he lets it go
-      p.b.set(board); p.cast(spell); return; }
-    turnPage(); ADV.battle = null; G.legal = p.legal();
-    guard('boss ability', () => show(s, r));
-  }
-  function show(s, r) {
-    if (r.sq >= 0 && (!s.quiet || !turns())) { Sound.play(r.fx); PFX.play({ power: r.fx, a: r.sq, b: -1 }, null, true); }
-    if (!s.quiet || !turns()) { banner(`${botChar().name}: ${s.name}${r.note ? `. ${r.note}` : ''}`, '#e0533c'); setTimeout(() => { if (!G.double) banner(''); }, 2200); }
-    replaceAllPieces();
-  }
-  return {
-    now, left,
-    start() { run('start'); },
-    turn() { const s = now(); if (s && s.turn && (!s.every || (turns() && turns() % s.every === 0))) run('turn'); },
-    took: m => run('took', m), lost: m => run('lost', m),
-    slow: () => (now() || {}).slow || 0,
-    card(id) { const s = SPECIALTY[id]; return s ? `<div class="spec"><b>${s.name}</b><span>${s.text}</span></div>` : ''; },
-    chip() { const s = now(); return s ? `<span class="hud-spec" title="${s.text}"><b>${s.name}</b>${s.every ? ` in ${left(s)}` : ''}</span>` : ''; },
-  };
-})();
+const one = list => list[Math.floor(Math.random() * list.length)];
 
 // ---- the hustler: a real game for real gold. Same small army for both, no powers
 const Hustle = (() => {
@@ -8796,7 +8793,7 @@ const RUMOURS = { balanced: 'plays solid, sensible chess', attacker: 'goes strai
   queenlover: 'never leaves home without a queen', knight: 'rides knights everywhere', trickster: 'is completely unpredictable' };
 const STYLE_ARMY = { queenlover: { Q: 3 }, knight: { N: 3 }, positional: { B: 2 }, fortress: { P: 2, R: 1.5 }, pawnstorm: { P: 3 }, simplifier: { R: 2 }, attacker: { N: 1.5, Q: 1.5 }, gambiteer: { N: 1.5, B: 1.5 } };
 // build the enemy's army for this attempt: a budget that keeps up with your army, flavoured by their style
-const BOSS_ARMY = [1.05, 1.15, 1.4], BOSS_SKILL = [-80, 100, 500];   // how much bigger a boss's army is than a fighter's, and how much better (or worse) they play, act by act
+const BOSS_ARMY = [1.05, 0.95, 1.4], BOSS_SKILL = [-80, -60, 500];   // how much bigger a boss's army is than a fighter's, and how much better (or worse) they play, act by act
 function advMakeFoeArmy() {
   const t = advTier(), node = advNode(), ch = CHARS[ADV.foe], mine = ADV.roster.filter(r => r.sq >= 0).reduce((a, r) => a + ADV_PRICE[r.t], 0);
   const mult = (node && node.t === 'boss' ? BOSS_ARMY[ADV.act] : node && node.t === 'elite' ? 1.18 : 1) * (advAsc() >= 4 ? 1.1 : 1) * (advAsc() >= 5 && node && node.t === 'boss' ? 1.12 : 1);
@@ -8816,25 +8813,12 @@ function advMakeFoeArmy() {
   if (ADV.fx.smoke) { const order = 'QRBNP'; army.sort((x, y) => order.indexOf(x) - order.indexOf(y)); army.shift(); }   // Smoke Bomb: their best piece never shows up
   return army.join('');
 }
-const advFoePowers = () => { const t = advTier(), node = advNode(), ch = CHARS[ADV.foe] || CHARS.mo, boss = node && node.t === 'boss', elite = node && node.t === 'elite';
-  const early = t < 2 && !boss, out = ch.power && !early ? [ch.power] : [], ex = ADV.foeExtras || [];
-  if (!early && (t >= 5 || boss || elite)) out.push(ex[0] || 'shield');
-  if ((elite && t >= 5) || (boss && ADV.act >= 1)) out.push(ex[1] || 'freeze');
-  if (boss && ADV.act === 2 && !out.includes('double')) out.push('double');
-  // the last bosses keep up with you: powers win more games than pieces, so theirs grow with the number you carry
-  if (boss && ADV.act === 2) for (const k of ['smite', 'snipe', 'reinf', 'swap']) if (out.length < Math.round(ADV.powers.filter(p => !isRelic(p)).length * 0.8) && !out.includes(k)) out.push(k);
-  if (ADV.fx.curse) out.push(ex[2] || 'gust');
-  if (ADV.thorn) { const k = ex.concat(['gust', 'swap', 'smite', 'freeze', 'shield', 'magnet']).find(p => !out.includes(p)); if (k) out.push(k); }   // the thorned crown
-  const more = () => { const k = ex.concat(['gust', 'swap', 'smite', 'freeze', 'shield']).find(p => !out.includes(p)); if (k) out.push(k); };
-  if (advAsc() >= 3 && (elite || boss)) more();   // Ascension 3: hardened elites and bosses
-  if (advAsc() >= 5 && boss) more();              // Ascension 5: bosses go further still
-  return [...new Set(out)]; };
+const advFoePowers = () => { const node = advNode(); return node && isBattle(node.t) ? advKit(ADV.foe, node) : []; };
 function advPickFoe() {
   const node = advNode(); if (!node) return;
   advSeeded('foe' + advSpot() + (ADV.leafyFight ? 'L' : ''), () => {
   const pool = advPool(Math.min(ADV_TIERS - 1, advTier() + (node.t === 'elite' ? 1 : 0))), fresh = pool.filter(id => !(ADV.recent || []).includes(id));   // v5.7.2: not the same face twice in a row
   ADV.foe = node.t === 'boss' ? advBoss() : pick1(fresh.length ? fresh : pool) || 'mo';
-  ADV.foeExtras = shuffle(BOT_POWERS().filter(k => !isRelic(k) && k !== 'double' && k !== CHARS[ADV.foe].power)).slice(0, 3);
   });
 }
 // one-use items: bought at the Merchant or found; used from the camp before a fight
@@ -8874,6 +8858,7 @@ function advModal(o) {
     ov.innerHTML = `<div class="adv-ev ${o.cls || ''}"><div class="ev-ic">${EMB(o.icon || 'question', 'emb big')}</div><div class="ev-kicker">${o.kicker || ''}</div><h3>${o.title}</h3><p>${o.text}</p>${o.body || ''}
       <div class="ev-choices">${o.choices.map((c, i) => `<button class="ev-c${c.primary ? ' primary' : ''}${c.cls ? ' ' + c.cls : ''}" data-i="${i}" ${c.disabled ? 'disabled' : ''}><b>${c.label}</b>${c.sub ? `<small>${c.sub}</small>` : ''}</button>`).join('')}</div></div>`;
     ov.classList.add('on'); Sound.play('notify');
+    ov.style.pointerEvents = 'none'; setTimeout(() => { ov.style.pointerEvents = ''; }, 260);   // the second half of a double click is not a choice
     if (o.onBody) o.onBody(ov);
     ov.querySelectorAll('.ev-c').forEach(b => b.onclick = () => { ov.classList.remove('on'); res(+b.dataset.i); });
   });
@@ -9077,9 +9062,10 @@ function advShowMap() {
       if (e.target.closest('#mapArmy')) { ov.classList.remove('on'); Sound.play('ui'); return; }
       if (e.target.closest('#mapMenu')) { ov.classList.remove('on'); $('#advOv').classList.remove('on'); delete document.body.dataset.act; openMenu(false); return; }
       const g = e.target.closest('.mnode.can'); if (!g) return;
+      if (advSavedBattle()) { toast('Your battle is still going. Finish it first', 2200); return; }
       Sound.init(); const j = +g.dataset.j, n = ADV.map[ADV.layer][j];
       const edge = ov.querySelector(`[data-e="${ADV.layer - 1}:${ADV.pos}:${n.c}"]`);
-      ADV.next = j; if (isBattle(n.t)) advPickFoe(); saveAdv();
+      const same = ADV.next === j && ADV.foe; ADV.next = j; if (isBattle(n.t) && !same) advPickFoe(); saveAdv();
       ov.dataset.busy = '1'; try { await Totem.walk(ov, g, edge); } finally { delete ov.dataset.busy; }
       if (isBattle(n.t)) { ov.classList.remove('on'); renderCamp(); toast(n.t === 'boss' ? `${CHARS[advBoss()].name} awaits. Set up your army!` : n.t === 'elite' ? 'An elite! Set up your army, then fight' : 'A fight! Set up your army, then fight', 2200); setTimeout(() => Coach.camp(), 450); return; }
       ov.dataset.busy = '1'; paint(); Music.start(ADV_MUSIC.stop[n.t] || ADV_MUSIC.map[ADV.act]); try { await advRunNode(n); } finally { delete ov.dataset.busy; }
@@ -9093,7 +9079,7 @@ function advShowMap() {
       <div class="map-foot"><p class="map-hint">${ADV.over ? 'This run is over.' : ADV.next !== null && advNode() && isBattle(advNode().t) ? 'Your next stop is chosen. Set up your army and fight.' : 'Pick a glowing stop and follow the road. Every route passes a merchant sooner or later.'}</p>
       <div class="map-legend">${['fight', 'elite', 'event', 'shop', 'treasure', 'rest'].map(t => `<span>${sheetPic('stops', t)}${NODE[t].name}</span>`).join('')}</div>
       <div class="map-btns"><button type="button" id="mapMenu">Menu</button><button type="button" class="primary" id="mapArmy">${ADV.next !== null && advNode() ? 'To your army ›' : 'View your army'}</button></div></div></div>`;
-    MapArt.paint(ov.querySelector('.map-land'), view.L).catch(e => console.error('[map]', e));
+    MapArt.show(ov.querySelector('.map-land'), view.L).catch(e => console.error('[map]', e));
     if (intro) { ADV.newAct = false; saveAdv(); ov.querySelector('.map-wrap').classList.add('newact'); }
     const sc = ov.querySelector('.map-scroll'), cur = ov.querySelector('.mnode.can, .mnode.chosen');
     if (sc && cur) requestAnimationFrame(() => { const r = cur.getBoundingClientRect(), sr = sc.getBoundingClientRect(); sc.scrollTop += r.top - sr.top - sr.height / 2; });
@@ -9342,7 +9328,7 @@ function renderCamp() {
   $('#advFoe').innerHTML = !node ? `<div class="mystery"><svg class="emb" viewBox="0 0 512 512"><use href="#e-map"/></svg></div><div><b>Choose your path</b><small>Open the <svg class="emb" viewBox="0 0 512 512"><use href="#e-map"/></svg> Map and pick your next stop. Fights, elites and the boss are battles; set up your army here before them.</small></div>`
     : !isBattle(node.t) ? `<div class="mystery">${EMB(NODE[node.t].ic)}</div><div><b>${NODE[node.t].name}</b><small>${NODE[node.t].tip}.</small></div>`
     : `${know ? `<img class="foe-pt" src="${portraitUrl(ch)}" alt="" style="--cbg:${ch.colors.bg}">` : '<div class="mystery">?</div>'}<div><b>${node.t === 'boss' ? `<svg class="emb" viewBox="0 0 512 512"><use href="#e-king"/></svg> ${ch.name}, boss of ${ACTS[ADV.act].name}` : know ? ch.name : node.t === 'elite' ? 'An elite challenger' : 'A mystery challenger'}</b> <span style="color:${ratingCol(target)}">~${target}</span>
-    <small>${know && np ? `Powers: ${fp.map(k => POWERS[k].name).join(', ')}. ` : `Rumour: this one ${RUMOURS[ch.style] || 'is hard to read'}. ${np ? `They bring <b>${np} power${np > 1 ? 's' : ''}</b>.` : 'No powers yet.'} `}${node.t === 'elite' ? 'Elites bring a bigger army and pay 50% more. ' : node.t === 'boss' ? 'Beat them to clear the act. ' : ''}Their army grows with yours.</small>${node.t === 'boss' ? Boss.card(ch.id) : ''}${fx ? `<div class="fxs">${fx}</div>` : ''}</div>`;
+    <small>${know && np ? `Powers: ${kitText(fp)}. ` : `Rumour: this one ${RUMOURS[ch.style] || 'is hard to read'}. ${np ? `They bring <b>${np} power${np > 1 ? 's' : ''}</b>.` : 'No powers yet.'} `}${node.t === 'elite' ? 'Elites bring a bigger army and pay 50% more. ' : node.t === 'boss' ? 'Beat them to clear the act. ' : ''}Their army grows with yours.</small>${fx ? `<div class="fxs">${fx}</div>` : ''}</div>`;
   // board: enemy on top, your two ranks below
   const fb = foeFormation(st), sel = advSel >= 0 ? ADV.roster[advSel] : null;
   let html = '';
@@ -9363,7 +9349,7 @@ function renderCamp() {
   $('#advNote').innerHTML = sel ? `Click a highlighted square to place your ${PIECE_NAME[ADV_TYPE[sel.t]]}, or click the bench to take it off the board.`
     : placedCount ? 'Click one of your pieces to move or sell it. Pawns stand on your 2nd rank.' : 'Win fights to recruit pieces, then place them on your two back ranks.';
   { const id = advBoss(), ch = CHARS[id];
-    $('#advBossCard').innerHTML = node && node.t === 'boss' ? '' : `<h4>Waiting at the end of the act</h4><div class="boss-card" style="--cbg:${ch.colors.bg}"><img src="${portraitUrl(ch)}" alt=""><div><b>${ch.name}</b><small>${ch.title}</small>${Boss.card(id)}</div></div>`; }
+    $('#advBossCard').innerHTML = node && node.t === 'boss' ? '' : `<h4>Waiting at the end of the act</h4><div class="boss-card" style="--cbg:${ch.colors.bg}"><img src="${portraitUrl(ch)}" alt=""><div><b>${ch.name}</b><small>${ch.title}</small><small>${kitText(advKit(id, { t: 'boss' }, false))}</small></div></div>`; }
   $('#advFight').innerHTML = !node ? EMB('map') + ' Choose your path' : isBattle(node.t) ? (node.t === 'boss' ? EMB('king') + ' Fight the boss!' : node.t === 'elite' ? EMB('skull') + ' Fight the elite!' : EMB('swords') + ' Fight!') : `${EMB(NODE[node.t].ic)} Enter`;
   if (advSavedBattle()) $('#advFight').innerHTML = EMB('swords') + ' Back to the battle';
   $('#advFight').disabled = false;
@@ -9425,15 +9411,18 @@ if (ADV.battle && 'shSq' in ADV.battle.spell) {
 }
 const advSavedBattle = () => ADV.battle && ADV.battle.at === advBattleAt() ? ADV.battle : null;
 function advKeepBattle() {
-  if (G.over || !G.hist.length || !isPlayersTurn() || G.double || G.haste) return;
+  if (G.over || !(G.hist.length || ADV.battle) || G.acting || G.double || G.haste || (G.usedNow || []).length) return;   // after every whole turn, yours or theirs; never half-way through one
   const p = G.pos, fen = p.fen(); if (ADV.battle && ADV.battle.fen === fen) return;
   const n = G.hist.filter(h => h.mover === G.player && !h.move.power).length;
-  ADV.battle = { at: advBattleAt(), fen, spell: p.spell(), cd: { ...G.cd }, botCd: { ...G.botCd }, moves: (G.advMoves0 || 0) + n, lost: !!G.advLost0 || advLostAny() };
+  ADV.battle = { at: advBattleAt(), fen, spell: p.spell(), cd: { ...G.cd }, botCd: { ...G.botCd }, moves: (G.advMoves0 || 0) + n, lost: !!G.advLost0 || advLostAny(), caps: advCaps() };
   saveAdv();
 }
+const advBegun = () => !!(G.hist.length || ADV.battle);
+// what you captured in this battle, also before the page was closed and opened again: [pieces, a queen among them]
+const advCaps = () => { const old = G.advCaps0 || [0, false], mine = G.hist.filter(h => h.mover === G.player), took = h => h.move.captured && (h.move.captured & 7) !== K;
+  return [old[0] + mine.reduce((n, h) => n + (took(h) ? 1 : 0) + (h.blown ? h.blown.length : 0), 0), old[1] || mine.some(h => took(h) && (h.move.captured & 7) === Q)]; };
 const advLostAny = () => G.hist.some(h => h.mover !== G.player && (h.move.captured || (h.blown && h.blown.length)));
 function advGo() {
-  ADV.recent = [ADV.foe].concat((ADV.recent || []).filter(id => id !== ADV.foe)).slice(0, 3);
   const at = advSpot() + (ADV.leafyFight ? 'L' : '') + ':' + ADV.foe;   // v5.7.2: a retry (after a Charm or Phoenix save) faces the same army
   if (!ADV.foeArmy || ADV.foeArmyAt !== at + (ADV.fx.smoke ? 'S' : '')) {
     for (let k = 0; k < 14; k++) { advSeeded('army' + at + k, () => { ADV.foeArmy = advMakeFoeArmy(); ADV.foeKing = 1 + Math.floor(Math.random() * 6); }); if (!advFreeCapture()) break; }   // no gifts on the first move
@@ -9441,6 +9430,7 @@ function advGo() {
   if (S.variant !== 'adventure' || S.mode !== 'bot') { S.variant = 'adventure'; S.mode = 'bot'; saveSettings(); }   // the camp always leads to an Adventure battle
   dailyRun = false;
   $('#advOv').classList.remove('on'); Sound.init(); startGame(false);
+  setTimeout(() => guard('next map', () => MapArt.warm()), 2500);   // the map to come back to is ready long before the battle ends
 }
 // the headline after a won battle; finishing a run also unlocks the next Ascension and its rewards
 function advWinText(node, wasAct, drop) {
@@ -9465,13 +9455,13 @@ function advResult(outcome) {
   if (ADV.hustle) { G.hustled = Hustle.settle(outcome); return; }
   const lines = [], mov = (G.advMoves0 || 0) + G.hist.filter(h => h.mover === G.player && !h.move.power).length, node = advNode() || { t: 'fight' }, t = advTier();
   const V = [0, 1, 3, 3, 5, 9, 0], mat = [0, 0]; for (let q = 0; q < 64; q++) if (G.pos.b[q]) mat[G.pos.b[q] >> 3] += V[G.pos.b[q] & 7];
-  const caps = G.hist.reduce((a, h) => a + (h.mover === G.player ? (h.move.captured && (h.move.captured & 7) !== K ? 1 : 0) + (h.blown ? h.blown.length : 0) : 0), 0);
+  const [caps, qcap] = advCaps();
   const lost = G.advLost0 || advLostAny();
   const army = ADV.roster.filter(r => r.sq >= 0).map(r => r.t);
   const got = [];
   ADV.battles++; ADV.battle = null; G.advWon = outcome === 'win' ? { boss: node.t === 'boss' ? ADV.foe : null, clean: !lost, cleared: node.t === 'boss' && (ADV.act < 2 || ADV.leafyFight) ? ADV.act : -1 } : null;
-  if (outcome === 'win' && ADV.pinched) { lines.push(['Sal pays you back, twice', ADV.pinched * 2]); } ADV.pinched = 0;
   if (outcome === 'win') {
+    ADV.recent = [ADV.foe].concat((ADV.recent || []).filter(id => id !== ADV.foe)).slice(0, 3);   // only a beaten foe steps aside: a retry meets the same one
     const actCleared = node.t === 'boss' && (ADV.act < 2 || !!ADV.leafyFight);   // the last act is cleared once, after the mask comes off
     const base = Math.round((15 + 2 * t) * (node.t === 'elite' ? 1.6 : 1)); lines.push([ADV.foe === 'leafy' ? 'Leafy Roseman defeated' : { boss: 'Boss defeated', elite: 'Elite victory' }[node.t] || 'Victory', base]);
     if (actCleared) lines.push(['Act cleared', 40]);
@@ -9496,8 +9486,7 @@ function advResult(outcome) {
     else { ADV.lives = 0; ADV.saved = null; }
     lines.push(['Consolation', 15]);
   } else lines.push(['Draw', 0]);
-  const qcap = G.hist.some(h => h.mover === G.player && h.move.captured && (h.move.captured & 7) === 5);
-  if (ADV.econ.includes('bounty') && caps) lines.push([`Bounty Board (${caps} captures${qcap ? ', queen' : ''})`, caps * 6 + (qcap ? 25 : 0)]);
+  if (ADV.econ.includes('bounty') && caps && outcome !== 'draw') lines.push([`Bounty Board (${caps} captures${qcap ? ', queen' : ''})`, caps * 6 + (qcap ? 25 : 0)]);
   if (ADV.econ.includes('piggy') && outcome !== 'draw') { ADV.piggy = (ADV.piggy || 0) + 1; lines.push([`Piggy Bank (#${ADV.piggy})`, 10 + 5 * ADV.piggy]); }
   let gain = lines.reduce((a, l) => a + l[1], 0);
   if (ADV.econ.includes('interest') && outcome !== 'draw') { const i = Math.min(30, Math.floor((ADV.gold + gain) / 5)); if (i) { lines.push(['Savings Jar interest', i]); gain += i; } }
@@ -10051,7 +10040,7 @@ function startGame(rematch) {
   G.theme = S.theme === 'random' ? randomTheme() : THEMES[S.theme];
   const relics = [[], []];
   relics[G.player] = G.myPowers.filter(isRelic); relics[G.player ^ 1] = G.botPowers.filter(isRelic);
-  const rules = G.powersOn ? { kingCapture: true, relics } : {};
+  const rules = G.powersOn ? { kingCapture: true, relics, plain: G.mode === 'bot' && !G.net && !G.hot ? G.player ^ 1 : -1 } : {};   // plain: this side's powers do what their text says and nothing more (combos are the player's to find)
   const back = G.adventure && advSavedBattle();
   G.startFen = puz ? puz.fen : back ? back.fen : G.adventure ? advBattleFen() : E.START_FEN; G.pos = new E.Position(G.startFen, rules); if (back) G.pos.cast(back.spell); G.hist = []; G.pages = []; turnPage(); G.legal = G.pos.legal();
   G.view = null; G.viewPos = null; G.over = false; G.result = null; G.thinking = false; G.premoves = []; G.hint = null;
@@ -10060,9 +10049,9 @@ function startGame(rematch) {
   if (G.adventure) for (const k of G.botPowers) if (rarityOf(k) === 'legendary') G.botCd[k] = 10;   // nobody opens with the strongest powers there are
   if (back) { Object.assign(G.cd, back.cd); Object.assign(G.botCd, back.botCd); toast('Back to your battle, right where you left it', 2600); }
   prevCd = {}; G.arm = null; G.double = 0; G.haste = false; G.usedThisTurn = null; G.usedNow = []; G.freeDone = false; G.botMood = null;
-  G.advMoves0 = back ? back.moves : 0; G.advLost0 = !!(back && back.lost);
+  G.advMoves0 = back ? back.moves : 0; G.advLost0 = !!(back && back.lost); G.advCaps0 = back && back.caps;
   G.assisted = false; G.stats = {}; G.hustled = null; G.advWon = null;
-  G.evalHist = []; G.stung = {}; G.eval = null; G.reason = ''; G.gameId = (G.gameId || 0) + 1;
+  G.acting = false; G.evalHist = []; G.stung = {}; G.eval = null; G.reason = ''; G.gameId = (G.gameId || 0) + 1;
   $('#endOv').classList.remove('on'); $('#endCamp').classList.remove('on'); $('#endCamp').innerHTML = ''; $('#eRematch').textContent = 'Rematch';
   document.body.classList.toggle('campaign', G.campaign || G.adventure);
   closePromo();
@@ -10074,7 +10063,6 @@ function startGame(rematch) {
   }
   G.lastSec = [99, 99]; G.lastTick = performance.now();
   applyTheme(); buildSquares(); replaceAllPieces();
-  if (G.adventure && !back) Boss.start();
   renderAll({ instant: true }); renderEvalBar(); requestEval();
   Sound.play('start'); Music.start(G.mode === 'bot' ? (isGod() ? 'machine' : G.adventure && !(advNode() && advNode().t === 'boss') ? advBattleSong() : G.adventure && G.charId !== 'leafy' ? 'boss' : CHAR_THEME[G.charId] || null) : null);   // Adventure: each act has its own music
   const sid = G.searchId;
@@ -10093,7 +10081,8 @@ function startGame(rematch) {
   if (G.mode === 'bot' && !G.net && !puz) Coach.game();   // first power game on this device: the guide
   if (G.mode === 'bot' && !puz && !(intro && isBoss())) setTimeout(() => { if (sid === G.searchId && !G.hist.length) Chat.say('greet'); }, intro ? intro + 200 : 650);
   if (G.mode === 'bot' && G.pos.turn !== G.player) setTimeout(() => {
-    if (sid === G.searchId && !G.over && G.mode === 'bot' && G.pos.turn !== G.player && !G.hist.length) botMove();
+    if (sid !== G.searchId || G.over || G.mode !== 'bot' || G.pos.turn === G.player || G.hist.length) return;
+    if (back && back.next) runBotActions(back.next.list, back.next.power); else botMove();
   }, intro ? intro + 500 : 1400);
 }
 // ---------- v5.4.2 beating the final boss: the biggest moment in the game ----------
@@ -10245,7 +10234,7 @@ function showBoss() {
     <div class="boss-tag">${G.campaign && CAMP.stage === CAMPAIGN.length - 1 ? 'FINAL BOSS' : G.adventure && advNode() && advNode().t === 'boss' ? (ADV.act === 2 ? 'FINAL BOSS' : `BOSS · ACT ${ADV.act + 1}`) : god ? 'SECRET BOSS' : 'BOSS'}</div>
     <div class="boss-av"><img src="${portraitUrl(ch)}" alt=""></div>
     <div class="boss-name">${name}</div><div class="boss-title">${god ? 'Every power. No mercy.' : ch.title}</div>
-    ${G.adventure ? Boss.card(ch.id) : ''}<div class="boss-gear">${powers}</div><div class="boss-line"></div><div class="vs-tap">${matchMedia('(pointer:coarse)').matches ? 'tap' : 'click'} to face them</div></div>`;
+    <div class="boss-gear">${powers}</div><div class="boss-line"></div><div class="vs-tap">${matchMedia('(pointer:coarse)').matches ? 'tap' : 'click'} to face them</div></div>`;
   ov.classList.add('on'); document.body.classList.add('shaking');
   Sound.play('bossboom'); Music.stinger('boss-intro');
   setTimeout(() => document.body.classList.remove('shaking'), 900);
@@ -10980,9 +10969,9 @@ if (/[?&]daily\b/.test(location.search)) {
   setTimeout(() => { Sound.init(); dailyRun = true; $('#menu').classList.remove('on'); startGame(false); }, 300);
 } else if (S.seen !== VERSION) setTimeout(showNews, 350);
 // console helper for testing: __chess.loadFen('<fen>')
-window.__chess = { boardAt, forSearch, Totem, Boss, Hustle, SPECIALTY, BOSS_POOL, advBoss, MapArt, advSavedBattle, advMakeFoeArmy, advFreeCapture, EVENTS, advEvent, advDebt, Arena, Unmask, Stats, Dev, advShowMap: () => advShowMap(), advMakeMap: (a, asc) => advMakeMap(a, asc), ASCENSIONS, ascUnlocked, Profile: () => Profile, advFoePowers: () => advFoePowers(), advStage: () => advStage(), setAdv: o => Object.assign(ADV, o), drawWeighted, rarityOf, RARITY, offerReward, renderPieces, renderMarks, renderCards, renderMoves, renderControls, renderPowerBar, renderAll, makeStockfish, SFBot, TRO: () => TRO, evalTrophies, renderTrophies, Net, PVP_POOL, audioStates: () => AUDIO_CTXS.map(c => c.state), openHelp, dailySpec, askYesNo, openFeedback, feedbackInfo, Brain, Talk, VOICES, G, S, E, Sound, SF, Music, Chat, endGame, ADV: () => ADV, Coach, openCamp, advResult, requestEval, commit, startGame, displayBoard, armPower, usePower, powerTargets, CAMP: () => CAMP, POWERS, CHARS,
+window.__chess = { POWERS_: POWERS, isRelic, runBotActions, powerTargetsFor, boardAt, forSearch, Totem, KITS, advKit, Hustle, BOSS_POOL, advBoss, MapArt, advSavedBattle, advMakeFoeArmy, advFreeCapture, EVENTS, advEvent, advDebt, Arena, Unmask, Stats, Dev, advShowMap: () => advShowMap(), advMakeMap: (a, asc) => advMakeMap(a, asc), ASCENSIONS, ascUnlocked, Profile: () => Profile, advFoePowers: () => advFoePowers(), advStage: () => advStage(), setAdv: o => Object.assign(ADV, o), drawWeighted, rarityOf, RARITY, offerReward, renderPieces, renderMarks, renderCards, renderMoves, renderControls, renderPowerBar, renderAll, makeStockfish, SFBot, TRO: () => TRO, evalTrophies, renderTrophies, Net, PVP_POOL, audioStates: () => AUDIO_CTXS.map(c => c.state), openHelp, dailySpec, askYesNo, openFeedback, feedbackInfo, Brain, Talk, VOICES, G, S, E, Sound, SF, Music, Chat, endGame, ADV: () => ADV, Coach, openCamp, advResult, requestEval, commit, startGame, displayBoard, armPower, usePower, powerTargets, CAMP: () => CAMP, POWERS, CHARS,
   pieceEls: () => pieceEls, loadFen(fen) {
-  G.searchId++; G.pos = new E.Position(fen, G.pos.rules); G.startFen = fen; G.hist = []; G.pages = []; turnPage(); G.legal = G.pos.legal(); G.over = false;
+  G.searchId++; G.acting = false; G.pos = new E.Position(fen, G.pos.rules); G.startFen = fen; G.hist = []; G.pages = []; turnPage(); G.legal = G.pos.legal(); G.over = false;
   G.view = null; G.premoves = []; G.openingName = ''; G.eval = null; G.evalHist = []; clearSelection(); replaceAllPieces(); renderAll({ instant: true }); requestEval();
   if (G.mode === 'bot' && G.pos.turn !== G.player) botMove();
 } };
@@ -11067,7 +11056,7 @@ const MobileBar = (() => {
       if (e.target.closest('.ms-share')) { closeSheet(); return shareGame(); }
       const b = e.target.closest('button[data-src]'); if (!b || b.disabled) return; closeSheet();
       if (b.dataset.src === '#bResign') {   // v5.7.2: phones get a real yes/no step (the button's two-tap confirm can't work from the sheet)
-        setTimeout(async () => { if (S.confirmResign === 'on' && !(await askYesNo('Resign this game?', 'Resign'))) return; doResign(); }, 120); return; }
+        setTimeout(async () => { if (S.confirmResign === 'on' && !(await askYesNo(G.adventure ? 'Resign this battle? In Adventure a lost battle ends your run.' : 'Resign this game?', 'Resign'))) return; doResign(); }, 120); return; }
       const src = $(b.dataset.src); setTimeout(() => src && src.click(), 120); });
     // drag the sheet down to close it
     let y0 = null; const card = sheet.querySelector('.ms-card');
