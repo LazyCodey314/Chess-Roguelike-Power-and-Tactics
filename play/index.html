@@ -2836,6 +2836,7 @@ function ENGINE() {
   // v5.7.2 hidden combos, one per power. when(p, m) reads the board before the power lands; apply(p, m, before) adds the extra
   // effect after it, and returns false if there was nothing to hit. p.turn is still the side using the power in both.
   const forward = p => p.turn === WHITE ? 8 : -8;
+  const onHalf = (p, q) => p.turn === WHITE ? q < 32 : q > 31;   // the half of the side to move
   const COMBO_VALUE = { [P]: 1, [N]: 3, [B]: 3, [R]: 5, [Q]: 9 }, DEMOTED = { [Q]: R, [R]: B, [B]: N, [N]: P };
   function neighbours(q, straightOnly) {
     const out = [];
@@ -2854,14 +2855,15 @@ function ENGINE() {
     reinf: { id: 'martyr', when: p => p.lastFree === 'sac',
       apply(p) { const home = p.turn === WHITE ? 8 : 48; for (let q = home; q < home + 8; q++) if (!p.b[q]) { p.b[q] = (p.turn << 3) + P; break; } } },
     ascend: { id: 'bloodcrown', when: p => p.lastFree === 'sac', apply(p, m) { p.shieldOwn(m.a); } },
-    firewall: { id: 'wildfire', when: (p, m) => p.foeFrozen(p.frzSq) && (p.frzSq & 7) === (m.a & 7) && p.killable(p.frzSq) && !p.isFoe(p.frzSq, P),
-      apply(p) { p.destroy(p.frzSq); } },
-    gust: { id: 'brittle', when: (p, m) => p.foeFrozen(m.a) && p.isFoe(m.a, P) && p.killable(m.a), apply(p) { p.destroy(p.frzSq); } },
+    firewall: { id: 'wildfire', when: (p, m) => p.frozenFoes().some(q => (q & 7) === (m.a & 7) && p.killable(q) && !p.isFoe(q, P)),
+      apply(p, m) { for (const q of p.frozenFoes()) if ((q & 7) === (m.a & 7) && p.killable(q)) p.destroy(q); } },
+    gust: { id: 'brittle', when: (p, m) => p.foeFrozen(m.a) && p.isFoe(m.a, P) && p.killable(m.a),
+      apply(p, m, before) { const d = forward(p); p.destroy([m.a + 2 * d, m.a + d].find(q => p.b[q] && !before.board[q])); } },
     magnet: { id: 'irongrip', when: (p, m) => p.foeFrozen(m.a),   // pulled one square further
       apply(p, m) {
         const at = m.a - forward(p), to = at - forward(p);
         if (to < 0 || to > 63 || p.b[to] || (p.isFoe(at, P) && (to < 8 || to > 55))) return;
-        p.b[to] = p.b[at]; p.b[at] = 0; p.frzSq = to;
+        p.b[to] = p.b[at]; p.b[at] = 0; p.carry(at, to);
       } },
     demote: { id: 'crack', when: (p, m) => p.foeFrozen(m.a),   // demoted a second time
       apply(p, m) { const lower = DEMOTED[p.b[m.a] & 7]; if (lower) p.b[m.a] = ((p.turn ^ 1) << 3) + lower; } },
@@ -2869,10 +2871,10 @@ function ENGINE() {
       apply(p, m) {
         let best = -1; for (const q of neighbours(m.b)) if (p.killable(q) && (best < 0 || COMBO_VALUE[p.b[q] & 7] > COMBO_VALUE[p.b[best] & 7])) best = q;
         if (best < 0) return false;
-        p.frzSq = best; p.frzColor = p.turn ^ 1; p.frzLeft = 2;
+        p.fz[best] = 2;
       } },
-    quake: { id: 'faultline', when: p => p.foeFrozen(p.frzSq) && p.isFoe(p.frzSq, P) && (p.turn === WHITE ? p.frzSq < 32 : p.frzSq > 31),
-      apply(p) { p.destroy(p.frzSq); } },
+    quake: { id: 'faultline', when: p => p.frozenFoes().some(q => p.isFoe(q, P) && onHalf(p, q)),
+      apply(p, m, before) { for (const q of p.frozenFoes()) if (p.isFoe(q, P) && (onHalf(p, q) || !before.board[q])) p.destroy(q); } },
     rocket: { id: 'ram', when: (p, m) => p.ownShielded(m.a),
       apply(p, m) { const ahead = m.a + 3 * forward(p); if (!p.killable(ahead) || !p.isFoe(ahead, P)) return false; p.destroy(ahead); } },
     leap: { id: 'coldsteel', when: (p, m) => p.foeFrozen(m.b), apply(p, m) { p.shieldOwn(m.b); } },
@@ -2910,9 +2912,9 @@ function ENGINE() {
       this.half = +(parts[4] || 0); this.full = +(parts[5] || 1);
       this.kings = [-1, -1];
       for (let s = 0; s < 64; s++) if ((this.b[s] & 7) === K) this.kings[this.b[s] >> 3] = s;
-      // Shield power: the piece on shSq may not be captured by colour shBy for shLeft of its turns.
-      // Freeze power: the piece on frzSq (colour frzColor) may not move for frzLeft of its turns.
-      this.shSq = -1; this.shBy = -1; this.shLeft = 0; this.frzSq = -1; this.frzColor = -1; this.frzLeft = 0; this.lastFree = null;
+      // Every piece carries its own marks, by square. sh: the other side may not capture it for so many of their turns.
+      // fz: it may not move for so many of its own turns. An array is never changed once a position on the stack holds it.
+      this.sh = new Int8Array(64); this.fz = new Int8Array(64); this.marked = false; this.lastFree = null;
       this.stack = []; this.hashes = [];
       if (this.ep >= 0 && !this.epCapturable(this.ep)) this.ep = -1;
       this.computeHash();
@@ -2942,8 +2944,13 @@ function ENGINE() {
       h1 ^= ZC1[this.castle]; h2 ^= ZC2[this.castle];
       if (this.ep >= 0) { h1 ^= ZE1[this.ep & 7]; h2 ^= ZE2[this.ep & 7]; }
       if (this.turn) { h1 ^= ZT1; h2 ^= ZT2; }
-      if (this.shSq >= 0) { const i = (this.shBy * 64 + this.shSq) * 3 + this.shLeft - 1; h1 ^= ZS1[i]; h2 ^= ZS2[i]; }
-      if (this.frzSq >= 0) { const i = (this.frzColor * 64 + this.frzSq) * 3 + this.frzLeft - 1; h1 ^= ZF1[i]; h2 ^= ZF2[i]; }
+      this.marked = false;
+      for (let q = 0; q < 64; q++) {
+        const sh = this.sh[q], fz = this.fz[q]; if (!sh && !fz) continue;
+        const owner = this.b[q] >> 3; this.marked = true;
+        if (sh) { const i = ((owner ^ 1) * 64 + q) * 3 + sh - 1; h1 ^= ZS1[i]; h2 ^= ZS2[i]; }
+        if (fz) { const i = (owner * 64 + q) * 3 + fz - 1; h1 ^= ZF1[i]; h2 ^= ZF2[i]; }
+      }
       this.h1 = h1 >>> 0; this.h2 = h2 >>> 0;
     }
 
@@ -2969,8 +2976,7 @@ function ENGINE() {
       p.b = new Int8Array(this.b); p.turn = this.turn; p.castle = this.castle; p.ep = this.ep;
       p.half = this.half; p.full = this.full; p.kings = this.kings.slice();
       p.stack = this.stack.slice(); p.hashes = this.hashes.slice(); p.h1 = this.h1; p.h2 = this.h2;
-      p.rules = this.rules; p.shSq = this.shSq; p.shBy = this.shBy; p.shLeft = this.shLeft;
-      p.frzSq = this.frzSq; p.frzColor = this.frzColor; p.frzLeft = this.frzLeft; p.lastFree = this.lastFree;
+      p.rules = this.rules; p.sh = this.sh.slice(); p.fz = this.fz.slice(); p.marked = this.marked; p.lastFree = this.lastFree;
       return p;
     }
 
@@ -3015,13 +3021,12 @@ function ENGINE() {
     // Pseudo-legal moves (may leave own king in check). capturesOnly is for the bot's quiescence search.
     pseudo(capturesOnly = false) {
       const moves = [], b = this.b, us = this.turn, them = us ^ 1;
-      const shielded = this.shBy === us && this.shLeft > 0 ? this.shSq : -1;
-      const frozen = this.frzColor === us && this.frzLeft > 0 ? this.frzSq : -1;
-      const add = (from, to, piece, captured, flags, promo = 0) => { if (to !== shielded || !captured) moves.push({ from, to, piece, captured, flags, promo }); };
+      const { sh, fz } = this;
+      const add = (from, to, piece, captured, flags, promo = 0) => { if (!captured || !sh[to]) moves.push({ from, to, piece, captured, flags, promo }); };
       const relics = this.rules.relics[us];
       for (let s = 0; s < 64; s++) {
         const p = b[s];
-        if (!p || (p >> 3) !== us || s === frozen) continue;
+        if (!p || (p >> 3) !== us || fz[s]) continue;
         const t = p & 7;
         if (t === P) {
           const dir = us === WHITE ? 8 : -8, startRank = us === WHITE ? 1 : 6, lastRank = us === WHITE ? 7 : 0;
@@ -3060,7 +3065,7 @@ function ENGINE() {
             const to = one + df, cap = b[to];
             if (cap && (cap >> 3) === them) {
               if ((to >> 3) === lastRank) pushPromo(to, cap, F_CAPTURE); else add(s, to, p, cap, F_CAPTURE);
-            } else if (to === this.ep && to - dir !== shielded) add(s, to, p, (them << 3) + P, F_CAPTURE | F_EP);   // a shielded pawn can't be taken en passant either
+            } else if (to === this.ep && !sh[to - dir]) add(s, to, p, (them << 3) + P, F_CAPTURE | F_EP);   // a shielded pawn can't be taken en passant either
           }
         } else if (t === N || t === K) {
           const list = t === N ? KNIGHT[s] : KING[s];
@@ -3078,10 +3083,10 @@ function ENGINE() {
             const home = us === WHITE ? 4 : 60;
             if (s === home) {
               const kBit = us === WHITE ? 1 : 4, qBit = us === WHITE ? 2 : 8;
-              if ((this.castle & kBit) && !b[s + 1] && !b[s + 2] && b[s + 3] === (us << 3) + R && s + 3 !== frozen &&
+              if ((this.castle & kBit) && !b[s + 1] && !b[s + 2] && b[s + 3] === (us << 3) + R && !fz[s + 3] &&
                   !this.attacked(s, them) && !this.attacked(s + 1, them) && !this.attacked(s + 2, them))
                 add(s, s + 2, p, 0, F_CASTLE_K);
-              if ((this.castle & qBit) && !b[s - 1] && !b[s - 2] && !b[s - 3] && b[s - 4] === (us << 3) + R && s - 4 !== frozen &&
+              if ((this.castle & qBit) && !b[s - 1] && !b[s - 2] && !b[s - 3] && b[s - 4] === (us << 3) + R && !fz[s - 4] &&
                   !this.attacked(s, them) && !this.attacked(s - 1, them) && !this.attacked(s - 2, them))
                 add(s, s - 2, p, 0, F_CASTLE_Q);
             }
@@ -3110,9 +3115,8 @@ function ENGINE() {
     make(m) {
       if (m.power) return this.makePower(m);
       const b = this.b, us = this.turn;
-      const special = this.shSq >= 0 || this.frzSq >= 0;
-      this.stack.push({ m, castle: this.castle, ep: this.ep, half: this.half, h1: this.h1, h2: this.h2, lf: this.lastFree,
-        shSq: this.shSq, shBy: this.shBy, shLeft: this.shLeft, frzSq: this.frzSq, frzColor: this.frzColor, frzLeft: this.frzLeft });
+      const special = this.marked;
+      this.stack.push({ m, castle: this.castle, ep: this.ep, half: this.half, h1: this.h1, h2: this.h2, lf: this.lastFree, sh: this.sh, fz: this.fz, marked: special });
       this.lastFree = null;
       this.hashes.push(this.h1, this.h2);
       let h1 = this.h1, h2 = this.h2;
@@ -3136,8 +3140,11 @@ function ENGINE() {
       this.ep = -1;
       if (m.flags & F_DOUBLE) { const e = (m.from + m.to) >> 1; if (this.epCapturable(e)) this.ep = e; }
       if (special) {
-        if (this.shSq === m.from) this.shSq = m.to;                  // the shield moves with its piece
-        if (this.frzSq === m.to || ((m.flags & F_EP) && this.frzSq === m.to + (us === WHITE ? -8 : 8))) { this.frzSq = -1; this.frzColor = -1; this.frzLeft = 0; }
+        this.sh = this.sh.slice(); this.fz = this.fz.slice();
+        if (m.flags & F_EP) this.carry(-1, m.to + (us === WHITE ? -8 : 8));
+        this.carry(m.from, m.to);                  // marks move with their piece, and go with a captured one
+        if (m.flags & F_CASTLE_K) this.carry(m.from + 3, m.from + 1);
+        if (m.flags & F_CASTLE_Q) this.carry(m.from - 4, m.from - 1);
         this.turnDone(us);
       }
       h1 ^= ZC1[this.castle]; h2 ^= ZC2[this.castle];
@@ -3148,16 +3155,26 @@ function ENGINE() {
     }
     // a turn of colour c has ended: shields against c and freezes on c count down
     turnDone(c) {
-      if (this.shSq >= 0 && this.shBy === c && --this.shLeft <= 0) { this.shSq = -1; this.shBy = -1; this.shLeft = 0; }
-      if (this.frzSq >= 0 && this.frzColor === c && --this.frzLeft <= 0) { this.frzSq = -1; this.frzColor = -1; this.frzLeft = 0; }
+      for (let q = 0; q < 64; q++) {
+        if (this.sh[q] && (this.b[q] >> 3) !== c) this.sh[q]--;
+        if (this.fz[q] && (this.b[q] >> 3) === c) this.fz[q]--;
+      }
     }
+    // the marks on `from` now belong to `to` (-1: nowhere came from, so `to` is wiped)
+    carry(from, to) {
+      for (const a of [this.sh, this.fz]) { a[to] = from < 0 ? 0 : a[from]; if (from >= 0) a[from] = 0; }
+    }
+    trade(x, y) { for (const a of [this.sh, this.fz]) [a[x], a[y]] = [a[y], a[x]]; }
+    // the marks as plain data, to save a game or hand it to the search
+    spell() { return { sh: [...this.sh], fz: [...this.fz] }; }
+    cast(spell) { this.sh = Int8Array.from(spell.sh); this.fz = Int8Array.from(spell.fz); this.computeHash(); return this; }
 
     unmake() {
       const top = this.stack[this.stack.length - 1];
       if (top && top.m && top.m.power) return this.unmakePower();
       const st = this.stack.pop(); this.hashes.pop(); this.hashes.pop();
       const m = st.m, b = this.b;
-      this.shSq = st.shSq; this.shBy = st.shBy; this.shLeft = st.shLeft; this.frzSq = st.frzSq; this.frzColor = st.frzColor; this.frzLeft = st.frzLeft;
+      this.sh = st.sh; this.fz = st.fz; this.marked = st.marked;
       this.lastFree = st.lf === undefined ? null : st.lf;
       this.turn ^= 1;
       const us = this.turn;
@@ -3182,21 +3199,22 @@ function ENGINE() {
     makePower(m) {
       const b = this.b, us = this.turn, them = us ^ 1;
       const st = { m, board: new Int8Array(b), castle: this.castle, ep: this.ep, half: this.half, full: this.full, turn: us, h1: this.h1, h2: this.h2,
-                   kings: this.kings.slice(), shSq: this.shSq, shBy: this.shBy, shLeft: this.shLeft, frzSq: this.frzSq, frzColor: this.frzColor, frzLeft: this.frzLeft, lf: this.lastFree };
+                   kings: this.kings.slice(), sh: this.sh, fz: this.fz, marked: this.marked, lf: this.lastFree };
       this.stack.push(st); this.hashes.push(this.h1, this.h2);
+      this.sh = this.sh.slice(); this.fz = this.fz.slice();
       const gone = q => this.dropMarks(q);
       const k = m.power;
       const combo = COMBOS[k] && COMBOS[k].when(this, m) ? COMBOS[k] : null;   // read the board before the power lands
       if (k === 'sac') { b[m.a] = 0; gone(m.a); }
-      else if (k === 'shield') { this.shSq = m.a; this.shBy = them; this.shLeft = 1; }   // v4.18: one enemy turn
-      else if (k === 'freeze') { this.frzSq = m.a; this.frzColor = them; this.frzLeft = 2; }
+      else if (k === 'shield') this.sh[m.a] = 1;   // v4.18: one enemy turn
+      else if (k === 'freeze') this.fz[m.a] = 2;
       else if (k === 'swap') {
         const t = b[m.a]; b[m.a] = b[m.b]; b[m.b] = t;
-        if (this.shSq === m.a) this.shSq = m.b; else if (this.shSq === m.b) this.shSq = m.a;
+        this.trade(m.a, m.b);
         this.castle &= CASTLE_MASK[m.a] & CASTLE_MASK[m.b];
       } else if (k === 'leap') {
         gone(m.b); b[m.b] = b[m.a]; b[m.a] = 0;
-        if (this.shSq === m.a) this.shSq = m.b;
+        this.carry(m.a, m.b);
         this.castle &= CASTLE_MASK[m.a];
       } else if (k === 'boom') {
         b[m.a] = 0; gone(m.a);
@@ -3204,49 +3222,48 @@ function ENGINE() {
         for (let df = -1; df <= 1; df++) for (let dr = -1; dr <= 1; dr++) {
           const ff = f + df, rr = r + dr; if ((!df && !dr) || ff < 0 || ff > 7 || rr < 0 || rr > 7) continue;
           const q = rr * 8 + ff, p = b[q];
-          if (p && (p >> 3) === them && (p & 7) !== K && !(q === this.shSq && this.shBy === us && this.shLeft > 0)) { b[q] = 0; gone(q); }   // shields survive the blast
+          if (p && (p >> 3) === them && (p & 7) !== K && !this.sh[q]) { b[q] = 0; gone(q); }   // shields survive the blast
         }
       } else if (k === 'reinf') { b[m.a] = (us << 3) + P; }
       else if (k === 'transform') { b[m.a] = (us << 3) + m.b; this.castle &= CASTLE_MASK[m.a]; }
       else if (k === 'blink' || k === 'escape' || k === 'royal') {
         const from = k === 'blink' ? m.a : this.kings[us], to = k === 'blink' ? m.b : m.a;
         if (k === 'royal' && b[to]) gone(to);   // a capturing Royal Leap
-        b[to] = b[from]; b[from] = 0; if (this.shSq === from) this.shSq = to; this.castle &= CASTLE_MASK[from];
+        b[to] = b[from]; b[from] = 0; this.carry(from, to); this.castle &= CASTLE_MASK[from];
       } else if (k === 'rally') {
-        const dir = us === WHITE ? 8 : -8, last = us === WHITE ? 7 : 0, frozen = this.frzColor === us && this.frzLeft > 0 ? this.frzSq : -1;
+        const dir = us === WHITE ? 8 : -8, last = us === WHITE ? 7 : 0;
         const order = [...Array(64).keys()]; if (us === WHITE) order.reverse();   // front pawns first, so a column moves together
-        for (const q of order) if (b[q] === (us << 3) + P && q !== frozen && !b[q + dir] && ((q + dir) >> 3) !== last) {
-          b[q + dir] = b[q]; b[q] = 0; if (this.shSq === q) this.shSq = q + dir; }
+        for (const q of order) if (b[q] === (us << 3) + P && !this.fz[q] && !b[q + dir] && ((q + dir) >> 3) !== last) {
+          b[q + dir] = b[q]; b[q] = 0; this.carry(q, q + dir); }
       } else if (k === 'smite') { b[m.a] = 0; gone(m.a); }
       else if (k === 'demote') { const t = b[m.a] & 7; b[m.a] = (them << 3) + (t === Q ? R : t === R ? B : t === B ? N : P); this.castle &= CASTLE_MASK[m.a]; }
       else if (k === 'gust') { const d = us === WHITE ? 8 : -8, pawnBack = them === WHITE ? 0 : 7; let to = m.a + d;
         const t2 = to + d; if (t2 >= 0 && t2 < 64 && !b[t2] && !((b[m.a] & 7) === P && (t2 >> 3) === pawnBack)) to = t2;   // blown up to 2 squares
-        b[to] = b[m.a]; b[m.a] = 0; if (this.frzSq === m.a) this.frzSq = to; if (this.shSq === m.a) this.shSq = to; this.castle &= CASTLE_MASK[m.a]; }   // a shield blows along with its piece
+        b[to] = b[m.a]; b[m.a] = 0; this.carry(m.a, to); this.castle &= CASTLE_MASK[m.a]; }   // a shield blows along with its piece
       else if (k === 'ascend') { b[m.a] = (us << 3) + Q; }   // v4.13: an advanced pawn becomes a queen
       else if (k === 'magnet') { const to = m.a + (us === WHITE ? -8 : 8);   // v4.11: pull an enemy piece one square towards you
-        b[to] = b[m.a]; b[m.a] = 0; if (this.frzSq === m.a) this.frzSq = to; this.castle &= CASTLE_MASK[m.a]; }
+        b[to] = b[m.a]; b[m.a] = 0; this.carry(m.a, to); this.castle &= CASTLE_MASK[m.a]; }
       // ---- v5.0: ten new powers ----
       else if (k === 'recall' || k === 'rocket' || k === 'shove') {   // move one piece from → to (a shield or a freeze moves with it)
         let from = m.a, to = m.b;
         if (k === 'rocket') to = m.a + (us === WHITE ? 16 : -16);
         if (k === 'shove') { from = m.b; to = shoveTo(m.a, m.b); }
         b[to] = b[from]; b[from] = 0;
-        if (this.shSq === from) this.shSq = to; if (this.frzSq === from) this.frzSq = to; this.castle &= CASTLE_MASK[from];
+        this.carry(from, to); this.castle &= CASTLE_MASK[from];
       }
       else if (k === 'split') b[m.b] = (us << 3) + P;
       else if (k === 'snipe') { b[m.a] = 0; gone(m.a); }
       else if (k === 'convert') { gone(m.a); b[m.a] = (us << 3) + P; }
       else if (k === 'firewall') { const f = m.a & 7;
-        for (let r = 0; r < 8; r++) { const q = r * 8 + f; if (b[q] === (them << 3) + P && !(q === this.shSq && this.shBy === us && this.shLeft > 0)) { b[q] = 0; gone(q); } } }
+        for (let r = 0; r < 8; r++) { const q = r * 8 + f; if (b[q] === (them << 3) + P && !this.sh[q]) { b[q] = 0; gone(q); } } }
       else if (k === 'confuse') { const t = b[m.a]; b[m.a] = b[m.b]; b[m.b] = t;
-        const fix = (x, y) => { if (this.shSq === x) this.shSq = y; else if (this.shSq === y) this.shSq = x; };
-        fix(m.a, m.b); if (this.frzSq === m.a) this.frzSq = m.b; else if (this.frzSq === m.b) this.frzSq = m.a; this.castle &= CASTLE_MASK[m.a] & CASTLE_MASK[m.b]; }
-      else if (k === 'whirl') { const ring = whirlRing(m.a), old = ring.map(q => b[q]), sh = this.shSq, fz = this.frzSq;
-        ring.forEach((q, i) => { const to = ring[(i + 1) % 8]; b[to] = old[i]; if (sh === q) this.shSq = to; if (fz === q) this.frzSq = to; this.castle &= CASTLE_MASK[q]; }); }
+        this.trade(m.a, m.b); this.castle &= CASTLE_MASK[m.a] & CASTLE_MASK[m.b]; }
+      else if (k === 'whirl') { const ring = whirlRing(m.a), old = ring.map(q => [b[q], this.sh[q], this.fz[q]]);
+        ring.forEach((q, i) => { const to = ring[(i + 1) % 8]; [b[to], this.sh[to], this.fz[to]] = old[i]; this.castle &= CASTLE_MASK[q]; }); }
       else if (k === 'quake') { const d = us === WHITE ? 8 : -8, foe = (them << 3) + P;   // enemy pawns on your half are shaken back one square
         const order = [...Array(64).keys()]; if (us === WHITE) order.reverse();
         for (const q of order) { const mine = us === WHITE ? (q >> 3) <= 3 : (q >> 3) >= 4;
-          if (mine && b[q] === foe && !b[q + d] && ((q + d) >> 3) !== (them === WHITE ? 0 : 7)) { b[q + d] = foe; b[q] = 0; if (this.shSq === q) this.shSq = q + d; if (this.frzSq === q) this.frzSq = q + d; } } }
+          if (mine && b[q] === foe && !b[q + d] && ((q + d) >> 3) !== (them === WHITE ? 0 : 7)) { b[q + d] = foe; b[q] = 0; this.carry(q, q + d); } } }
       m.combo = combo && combo.apply(this, m, st) !== false ? combo.id : null;
       for (let q = 0; q < 64; q++) if ((b[q] & 7) === K) this.kings[b[q] >> 3] = q;
       if (k !== 'pass') this.half = 0; else this.half++;
@@ -3261,16 +3278,16 @@ function ENGINE() {
     }
     // a piece left this square: its shield, freeze and castling right go with it
     dropMarks(q) {
-      if (this.shSq === q) { this.shSq = -1; this.shBy = -1; this.shLeft = 0; }
-      if (this.frzSq === q) { this.frzSq = -1; this.frzColor = -1; this.frzLeft = 0; }
+      this.carry(-1, q);
       this.castle &= CASTLE_MASK[q];
     }
     destroy(q) { this.b[q] = 0; this.dropMarks(q); }
-    shieldOwn(q) { this.shSq = q; this.shBy = this.turn ^ 1; this.shLeft = 1; }
+    shieldOwn(q) { this.sh[q] = 1; }
     isFoe(q, type) { const p = q >= 0 && q < 64 ? this.b[q] : 0; return !!p && (p >> 3) !== this.turn && (type === undefined || (p & 7) === type); }
-    foeFrozen(q) { return q >= 0 && this.frzSq === q && this.frzColor === (this.turn ^ 1) && this.frzLeft > 0; }
-    ownShielded(q) { return q >= 0 && this.shSq === q && this.shBy === (this.turn ^ 1) && this.shLeft > 0; }
-    killable(q) { return this.isFoe(q) && !this.isFoe(q, K) && !(this.shSq === q && this.shBy === this.turn && this.shLeft > 0); }
+    foeFrozen(q) { return this.isFoe(q) && this.fz[q] > 0; }
+    frozenFoes() { const out = []; for (let q = 0; q < 64; q++) if (this.foeFrozen(q)) out.push(q); return out; }
+    ownShielded(q) { return q >= 0 && this.sh[q] > 0 && !this.isFoe(q); }
+    killable(q) { return this.isFoe(q) && !this.isFoe(q, K) && !this.sh[q]; }
     // Is this power move allowed for the side to move? (the UI, the bot and the tests all use this)
     powerValid(m) {
       const b = this.b, us = this.turn, them = us ^ 1;
@@ -3283,8 +3300,8 @@ function ENGINE() {
       if (k === 'shield') return own(m.a);
       if (k === 'freeze') return m.a >= 0 && m.a < 64 && b[m.a] && (b[m.a] >> 3) === them && ((b[m.a] & 7) !== K || lone(them));
       if (k === 'royal') { const ks = this.kings[us];   // v4.16: the king may land on and take an enemy pawn, knight or bishop (not a shielded one)
-        if (ks < 0 || (this.frzColor === us && this.frzLeft > 0 && this.frzSq === ks) || m.a < 0 || m.a > 63 || !KNIGHT[ks].includes(m.a)) return false;
-        return !b[m.a] || ((b[m.a] >> 3) === them && (b[m.a] & 7) <= B && !(this.shBy === us && this.shLeft > 0 && this.shSq === m.a)); }
+        if (ks < 0 || this.fz[ks] || m.a < 0 || m.a > 63 || !KNIGHT[ks].includes(m.a)) return false;
+        return !b[m.a] || ((b[m.a] >> 3) === them && (b[m.a] & 7) <= B && !this.sh[m.a]); }
       if (k === 'swap') {
         if (!own(m.a) || !own(m.b) || m.a === m.b || b[m.a] === b[m.b]) return false;
         const edge = q => (q >> 3) === 0 || (q >> 3) === 7;
@@ -3294,9 +3311,9 @@ function ENGINE() {
       if (k === 'leap') {
         if (!own(m.a) || ((b[m.a] & 7) === K && !lone(us)) || m.b < 0 || m.b > 63 || own(m.b)) return false;
         if (!KNIGHT[m.a].includes(m.b)) return false;
-        if (b[m.b] && ((b[m.b] & 7) === K || (this.shBy === us && this.shLeft > 0 && this.shSq === m.b))) return false;   // v4.12: lands on and takes any piece but the king
+        if (b[m.b] && ((b[m.b] & 7) === K || this.sh[m.b])) return false;   // v4.12: lands on and takes any piece but the king
         if ((b[m.a] & 7) === P && ((m.b >> 3) === 0 || (m.b >> 3) === 7)) return false;
-        return m.a !== (this.frzColor === us && this.frzLeft > 0 ? this.frzSq : -1);
+        return !this.fz[m.a];
       }
       if (k === 'boom') return own(m.a) && (b[m.a] & 7) !== K;
       if (k === 'reinf') {
@@ -3304,16 +3321,16 @@ function ENGINE() {
         let pawns = 0; for (let q = 0; q < 64; q++) if (b[q] === (us << 3) + P) pawns++;
         return pawns < 8;
       }
-      const onB = q => q >= 0 && q < 64, frozenMine = this.frzColor === us && this.frzLeft > 0 ? this.frzSq : -1;
-      const enemyOk = q => onB(q) && b[q] && (b[q] >> 3) === them && ((b[q] & 7) !== K || (k === 'gust' && lone(them))) && !(this.shSq === q && this.shBy === us && this.shLeft > 0);
+      const onB = q => q >= 0 && q < 64;
+      const enemyOk = q => onB(q) && b[q] && (b[q] >> 3) === them && ((b[q] & 7) !== K || (k === 'gust' && lone(them))) && !this.sh[q];
       const near = (x, y) => Math.max(Math.abs((x & 7) - (y & 7)), Math.abs((x >> 3) - (y >> 3)));
       const edge = q => (q >> 3) === 0 || (q >> 3) === 7;
       if (k === 'transform') { const t = b[m.a] & 7; return own(m.a) && (t === P || t === N || t === B) && (m.b === N || m.b === B) && t !== m.b; }   // pawn, knight or bishop → knight or bishop
-      if (k === 'blink') return own(m.a) && ((b[m.a] & 7) !== K || lone(us)) && m.a !== frozenMine && onB(m.b) && !b[m.b] && near(m.a, m.b) <= 2 && !((b[m.a] & 7) === P && edge(m.b));
-      if (k === 'escape') { const ks = this.kings[us]; return ks >= 0 && ks !== frozenMine && onB(m.a) && !b[m.a] && near(ks, m.a) <= 2; }
+      if (k === 'blink') return own(m.a) && ((b[m.a] & 7) !== K || lone(us)) && !this.fz[m.a] && onB(m.b) && !b[m.b] && near(m.a, m.b) <= 2 && !((b[m.a] & 7) === P && edge(m.b));
+      if (k === 'escape') { const ks = this.kings[us]; return ks >= 0 && !this.fz[ks] && onB(m.a) && !b[m.a] && near(ks, m.a) <= 2; }
       if (k === 'rally') {
         const dir = us === WHITE ? 8 : -8, last = us === WHITE ? 7 : 0;
-        for (let q = 0; q < 64; q++) if (b[q] === (us << 3) + P && q !== frozenMine && !b[q + dir] && ((q + dir) >> 3) !== last) return true;
+        for (let q = 0; q < 64; q++) if (b[q] === (us << 3) + P && !this.fz[q] && !b[q + dir] && ((q + dir) >> 3) !== last) return true;
         return false;
       }
       if (k === 'smite') return enemyOk(m.a) && (b[m.a] & 7) === P;
@@ -3328,12 +3345,12 @@ function ENGINE() {
       // ---- v5.0 ----
       const pawnRankOk = (pc, q) => (pc & 7) !== P || ((q >> 3) !== 0 && (q >> 3) !== 7);
       if (k === 'recall') { const t = b[m.a] & 7;   // one of your pieces runs home to an empty square on your back rank
-        return own(m.a) && t !== P && t !== K && m.a !== frozenMine && onB(m.b) && !b[m.b] && (m.b >> 3) === (us === WHITE ? 0 : 7); }
+        return own(m.a) && t !== P && t !== K && !this.fz[m.a] && onB(m.b) && !b[m.b] && (m.b >> 3) === (us === WHITE ? 0 : 7); }
       if (k === 'rocket') { const d = us === WHITE ? 8 : -8, to = m.a + 2 * d;   // a pawn shoots two squares straight ahead
-        return own(m.a) && (b[m.a] & 7) === P && m.a !== frozenMine && onB(to) && !b[m.a + d] && !b[to] && (to >> 3) !== (us === WHITE ? 7 : 0); }
-      if (k === 'shove') { if (!own(m.a) || m.a === frozenMine || !enemyOk(m.b) || near(m.a, m.b) !== 1) return false;   // push an enemy next to your piece one square away
+        return own(m.a) && (b[m.a] & 7) === P && !this.fz[m.a] && onB(to) && !b[m.a + d] && !b[to] && (to >> 3) !== (us === WHITE ? 7 : 0); }
+      if (k === 'shove') { if (!own(m.a) || this.fz[m.a] || !enemyOk(m.b) || near(m.a, m.b) !== 1) return false;   // push an enemy next to your piece one square away
         const to = shoveTo(m.a, m.b); return to >= 0 && !b[to] && pawnRankOk(b[m.b], to); }
-      if (k === 'split') { if (!own(m.a) || (b[m.a] & 7) !== P || m.a === frozenMine || !onB(m.b) || b[m.b] || (m.a >> 3) !== (m.b >> 3) || Math.abs((m.a & 7) - (m.b & 7)) !== 1) return false;
+      if (k === 'split') { if (!own(m.a) || (b[m.a] & 7) !== P || this.fz[m.a] || !onB(m.b) || b[m.b] || (m.a >> 3) !== (m.b >> 3) || Math.abs((m.a & 7) - (m.b & 7)) !== 1) return false;
         let pawns = 0; for (let q = 0; q < 64; q++) if (b[q] === (us << 3) + P) pawns++; return pawns < 8; }
       if (k === 'snipe') return enemyOk(m.a) && ((b[m.a] & 7) === N || (b[m.a] & 7) === B) && this.attacked(m.a, us);
       if (k === 'convert') { const r = m.a >> 3; return enemyOk(m.a) && (b[m.a] & 7) === P && r !== (us === WHITE ? 6 : 1) && r !== (us === WHITE ? 0 : 7); }
@@ -3379,7 +3396,7 @@ function ENGINE() {
       const st = this.stack.pop(); this.hashes.pop(); this.hashes.pop();
       this.b.set(st.board);
       this.kings = st.kings; this.castle = st.castle; this.ep = st.ep; this.half = st.half; this.full = st.full; this.turn = st.turn;
-      this.shSq = st.shSq; this.shBy = st.shBy; this.shLeft = st.shLeft; this.frzSq = st.frzSq; this.frzColor = st.frzColor; this.frzLeft = st.frzLeft;
+      this.sh = st.sh; this.fz = st.fz; this.marked = st.marked;
       this.lastFree = st.lf === undefined ? null : st.lf;
       this.h1 = st.h1; this.h2 = st.h2;
       return st.m;
@@ -5104,13 +5121,21 @@ const Coach = (() => {
 const TYPE_CH = ' PNBRQK';
 
 // ---------- version + changelog ----------
-const VERSION = '6.1.1';
+const VERSION = '6.1.2';
 const CHANGELOG = [
+  { v: '6.1.2', date: '27 Dec 2026', title: 'Every freeze counts', items: [
+    'Fixed: when both sides froze a piece, the second freeze wiped out the first. The same went for shields. Now every piece keeps its own',
+    'Fixed: swapping a frozen piece left the ice behind on the other one, and castling dropped a rook\'s shield',
+    'Old Ray no longer gets every power back at once. Every 5th turn his powers are ready 3 turns sooner',
+    'In Adventure, an opponent\'s Legendary powers need 10 turns before their first use',
+    'Totems face the way they are going: up the path, turning with the road',
+    'If you were in the middle of a boss battle, it starts over with your army intact',
+  ] },
   { v: '6.1.1', date: '27 Dec 2026', title: 'Steady hands', items: [
     'Fixed: an opponent could stop moving in a boss fight, after a boss used an ability',
     'Fixed: choosing a totem in the Board tab did nothing. A run that was stuck with the Night Owl can now switch',
     'Looking back through the moves of a boss fight shows what really happened',
-    'A new, hand-drawn icon',
+    'A new, flat icon',
     'The Play and Fight buttons stay on screen, on phones and small laptops too',
     'Your very first game is played as White',
   ] },
@@ -6222,15 +6247,14 @@ const Music = (() => {
 // ---------- what happened to the board outside the moves ----------
 // A game is its start plus its moves, except when something else changes the board (a boss ability, a battle picked up again).
 // Each such change leaves a page here, and everything that replays a game starts from the last page before the move it wants.
-const spellOf = p => ({ shSq: p.shSq, shBy: p.shBy, shLeft: p.shLeft, frzSq: p.frzSq, frzColor: p.frzColor, frzLeft: p.frzLeft });
-const turnPage = (at = G.hist.length) => { G.pages = (G.pages || []).filter(x => x.at < at).concat({ at, fen: G.pos.fen(), spell: spellOf(G.pos) }); };
+const turnPage = (at = G.hist.length) => { G.pages = (G.pages || []).filter(x => x.at < at).concat({ at, fen: G.pos.fen(), spell: G.pos.spell() }); };
 const lastPage = n => G.pages.findLast(x => x.at <= n);
-const openPage = page => { const p = new E.Position(page.fen, G.pos.rules); Object.assign(p, page.spell); p.computeHash(); return p; };
+const openPage = page => new E.Position(page.fen, G.pos.rules).cast(page.spell);
 const boardAt = n => { const page = lastPage(n), p = openPage(page); for (let k = page.at; k < n; k++) p.make(G.hist[k].move); return p; };
 // the position as the search needs it; `now` is there in case a move cannot be replayed
-const forSearch = () => { const page = lastPage(G.hist.length); return { fen: page.fen, spell: page.spell, moves: G.hist.slice(page.at).map(h => h.uci), now: { fen: G.pos.fen(), spell: spellOf(G.pos) }, rules: G.pos.rules }; };
+const forSearch = () => { const page = lastPage(G.hist.length); return { fen: page.fen, spell: page.spell, moves: G.hist.slice(page.at).map(h => h.uci), now: { fen: G.pos.fen(), spell: G.pos.spell() }, rules: G.pos.rules }; };
 const setUp = (E, d) => {
-  const open = x => { const p = new E.Position(x.fen, d.rules); Object.assign(p, x.spell); p.computeHash(); return p; };
+  const open = x => new E.Position(x.fen, d.rules).cast(x.spell);
   const p = open(d); for (const u of d.moves) { const m = p.findUci(u); if (!m) return open(d.now); p.make(m); }
   return p;
 };
@@ -6426,20 +6450,18 @@ function renderMarks() {
     else { if (lm.a >= 0) sqDiv(hlLayer, lm.a, 'last'); if (lm.b >= 0) sqDiv(hlLayer, lm.b, 'last'); }
   }
   if (G.view === null) for (const pm of G.premoves) { sqDiv(hlLayer, pm.from, 'pre'); sqDiv(hlLayer, pm.to, 'pre'); }
-  if (p.shSq >= 0 && p.shLeft > 0) sqDiv(hlLayer, p.shSq, 'shield').dataset.n = p.shLeft;
-  if (p.frzSq >= 0 && p.frzLeft > 0) sqDiv(hlLayer, p.frzSq, 'frozen').dataset.n = p.frzLeft;
+  for (let q = 0; q < 64; q++) { if (p.sh[q]) sqDiv(hlLayer, q, 'shield').dataset.n = p.sh[q]; if (p.fz[q]) sqDiv(hlLayer, q, 'frozen').dataset.n = p.fz[q]; }
   let ov = boardEl.querySelector('.layer.over');
   if (!ov) { ov = document.createElement('div'); ov.className = 'layer over'; ov.setAttribute('aria-hidden', 'true'); pcLayer.after(ov); }
   ov.innerHTML = '';
-  if (p.shSq >= 0 && p.shLeft > 0) sqDiv(ov, p.shSq, 'dome');
-  if (p.frzSq >= 0 && p.frzLeft > 0) sqDiv(ov, p.frzSq, 'frost');
+  for (let q = 0; q < 64; q++) { if (p.sh[q]) sqDiv(ov, q, 'dome'); if (p.fz[q]) sqDiv(ov, q, 'frost'); }
   if (G.sel !== null) sqDiv(hlLayer, G.sel, 'sel');
   if (G.hint && G.view === null) { sqDiv(hlLayer, G.hint.from, 'hintsq'); sqDiv(hlLayer, G.hint.to, 'hintsq'); }
   if (p.inCheck() && !(G.view === null && G.premoves.length) && !(isPowers() && G.view === null)) sqDiv(hlLayer, p.kings[p.turn], 'check');
   // Powers mode has no check rule: warn when your king can be taken, and show when you can take theirs
   if (isPowers() && G.view === null && !G.over && G.mode === 'bot') {
     const me = G.player, ks = p.kings[me], ek = p.kings[me ^ 1];
-    if (ks >= 0 && p.b[ks] && p.attacked(ks, me ^ 1) && !(p.shSq === ks && p.shBy === (me ^ 1) && p.shLeft > 0)) sqDiv(hlLayer, ks, 'danger');
+    if (ks >= 0 && p.b[ks] && p.attacked(ks, me ^ 1) && !p.sh[ks]) sqDiv(hlLayer, ks, 'danger');
     if (p.turn === me && G.legal.some(m => m.to === ek && m.captured && (m.captured & 7) === K) && !G.double) sqDiv(hlLayer, ek, 'kill');
   }
   for (const s of G.marks) sqDiv(hlLayer, s, 'mark');
@@ -6996,8 +7018,8 @@ function tryMove(from, to, dropped) {
 // tell the player why a move didn't happen when a power is the reason
 function explainBlocked(from, to) {
   const p = G.pos, me = p.turn;
-  if (p.shSq === to && p.shBy === me && p.shLeft > 0 && p.b[to]) toast(`<svg class="emb" viewBox="0 0 512 512"><use href="#e-tshield"/></svg> That piece is shielded for ${p.shLeft} more turn${p.shLeft > 1 ? 's' : ''}`, 1600);
-  else if (p.frzSq === from && p.frzColor === me && p.frzLeft > 0) toast(`❄ That piece is frozen for ${p.frzLeft} more turn${p.frzLeft > 1 ? 's' : ''}`, 1600);
+  if (p.b[to] && p.b[to] >> 3 !== me && p.sh[to]) toast(`<svg class="emb" viewBox="0 0 512 512"><use href="#e-tshield"/></svg> That piece is shielded for ${p.sh[to]} more turn${p.sh[to] > 1 ? 's' : ''}`, 1600);
+  else if (p.b[from] && p.b[from] >> 3 === me && p.fz[from]) toast(`❄ That piece is frozen for ${p.fz[from]} more turn${p.fz[from] > 1 ? 's' : ''}`, 1600);
   else if (G.double && p.b[to] && (p.b[to] & 7) === K) toast('No king captures during a Double Move', 1600);
   else if (G.double === 1 && !G.haste && from !== G.dblSq) toast('Double Move: move the same piece again', 1700);
   else if (G.haste && (p.b[from] & 7) !== K) toast("King's Haste: only your king moves", 1600);
@@ -7116,7 +7138,7 @@ function chooseTransform(a) {
   toast(`Transform this ${PIECE_NAME[t]} into…`, 0, opts.map(o => [PIECE_NAME[o][0].toUpperCase() + PIECE_NAME[o].slice(1), 'yes', () => { if (G.arm && G.arm.kind === 'transform') usePower('transform', a, o); }]).concat([['Cancel', '', () => disarm()]]));
 }
 const powerTargetsFor = k => { const keep = G.arm; G.arm = { kind: k, first: -1 }; const t = powerTargets(); G.arm = keep; return t; };
-const isShielded = (q, attacker) => G.pos.shSq === q && G.pos.shBy === attacker && G.pos.shLeft > 0;
+const isShielded = (q, attacker) => G.pos.b[q] >> 3 !== attacker && G.pos.sh[q] > 0;
 // visual + sound for any power move (yours or the bot's), shown before it is made
 function powerFx(m, who) {
   const k = m.power;
@@ -8423,7 +8445,9 @@ const Totem = (() => {
   const chosen = () => TOTEMS[S.totem] && !lookLocked('totem', S.totem) ? S.totem : 'owl';
   const mine = () => TOTEMS[ADV.totem] ? ADV.totem : chosen();   // a run keeps the totem it started with
   const SIZE = 78, FOOT = 0.26;
-  const onMap = ([x, y]) => `<g class="walker" data-x="${x}" data-y="${y}" transform="translate(${x} ${y})"><g class="wk-body">${sheetSvg('totems', mine(), -SIZE / 2, -SIZE * (1 - FOOT) + 4, SIZE)}</g></g>`;
+  // on the map it is seen from behind, heading for the next stop: five pictures side by side, from hard left (-70 degrees) to hard right (70)
+  const CELL = 256, heading = (dx, dy) => Math.max(-70, Math.min(70, Math.atan2(dx, -dy) * 180 / Math.PI)), view = deg => { const far = Math.abs(deg), turn = far < 9 ? 0 : far < 52 ? 1 : 2; return `${(2 + Math.sign(deg) * turn) * CELL} 0 ${CELL} ${CELL}`; };
+  const onMap = ([x, y], deg) => `<g class="walker" data-x="${x}" data-y="${y}" transform="translate(${x} ${y})"><g class="wk-body"><svg x="${-SIZE / 2}" y="${-SIZE * (1 - FOOT) + 4}" width="${SIZE}" height="${SIZE}" viewBox="${view(deg)}"><image href="map/walk/${mine()}.webp" width="${5 * CELL}" height="${CELL}"/></svg></g></g>`;
   const picker = () => ['Carved', 'Stone', 'Charms'].map(set => `<h6 class="tt-set">${set}</h6><div class="tt-row">${Object.keys(TOTEMS).filter(k => TOTEMS[k][1] === set).map(k => { const shut = lookLocked('totem', k);
     return `<button type="button" class="tt${k === chosen() ? ' on' : ''}" data-totem="${k}" ${shut ? 'disabled' : ''}>${sheetPic('totems', k)}<b>${TOTEMS[k][0]}</b>${shut ? `<small>${lookHow('totem', k)}</small>` : ''}</button>`; }).join('')}</div>`).join('');
   function wire(box) {
@@ -8442,7 +8466,7 @@ const Totem = (() => {
   // hops along the path (or straight in from the gate), one footstep at a time, and lands on the stop
   function walk(ov, node, path) {
     const el = ov.querySelector('.walker'); if (!el) return Promise.resolve();
-    const body = el.querySelector('.wk-body'), light = ov.querySelector('#pmLight'), from = [+el.dataset.x, +el.dataset.y], to = node.getAttribute('transform').match(/-?[\d.]+/g).map(Number);
+    const body = el.querySelector('.wk-body'), pic = body.querySelector('svg'), light = ov.querySelector('#pmLight'), from = [+el.dataset.x, +el.dataset.y], to = node.getAttribute('transform').match(/-?[\d.]+/g).map(Number);
     const len = path ? path.getTotalLength() : Math.hypot(to[0] - from[0], to[1] - from[1]), sc = ov.querySelector('.map-scroll');
     const at = k => { if (path) { const p = path.getPointAtLength(len * k); return [p.x, p.y]; } return [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k]; };
     const hops = Math.max(3, Math.round(len / 21)), still = matchMedia('(prefers-reduced-motion: reduce)').matches || S.anim === 'none', ms = still ? 1 : hops * 230;
@@ -8453,6 +8477,7 @@ const Totem = (() => {
         t0 = t0 ?? now; const k = Math.min(1, (now - t0) / ms), [x, y] = at(k), h = k * hops, up = k < 1 ? Math.sin((h % 1) * Math.PI) : 0, lean = Math.floor(h) % 2 ? 7 : -7;
         el.setAttribute('transform', `translate(${x.toFixed(1)} ${(y + 6 * k).toFixed(1)})`);
         body.setAttribute('transform', `translate(0 ${(-up * 8).toFixed(1)}) rotate(${(lean * up).toFixed(1)})`);
+        const [x0, y0] = at(Math.max(0, k - 0.03)), [x1, y1] = at(Math.min(1, k + 0.03)); pic.setAttribute('viewBox', view(heading(x1 - x0, y1 - y0)));
         if (light) { light.setAttribute('cx', x.toFixed(1)); light.setAttribute('cy', (y - 14).toFixed(1)); }
         if (Math.floor(h) > landed) { landed = Math.floor(h); guard('footstep', () => Sound.play('step')); if (landed < hops) puff(el, x, y); }
         if (sc) sc.scrollTop = top0 - rise * k;
@@ -8465,7 +8490,7 @@ const Totem = (() => {
     const c = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse'); c.setAttribute('class', 'wk-dust'); c.setAttribute('cx', x); c.setAttribute('cy', y + 5); c.setAttribute('rx', 8); c.setAttribute('ry', 3);
     el.before(c); setTimeout(() => c.remove(), 520);
   }
-  return { chosen, mine, onMap, picker, wire, choose, walk, pic: k => sheetPic('totems', k) };
+  return { chosen, mine, onMap, heading, picker, wire, choose, walk, pic: k => sheetPic('totems', k) };
 })();
 
 // ---- the landscape
@@ -8560,13 +8585,16 @@ function advMapView(wide) {
     return `<g class="mnode t-${n.t}${cls}" data-j="${j}" data-r="${r}" transform="translate(${f(x)} ${f(y)})"><title>${n.t === 'boss' ? `Boss: ${boss.name}` : NODE[n.t].name + ': ' + NODE[n.t].tip}</title>${face}</g>`; })).join('');
   const here = ADV.next !== null && ADV.next !== undefined && map[ADV.layer] ? [ADV.layer, map[ADV.layer][ADV.next]] : ADV.layer > 0 ? [ADV.layer - 1, map[ADV.layer - 1].find(n => n.c === ADV.pos)] : null;
   const [px, py] = here && here[1] ? at(here[0], here[1]).map((v, i) => v + 6 * i) : [W / 2, H - 14], R = rng((ADV.seed || 7) + A);
+  // the totem looks where the road goes: the middle of the stops it can reach from here
+  const ahead = here && here[1] ? L.roads.filter(d => d.r === here[0] && d.n === here[1]).map(d => [d.q[4], d.q[5]]) : map[0].map(n => at(0, n)), mid = i => ahead.reduce((sum, p) => sum + p[i], 0) / ahead.length;
+  const facing = ahead.length ? Totem.heading(mid(0) - px, mid(1) - py) : 0;
   const extras = A === 2 ? Array.from({ length: 6 }, (_, i) => { const x = i % 2 ? W - 16 - R() * 60 : 16 + R() * 60, y = 120 + R() * (H - 220); return `<g class="pm-eyes" style="animation-delay:${f(R() * 5)}s"><ellipse cx="${f(x - 3)}" cy="${f(y)}" rx="1.8" ry="1.2"/><ellipse cx="${f(x + 3)}" cy="${f(y)}" rx="1.8" ry="1.2"/></g>`; }).join('')
     + Array.from({ length: 4 }, (_, i) => `<path class="pm-fog" d="M${f(-40 + R() * 120)} ${f(150 + i * (H - 230) / 3)} q60 -14 120 0 t120 0 t120 0 t120 0" style="animation-delay:${-i * 3}s"/>`).join('') : '';
   return { L, html: `<div class="map-sheet a${A}" style="aspect-ratio:${W}/${H}"><canvas class="map-land"></canvas><svg class="pmap a${A}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of ${act.name}">
     <defs><radialGradient id="pmLight" gradientUnits="userSpaceOnUse" cx="${f(px)}" cy="${f(py - 14)}" r="${wide ? 400 : 330}"><stop offset="0" stop-color="${look.glow}" stop-opacity=".16"/><stop offset=".22" stop-color="${look.glow}" stop-opacity=".05"/><stop offset=".45" stop-color="${look.night}" stop-opacity="${f(look.dark * 4) / 10}"/><stop offset="1" stop-color="${look.night}" stop-opacity="${look.dark}"/></radialGradient></defs>
     <g>${roads}</g><rect class="pm-night" width="${W}" height="${H}" fill="url(#pmLight)"/>${extras}<g>${stops}</g>
     ${L.places.map(([x, y, t]) => `<text class="pm-place" x="${f(Math.max(14 + t.length * 4.3, Math.min(W - 14 - t.length * 4.3, x)))}" y="${f(y)}">${t}</text>`).join('')}
-    ${ADV.over ? '' : Totem.onMap([px, py])}</svg></div>` };
+    ${ADV.over ? '' : Totem.onMap([px, py], facing)}</svg></div>` };
 }
 
 // The bosses who may run an act, and the one thing each of them does that nobody else can.
@@ -8579,28 +8607,28 @@ const SPECIALTY = {
   bo: { name: 'Encore', every: 5, text: 'Every 5th turn the crowd shouts for more, and a pawn comes back for one more verse.', turn(p) {
     const free = squares(q => q >> 3 === 6 && !p.b[q]); if (!free.length || count(p, BLACK, P) >= 8) return null; const q = one(free); p.b[q] = (BLACK << 3) + P; return { sq: q, fx: 'reinf', moved: true }; } },
   mo: { name: 'Leg Day', every: 3, text: 'Every 3rd turn one of his pawns takes an extra step forward. For free. Every rep counts.', turn(p) {
-    const go = squares(q => p.b[q] === (BLACK << 3) + P && q >> 3 > 1 && !p.b[q - 8] && q !== p.frzSq), calm = go.filter(q => !p.attacked(q - 8, WHITE)); if (!go.length) return null;
-    const q = one(calm.length ? calm : go); p.b[q - 8] = p.b[q]; p.b[q] = 0; return { sq: q - 8, fx: 'reinf', moved: true }; } },
+    const go = squares(q => p.b[q] === (BLACK << 3) + P && q >> 3 > 1 && !p.b[q - 8] && !p.fz[q]), calm = go.filter(q => !p.attacked(q - 8, WHITE)); if (!go.length) return null;
+    const q = one(calm.length ? calm : go); p.b[q - 8] = p.b[q]; p.b[q] = 0; p.carry(q, q - 8); return { sq: q - 8, fx: 'reinf', moved: true }; } },
   ines: { name: 'Case File', text: 'She has read up on you. Your best power is locked away for your first 6 turns.', start() {
     const mine = G.myPowers.filter(k => !isRelic(k)).sort((a, b) => POWERS[b].cd - POWERS[a].cd)[0]; if (!mine) return null; G.cd[mine] = 6; return { note: `${POWERS[mine].name} is locked for 6 turns` }; } },
   sal: { name: 'Light Fingers', text: 'Every piece he takes costs you 5 gold as well. Beat him and he pays it all back, twice.', took() {
     const n = Math.min(5, ADV.gold); if (!n) return null; ADV.gold -= n; ADV.pinched = (ADV.pinched || 0) + n; return { note: `He pocketed ${n} of your gold` }; } },
   okafor: { name: 'Pop Quiz', text: 'He makes you explain your work. Every power you use takes 3 turns longer to recharge.', slow: 3 },
   marco: { name: 'Flambé', every: 6, text: 'Every 6th turn he sets fire to one of your pawns. Dinner is served.', turn(p) {
-    const mine = squares(q => p.b[q] === (WHITE << 3) + P); if (mine.length < 2) return null; const q = one(mine); p.b[q] = 0; if (p.frzSq === q) { p.frzSq = -1; p.frzColor = -1; p.frzLeft = 0; } return { sq: q, fx: 'smite', moved: true }; } },
+    const mine = squares(q => p.b[q] === (WHITE << 3) + P); if (mine.length < 2) return null; const q = one(mine); p.b[q] = 0; p.carry(-1, q); return { sq: q, fx: 'smite', moved: true }; } },
   vex: { name: 'Caricature', every: 4, text: 'Every 4th turn she sketches your strongest piece. It holds the pose: no moving that turn.', turn: p => chill(p, best(p, WHITE)) },
   ana: { name: 'Royal Decree', text: 'Nobody touches her queen until you have taken three of her pieces.', start: p => decree(p), turn: p => decree(p), quiet: true },
-  ray: { name: 'Seen It All', every: 5, text: 'Every 5th turn he smiles, remembers an old trick, and all his powers are ready again.', turn() {
-    if (!Object.values(G.botCd).some(c => c > 0)) return null; for (const k in G.botCd) G.botCd[k] = 0; return { note: 'His powers are ready again' }; } },
+  ray: { name: 'Seen It All', every: 5, text: 'Every 5th turn he smiles and remembers an old trick: his powers are ready 3 turns sooner.', turn() {
+    if (!Object.values(G.botCd).some(c => c > 0)) return null; for (const k in G.botCd) G.botCd[k] = Math.max(0, G.botCd[k] - 3); return { note: 'His powers are ready 3 turns sooner' }; } },
 };
 const one = list => list[Math.floor(Math.random() * list.length)];
 const squares = ok => Array.from({ length: 64 }, (_, q) => q).filter(ok);
 const count = (p, c, t) => p.b.reduce((n, x) => n + (x && x >> 3 === c && (!t || (x & 7) === t) ? 1 : 0), 0);
 const best = (p, c) => squares(q => p.b[q] && p.b[q] >> 3 === c && (p.b[q] & 7) !== K).sort((a, b) => VAL[p.b[b] & 7] - VAL[p.b[a] & 7])[0] ?? -1;
 // your piece cannot move on your next turn
-function chill(p, q) { if (q < 0 || !p.b[q] || (p.b[q] & 7) === K) return null; p.frzSq = q; p.frzColor = WHITE; p.frzLeft = 1; return { sq: q, fx: 'freeze' }; }
+function chill(p, q) { if (q < 0 || !p.b[q] || (p.b[q] & 7) === K) return null; p.fz[q] = Math.max(1, p.fz[q]); return { sq: q, fx: 'freeze' }; }
 // their piece cannot be captured this turn
-function cover(p, q) { if (q < 0) return null; p.shSq = q; p.shBy = WHITE; p.shLeft = 1; return { sq: q, fx: 'shield' }; }
+function cover(p, q) { if (q < 0) return null; p.sh[q] = 1; return { sq: q, fx: 'shield' }; }
 function decree(p) { const queen = p.b.indexOf((BLACK << 3) + Q); return queen < 0 || (ADV.foeArmy || '').length - (count(p, BLACK) - 1) >= 3 ? null : cover(p, queen); }
 
 const Boss = (() => {
@@ -8610,11 +8638,13 @@ const Boss = (() => {
   // run one hook. A change to the board starts a fresh page of history: Rewind cannot reach back past it
   function run(hook, m) {
     const s = now(); if (!s || !s[hook] || G.over) return;
-    const p = G.pos, before = { b: Int8Array.from(p.b), sh: [p.shSq, p.shBy, p.shLeft], fr: [p.frzSq, p.frzColor, p.frzLeft] }, r = s[hook](p, m); if (!r) return;
+    const p = G.pos, board = Int8Array.from(p.b), spell = p.spell();
+    p.sh = p.sh.slice(); p.fz = p.fz.slice();   // the stack still holds the old ones
+    const r = s[hook](p, m); if (!r) return;
     if (r.moved) { p.ep = -1; G.hist.forEach(h => { h.snap = null; }); }
     p.computeHash();
     if (hook !== 'lost' && !p.legal().length) {   // it would leave you without a move: he lets it go
-      p.b.set(before.b); [p.shSq, p.shBy, p.shLeft] = before.sh; [p.frzSq, p.frzColor, p.frzLeft] = before.fr; p.computeHash(); return; }
+      p.b.set(board); p.cast(spell); return; }
     turnPage(); ADV.battle = null; G.legal = p.legal();
     guard('boss ability', () => show(s, r));
   }
@@ -9380,12 +9410,20 @@ function advFreeCapture() {
 }
 // the battle as it stood at your last turn: closing the page is no way out of a losing game
 const advBattleAt = () => `${advSpot()}:${ADV.hustle ? 'hustle' : ADV.foe}:${ADV.battles}`;
+// a battle saved before 6.1.2: a boss battle was played with broken freezes and cooldowns, so it starts again; any other goes on
+if (ADV.battle && 'shSq' in ADV.battle.spell) {
+  const old = ADV.battle.spell, spell = { sh: Array(64).fill(0), fz: Array(64).fill(0) };
+  if (old.shSq >= 0) spell.sh[old.shSq] = old.shLeft; if (old.frzSq >= 0) spell.fz[old.frzSq] = old.frzLeft;
+  ADV.battle = advNode()?.t === 'boss' ? null : { ...ADV.battle, spell };
+  if (!ADV.battle) setTimeout(() => toast('Boss powers were broken in the last version, so this battle starts over. Your army is safe', 6000), 1200);
+  saveAdv();
+}
 const advSavedBattle = () => ADV.battle && ADV.battle.at === advBattleAt() ? ADV.battle : null;
 function advKeepBattle() {
   if (G.over || !G.hist.length || !isPlayersTurn() || G.double || G.haste) return;
   const p = G.pos, fen = p.fen(); if (ADV.battle && ADV.battle.fen === fen) return;
   const n = G.hist.filter(h => h.mover === G.player && !h.move.power).length;
-  ADV.battle = { at: advBattleAt(), fen, spell: spellOf(p), cd: { ...G.cd }, botCd: { ...G.botCd }, moves: (G.advMoves0 || 0) + n, lost: !!G.advLost0 || advLostAny() };
+  ADV.battle = { at: advBattleAt(), fen, spell: p.spell(), cd: { ...G.cd }, botCd: { ...G.botCd }, moves: (G.advMoves0 || 0) + n, lost: !!G.advLost0 || advLostAny() };
   saveAdv();
 }
 const advLostAny = () => G.hist.some(h => h.mover !== G.player && (h.move.captured || (h.blown && h.blown.length)));
@@ -10010,10 +10048,11 @@ function startGame(rematch) {
   relics[G.player] = G.myPowers.filter(isRelic); relics[G.player ^ 1] = G.botPowers.filter(isRelic);
   const rules = G.powersOn ? { kingCapture: true, relics } : {};
   const back = G.adventure && advSavedBattle();
-  G.startFen = puz ? puz.fen : back ? back.fen : G.adventure ? advBattleFen() : E.START_FEN; G.pos = new E.Position(G.startFen, rules); if (back) { Object.assign(G.pos, back.spell); G.pos.computeHash(); } G.hist = []; G.pages = []; turnPage(); G.legal = G.pos.legal();
+  G.startFen = puz ? puz.fen : back ? back.fen : G.adventure ? advBattleFen() : E.START_FEN; G.pos = new E.Position(G.startFen, rules); if (back) G.pos.cast(back.spell); G.hist = []; G.pages = []; turnPage(); G.legal = G.pos.legal();
   G.view = null; G.viewPos = null; G.over = false; G.result = null; G.thinking = false; G.premoves = []; G.hint = null;
   G.arrows = []; G.marks.clear(); G.openingName = ''; clearSelection(); hideToast(); banner('');
   G.cd = {}; G.botCd = {}; for (const k of G.myPowers) G.cd[k] = 0; for (const k of G.botPowers) G.botCd[k] = 0;
+  if (G.adventure) for (const k of G.botPowers) if (rarityOf(k) === 'legendary') G.botCd[k] = 10;   // nobody opens with the strongest powers there are
   if (back) { Object.assign(G.cd, back.cd); Object.assign(G.botCd, back.botCd); toast('Back to your battle, right where you left it', 2600); }
   prevCd = {}; G.arm = null; G.double = 0; G.haste = false; G.usedThisTurn = null; G.usedNow = []; G.freeDone = false; G.botMood = null;
   G.advMoves0 = back ? back.moves : 0; G.advLost0 = !!(back && back.lost);
