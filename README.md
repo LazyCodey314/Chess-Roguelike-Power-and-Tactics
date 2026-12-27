@@ -60,6 +60,7 @@ Chess Roguelike installs like an app: its own icon, full screen, no browser bar,
 This is a playtest and every message is read. Press the **feedback** button beside the board in the game, or [open an issue](https://github.com/LazyCodey314/chess-ii/issues/new/choose) (bug report or idea).
 
 ## What's new
+- **6.1.3**: A new icon, the Dead King.
 - **6.1.2**: Freezes and shields no longer cancel each other. Fairer boss cooldowns.
 - **6.1.1**: Fixed opponents freezing in boss fights and the totem picker in the menu. New flat icon. Play and Fight always stay on screen.
 - **6.1.0**: A new painted menu, a carved tabletop map with 15 totems, a random boss with a unique ability in Acts 1 and 2, nine new boss arenas, a hustler you can really play for a bet, 11 piece sets, 24 icons, 23 trophies, nine songs and a new app icon.

@@ -14,8 +14,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#141a16">
 <link rel="manifest" href="../manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png?v=613">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=613">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Chess Roguelike">
 
@@ -5121,8 +5121,13 @@ const Coach = (() => {
 const TYPE_CH = ' PNBRQK';
 
 // ---------- version + changelog ----------
-const VERSION = '6.1.2';
+const VERSION = '6.1.3';
 const CHANGELOG = [
+  { v: '6.1.3', date: '27 Dec 2026', title: 'The Dead King', items: [
+    'A new icon: the Dead King, in the game, the browser tab and the Android app',
+    'The Dead King is also a profile icon, open to everyone. The Knight has a new picture',
+    'Fixed: the game\'s icon was missing from shared pictures on some sites',
+  ] },
   { v: '6.1.2', date: '27 Dec 2026', title: 'Every freeze counts', items: [
     'Fixed: when both sides froze a piece, the second freeze wiped out the first. The same went for shields. Now every piece keeps its own',
     'Fixed: swapping a frozen piece left the ice behind on the other one, and castling dropped a rook\'s shield',
@@ -9730,7 +9735,7 @@ async function shareCard() {
   const g = x.createRadialGradient(W / 2, 420, 60, W / 2, 520, 900); g.addColorStop(0, '#2c5a43'); g.addColorStop(.55, '#132219'); g.addColorStop(1, '#050806');
   x.fillStyle = g; x.fillRect(0, 0, W, H);
   x.save(); x.translate(W / 2, 470); x.fillStyle = 'rgba(255,220,120,.07)'; for (let i = 0; i < 18; i++) { x.rotate(Math.PI / 9); x.beginPath(); x.moveTo(0, 0); x.lineTo(900, -80); x.lineTo(900, 80); x.fill(); } x.restore();
-  const ch = botChar(), foe = await img(portraitUrl(ch)), icon = await img('../icon-192.png');
+  const ch = botChar(), foe = await img(portraitUrl(ch)), icon = await img('icon-192.png');
   x.font = '900 120px system-ui, sans-serif'; x.textAlign = 'center'; x.lineJoin = 'round';
   x.lineWidth = 16; x.strokeStyle = '#2a1a05'; x.strokeText('VICTORY!', W / 2, 200); x.fillStyle = '#ffd76a'; x.fillText('VICTORY!', W / 2, 200);
   if (foe) { x.save(); x.beginPath(); x.roundRect(W / 2 - 200, 260, 400, 400, 60); x.clip(); x.drawImage(foe, W / 2 - 200, 260, 400, 400); x.restore();
@@ -9786,7 +9791,7 @@ const WinClip = (() => {
     const fr = frames(); if (!fr) throw new Error('no moves');
     const flip = G.player === BLACK, theme = G.theme || THEMES.green, light = theme[0], dark = theme[1];
     const pieces = {}; await Promise.all([1, 2, 3, 4, 5, 6].flatMap(t => [t, 8 + t]).map(async c => { pieces[c] = await img(pieceUrl(c)); }));
-    const ch = botChar(), foe = G.mode === 'bot' && !G.hot ? await img(portraitUrl(ch)) : null, icon = await img('../icon-192.png');
+    const ch = botChar(), foe = G.mode === 'bot' && !G.hot ? await img(portraitUrl(ch)) : null, icon = await img('icon-192.png');
     try { await Promise.all([document.fonts.load('900 58px Cinzel'), document.fonts.load('700 30px Cinzel')]); } catch (e) {}
     const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
     // the timeline: intro, quick replay of the last moves, then the final blow in slow motion and the title
@@ -10414,6 +10419,7 @@ const Profile = (() => {
   const pic = id => `icons/${id}.webp`;   // small carvings of park life
   const ICONS = [
     { id: 'helm', name: 'The Knight', url: () => pic('helm') },
+    { id: 'deadking', name: 'The Dead King', url: () => pic('deadking') },
     { id: 'pawnc', name: 'Carved Pawn', url: () => pic('pawnc') },
     { id: 'acorn', name: 'Acorn', url: () => pic('acorn') },
     { id: 'duckw', name: 'Pond Duck', url: () => pic('duckw') },
