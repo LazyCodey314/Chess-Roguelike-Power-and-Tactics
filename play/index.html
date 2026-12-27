@@ -1262,7 +1262,7 @@ section[data-tab="sound"] .menu-cols.one { max-width: none; }
 #coach .co-next[hidden] { display: none; }
 #coach .pwchip { display: inline-flex; align-items: center; gap: 5px; padding: 1px 7px 1px 3px; border-radius: 7px; background: color-mix(in srgb, var(--pc) 30%, #1b261f); font-weight: 800; }
 #coach .pwchip svg { width: 14px; height: 14px; fill: #fff; background: var(--pc); border-radius: 4px; padding: 2px; }
-.rw .rw-easy { position: absolute; top: 8px; right: 8px; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #0c120e; background: #8fd18f; padding: 1px 7px; border-radius: 999px; }
+.rw .rw-easy { position: absolute; top: -9px; left: 50%; translate: -50% 0; font-size: 10.5px; font-weight: 800; letter-spacing: .04em; color: #2c1c06; background: linear-gradient(180deg, #ffe39c, #d9a03a); padding: 2px 10px; border-radius: 999px; box-shadow: 0 2px 6px rgba(0,0,0,.45); }
 
 /* v4.18: test tools only in developer mode */
 html:not(.dev) [data-dev] { display: none !important; }
@@ -1539,7 +1539,7 @@ html.owner .st-pill.st-head { height: 32px; padding: 0 10px; font-size: 12px; ma
 /* tall cards (the merchant on phones) scroll instead of running off the screen */
 .adv-ev { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; overscroll-behavior: contain; }
 #advEvOv { align-items: center; padding: 8px 0; }
-.adv-ev .ev-choices { position: sticky; bottom: -18px; padding: 8px 0 2px; background: linear-gradient(transparent, #e3cfa2 30%); }
+.adv-ev .ev-choices { position: sticky; bottom: -14px; padding: 8px 0 10px; background: linear-gradient(transparent, #e3cfa2 30%); }
 .friend-note { margin: -4px 0 10px; padding: 8px 10px; border-radius: 9px; background: rgba(242,193,78,.08); box-shadow: inset 0 0 0 1px rgba(242,193,78,.25); }
 /* the power picker never runs off the side: as many columns as fit */
 @media (max-width: 700px) { .powers-row .mypowers, .mypowers { grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)) !important; overflow-x: hidden; } .mypowers .mp { min-width: 0; } }
@@ -2267,6 +2267,10 @@ body { --bfull: var(--board); }
 
 @media (max-width: 640px) { .adv-title > svg, .adv-top .lives { display: none; } .adv-title h3 { font-size: 20px; } .adv-title { min-width: 0; } .adv-stats { gap: 8px; }
   .f-btns { flex-wrap: wrap; } .f-btns #advFight { order: -1; flex: 1 0 100%; height: 46px; } .f-btns button { white-space: nowrap; } }
+
+/* the button that starts things never scrolls out of reach */
+#menu .menu:not(.settings-only) #bPlay { position: sticky; bottom: 12px; z-index: 4; flex: none; }
+.advcamp .f-btns { position: sticky; bottom: 0; z-index: 3; margin: 0 -8px; padding: 8px 8px 10px; background: linear-gradient(transparent, #131b15 32%); }
 
 /* one steady window: the tabs change, the frame does not */
 @media (min-width: 981px) { .menu:not(.settings-only) { height: min(900px, calc(100vh - 24px)); display: flex; flex-direction: column; } .menu:not(.settings-only) > * { flex: none; } .menu:not(.settings-only) > .tab { flex: 1 0 auto; } }
@@ -5100,8 +5104,16 @@ const Coach = (() => {
 const TYPE_CH = ' PNBRQK';
 
 // ---------- version + changelog ----------
-const VERSION = '6.1.0';
+const VERSION = '6.1.1';
 const CHANGELOG = [
+  { v: '6.1.1', date: '27 Dec 2026', title: 'Steady hands', items: [
+    'Fixed: an opponent could stop moving in a boss fight, after a boss used an ability',
+    'Fixed: choosing a totem in the Board tab did nothing. A run that was stuck with the Night Owl can now switch',
+    'Looking back through the moves of a boss fight shows what really happened',
+    'A new, hand-drawn icon',
+    'The Play and Fight buttons stay on screen, on phones and small laptops too',
+    'Your very first game is played as White',
+  ] },
   { v: '6.1.0', date: '27 Dec 2026', title: 'The carved park', items: [
     'A new main menu, painted from the park itself, with a new look for every tab, the camp and the events',
     'The Adventure map is a tabletop now: hand-carved trees, ponds, hedges and stops, with lamplight that follows you',
@@ -5880,7 +5892,7 @@ const Sound = (() => {
 
 // ---------- game state ----------
 const G = {
-  pos: new E.Position(), startFen: E.START_FEN, hist: [], legal: [], view: null, viewPos: null,
+  pos: new E.Position(), startFen: E.START_FEN, hist: [], pages: [{ at: 0, fen: E.START_FEN, spell: {} }], legal: [], view: null, viewPos: null,
   mode: 'bot', player: WHITE, orient: WHITE, over: false, result: null, reason: '',
   sel: null, dests: [], premoves: [], arrows: [], marks: new Set(), hint: null,
   clocks: [0, 0], inc: 0, clockOn: false, lastTick: 0, lastSec: [99, 99],
@@ -6207,13 +6219,27 @@ const Music = (() => {
   };
 })();
 
+// ---------- what happened to the board outside the moves ----------
+// A game is its start plus its moves, except when something else changes the board (a boss ability, a battle picked up again).
+// Each such change leaves a page here, and everything that replays a game starts from the last page before the move it wants.
+const spellOf = p => ({ shSq: p.shSq, shBy: p.shBy, shLeft: p.shLeft, frzSq: p.frzSq, frzColor: p.frzColor, frzLeft: p.frzLeft });
+const turnPage = (at = G.hist.length) => { G.pages = (G.pages || []).filter(x => x.at < at).concat({ at, fen: G.pos.fen(), spell: spellOf(G.pos) }); };
+const lastPage = n => G.pages.findLast(x => x.at <= n);
+const openPage = page => { const p = new E.Position(page.fen, G.pos.rules); Object.assign(p, page.spell); p.computeHash(); return p; };
+const boardAt = n => { const page = lastPage(n), p = openPage(page); for (let k = page.at; k < n; k++) p.make(G.hist[k].move); return p; };
+// the position as the search needs it; `now` is there in case a move cannot be replayed
+const forSearch = () => { const page = lastPage(G.hist.length); return { fen: page.fen, spell: page.spell, moves: G.hist.slice(page.at).map(h => h.uci), now: { fen: G.pos.fen(), spell: spellOf(G.pos) }, rules: G.pos.rules }; };
+const setUp = (E, d) => {
+  const open = x => { const p = new E.Position(x.fen, d.rules); Object.assign(p, x.spell); p.computeHash(); return p; };
+  const p = open(d); for (const u of d.moves) { const m = p.findUci(u); if (!m) return open(d.now); p.make(m); }
+  return p;
+};
 // ---------- bot worker (searches off the page thread so the board never freezes) ----------
 let WORKER_URL = null;   // built once: every bot / eval worker shares the same script
 function makeWorker() {
   if (WORKER_URL) { try { return new Worker(WORKER_URL); } catch (e) { return null; } }
-  const src = `${ENGINE.toString()}\n${AI.toString()}\nconst E = ENGINE(), A = AI(E);\n` +
-    `onmessage = e => { const d = e.data; const p = new E.Position(d.fen, d.rules);\n` +
-    `  for (const u of d.moves) p.make(p.findUci(u));\n` +
+  const src = `${ENGINE.toString()}\n${AI.toString()}\nconst E = ENGINE(), A = AI(E), setUp = ${setUp.toString()};\n` +
+    `onmessage = e => { const d = e.data, p = setUp(E, d);\n` +
     `  const r = A.think(p, d.opts);\n` +
     `  postMessage({ id: d.id, uci: r && r.move ? p.uci(r.move) : null, score: r ? r.score : 0, depth: r ? r.depth : 0, actions: r && r.actions, power: r && r.power }); };`;
   try { WORKER_URL = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })); return new Worker(WORKER_URL); }
@@ -6222,16 +6248,23 @@ function makeWorker() {
 const workers = { bot: makeWorker(), aux: makeWorker() };
 let fallbackAI = null, reqId = 0;
 const pending = {};
-for (const k in workers) if (workers[k]) workers[k].onmessage = e => { const cb = pending[e.data.id]; delete pending[e.data.id]; if (cb) cb(e.data); };
-function ask(kind, opts, cb) {
-  const id = ++reqId, msg = { id, fen: G.startFen, moves: G.hist.map(h => h.uci), rules: G.pos.rules, opts };
-  if (workers[kind]) { pending[id] = cb; workers[kind].postMessage(msg); return; }
-  setTimeout(() => {   // fallback if workers are blocked: think on the page
+const answer = r => { const cb = pending[r.id]; delete pending[r.id]; if (cb) cb(r); };
+for (const k in workers) if (workers[k]) { workers[k].onmessage = e => answer(e.data); workers[k].onerror = () => { for (const id in pending) if (pending[id].kind === k) thinkHere(+id); }; }
+// think on the page: when workers are blocked, or one has failed. The opponent always answers
+function thinkHere(id) {
+  const { msg } = pending[id];
+  setTimeout(() => {
+    if (!pending[id]) return;
     fallbackAI = fallbackAI || AI(E);
-    const p = new E.Position(G.startFen, msg.rules); for (const u of msg.moves) p.make(p.findUci(u));
-    const r = fallbackAI.think(p, opts);
-    cb({ id, uci: r && r.move ? p.uci(r.move) : null, score: r ? r.score : 0, actions: r && r.actions, power: r && r.power });
+    let r = null; const p = setUp(E, { ...msg, ...msg.now, moves: [] });
+    guard('think on the page', () => { r = fallbackAI.think(p, { ...msg.opts, time: Math.min(400, msg.opts.time || 400) }); });
+    answer({ id, uci: r && r.move ? p.uci(r.move) : null, score: r ? r.score : 0, actions: r && r.actions, power: r && r.power });
   }, 30);
+}
+function ask(kind, opts, cb) {
+  const id = ++reqId, msg = { id, ...forSearch(), opts };
+  pending[id] = Object.assign(r => cb(r), { kind, msg });
+  if (workers[kind]) workers[kind].postMessage(msg); else thinkHere(id);
 }
 // evaluation worker for Powers mode: a newer request replaces a stale running search
 let evalW = null, evalBusy = false;
@@ -6239,8 +6272,9 @@ function askEval(opts, cb) {
   if (evalW && evalBusy) { evalW.terminate(); evalW = null; }
   if (!evalW) { evalW = makeWorker(); if (!evalW) return ask('aux', opts, cb); }
   const id = ++reqId; evalBusy = true;
+  evalW.onerror = () => { evalBusy = false; };
   evalW.onmessage = e => { evalBusy = false; if (e.data.id === id) cb(e.data); };
-  evalW.postMessage({ id, fen: G.startFen, moves: G.hist.map(h => h.uci), rules: G.pos.rules, opts });
+  evalW.postMessage({ id, ...forSearch(), opts });
 }
 // Stockfish as the opponent ("Max" strength, Classic mode)
 const SFBot = (() => {
@@ -7798,7 +7832,7 @@ function gotoView(i) {
   clearSelection();
   G.view = i;
   if (i === null) G.viewPos = null;
-  else { const p = new E.Position(G.startFen, G.pos.rules); for (let k = 0; k <= i; k++) p.make(G.hist[k].move); G.viewPos = p; }
+  else G.viewPos = boardAt(i + 1);
   const idx = i === null ? G.hist.length - 1 : i;
   if (idx >= 0) Sound.play(moveSound(G.hist[idx].move, shownPos()));
   renderAll();
@@ -7845,6 +7879,7 @@ function takeBackTurn() {
     G.pos.unmake(); G.hist.pop();
     if (h.snap) { snap = h.snap; if (snap.double !== 1 && !snap.afterFree) break; }
   }
+  G.pages = G.pages.filter(x => x.at <= G.hist.length);
   return snap;
 }
 // Rewind power: the takeback, earned and paid for with a long cooldown (works in Campaign and Daily too)
@@ -8118,6 +8153,7 @@ function buildLooks() {
   $('#totemPick').innerHTML = Totem.picker();
 }
 function buildMenu() {
+  Totem.wire($('#totemPick'));
   { const dm = document.querySelector('[data-key=devMode]'); if (dm) dm.closest('.tg').hidden = !OWNER; }
   $('#chars').innerHTML = Object.values(CHARS).filter(ch => ch.rating !== 0 && (!ch.secret || leafySeen())).sort((x, y) => (x.rating === 'max' ? 9999 : x.rating) - (y.rating === 'max' ? 9999 : y.rating)).map(ch => `<button class="ch" data-ch="${ch.id}" style="--cbg:${ch.colors.bg};--cac:${ch.colors.accent}" title="${ch.name}, ${ch.title}">
       <img src="${portraitUrl(ch)}" alt=""><b>${ch.name}</b><small>${ch.rating === 'max' ? 'Max' : ch.rating}</small></button>`).join('');
@@ -8392,12 +8428,16 @@ const Totem = (() => {
     return `<button type="button" class="tt${k === chosen() ? ' on' : ''}" data-totem="${k}" ${shut ? 'disabled' : ''}>${sheetPic('totems', k)}<b>${TOTEMS[k][0]}</b>${shut ? `<small>${lookHow('totem', k)}</small>` : ''}</button>`; }).join('')}</div>`).join('');
   function wire(box) {
     box.addEventListener('click', e => { const b = e.target.closest('[data-totem]'); if (!b || b.disabled) return;
-      S.totem = b.dataset.totem; saveSettings(); Sound.init(); Sound.play('reinf'); box.querySelectorAll('.tt').forEach(t => t.classList.toggle('on', t === b)); });
+      S.totem = b.dataset.totem; saveSettings(); Sound.init(); Sound.play('reinf'); box.querySelectorAll('.tt').forEach(t => t.classList.toggle('on', t === b));
+      if (!ADV.started || ADV.over || ADV.setup === 'totem') return;
+      const name = TOTEMS[S.totem][0];      // a run is going: it keeps its totem, unless it never got to pick one
+      if (ADV.totemOwn) { if (ADV.totem !== S.totem) toast(`This run stays with the ${TOTEMS[mine()][0]}. The ${name} joins your next one`, 2600); return; }
+      ADV.totem = S.totem; ADV.totemOwn = true; saveAdv(); toast(`The ${name} joins your run`, 2000); });
   }
   // picked once, before a run sets off
   async function choose() {
     await advModal({ icon: 'map', cls: 'wide totems', kicker: 'A new run · 1 of 3', title: 'Pick your totem', text: 'It stands for you on the map and stays with you for the whole run.', body: `<div class="tt-pick">${picker()}</div>`, onBody: ov => wire(ov.querySelector('.tt-pick')), choices: [{ label: 'Set off', primary: true }] });
-    ADV.totem = chosen();
+    ADV.totem = chosen(); ADV.totemOwn = true;
   }
   // hops along the path (or straight in from the gate), one footstep at a time, and lands on the stop
   function walk(ov, node, path) {
@@ -8575,7 +8615,7 @@ const Boss = (() => {
     p.computeHash();
     if (hook !== 'lost' && !p.legal().length) {   // it would leave you without a move: he lets it go
       p.b.set(before.b); [p.shSq, p.shBy, p.shLeft] = before.sh; [p.frzSq, p.frzColor, p.frzLeft] = before.fr; p.computeHash(); return; }
-    ADV.battle = null; G.legal = p.legal();
+    turnPage(); ADV.battle = null; G.legal = p.legal();
     guard('boss ability', () => show(s, r));
   }
   function show(s, r) {
@@ -9288,7 +9328,7 @@ function renderCamp() {
   $('#advNote').innerHTML = sel ? `Click a highlighted square to place your ${PIECE_NAME[ADV_TYPE[sel.t]]}, or click the bench to take it off the board.`
     : placedCount ? 'Click one of your pieces to move or sell it. Pawns stand on your 2nd rank.' : 'Win fights to recruit pieces, then place them on your two back ranks.';
   { const id = advBoss(), ch = CHARS[id];
-    $('#advBossCard').innerHTML = `<h4>Waiting at the end of the act</h4><div class="boss-card" style="--cbg:${ch.colors.bg}"><img src="${portraitUrl(ch)}" alt=""><div><b>${ch.name}</b><small>${ch.title}</small>${Boss.card(id)}</div></div>`; }
+    $('#advBossCard').innerHTML = node && node.t === 'boss' ? '' : `<h4>Waiting at the end of the act</h4><div class="boss-card" style="--cbg:${ch.colors.bg}"><img src="${portraitUrl(ch)}" alt=""><div><b>${ch.name}</b><small>${ch.title}</small>${Boss.card(id)}</div></div>`; }
   $('#advFight').innerHTML = !node ? EMB('map') + ' Choose your path' : isBattle(node.t) ? (node.t === 'boss' ? EMB('king') + ' Fight the boss!' : node.t === 'elite' ? EMB('skull') + ' Fight the elite!' : EMB('swords') + ' Fight!') : `${EMB(NODE[node.t].ic)} Enter`;
   if (advSavedBattle()) $('#advFight').innerHTML = EMB('swords') + ' Back to the battle';
   $('#advFight').disabled = false;
@@ -9345,7 +9385,7 @@ function advKeepBattle() {
   if (G.over || !G.hist.length || !isPlayersTurn() || G.double || G.haste) return;
   const p = G.pos, fen = p.fen(); if (ADV.battle && ADV.battle.fen === fen) return;
   const n = G.hist.filter(h => h.mover === G.player && !h.move.power).length;
-  ADV.battle = { at: advBattleAt(), fen, spell: { shSq: p.shSq, shBy: p.shBy, shLeft: p.shLeft, frzSq: p.frzSq, frzColor: p.frzColor, frzLeft: p.frzLeft }, cd: { ...G.cd }, botCd: { ...G.botCd }, moves: (G.advMoves0 || 0) + n, lost: !!G.advLost0 || advLostAny() };
+  ADV.battle = { at: advBattleAt(), fen, spell: spellOf(p), cd: { ...G.cd }, botCd: { ...G.botCd }, moves: (G.advMoves0 || 0) + n, lost: !!G.advLost0 || advLostAny() };
   saveAdv();
 }
 const advLostAny = () => G.hist.some(h => h.mover !== G.player && (h.move.captured || (h.blown && h.blown.length)));
@@ -9694,11 +9734,9 @@ const WinClip = (() => {
   const sqXY = (s, flip) => { const f = s & 7, r = s >> 3, x = flip ? 7 - f : f, y = flip ? r : 7 - r; return [BX + x * SQ, BY + y * SQ]; };
   // the positions to show: up to 6 plies before the end, replayed from the start like the move list does
   function frames() {
-    const hs = G.hist.filter(h => h && h.move), n = hs.length; if (!n) return null;
-    const p = new E.Position(G.startFen, G.pos.rules), boards = [];
-    const from = Math.max(0, n - 6);
-    for (let k = 0; k < n; k++) { if (k === from) boards.push(p.b.slice()); try { p.make(hs[k].move); } catch (e) { return null; } if (k >= from) boards.push(p.b.slice()); }
-    return { boards, moves: hs.slice(from).map(h => h.move) };
+    const n = G.hist.length, from = Math.max(0, n - 6), boards = []; if (!n) return null;
+    for (let k = from; k <= n; k++) boards.push(boardAt(k).b.slice());
+    return { boards, moves: G.hist.slice(from).map(h => h.move) };
   }
   // which piece slides where (normal moves, and powers that carry a piece from a to b)
   function slide(m, before, after) {
@@ -9951,7 +9989,7 @@ function startGame(rematch) {
   else if (G.adventure) G.player = WHITE;
   else if (G.daily) G.player = G.daily.side;
   else if (G.mode === 'bot') {
-    if (S.side === 'random' || G.campaign) G.player = rematch && !G.campaign ? G.player ^ 1 : (Math.random() < 0.5 ? WHITE : BLACK);
+    if (S.side === 'random' || G.campaign) G.player = rematch && !G.campaign ? G.player ^ 1 : (!TRO.games || Math.random() < 0.5 ? WHITE : BLACK);   // the very first game is played as White
     else G.player = S.side === 'w' ? WHITE : BLACK;
   } else G.player = WHITE;
   G.variant = puz ? 'powers' : hot ? 'powers' : net ? (net.powersOn ? 'powers' : 'classic') : G.daily ? 'powers' : G.mode === 'bot' ? S.variant : 'classic';
@@ -9972,7 +10010,7 @@ function startGame(rematch) {
   relics[G.player] = G.myPowers.filter(isRelic); relics[G.player ^ 1] = G.botPowers.filter(isRelic);
   const rules = G.powersOn ? { kingCapture: true, relics } : {};
   const back = G.adventure && advSavedBattle();
-  G.startFen = puz ? puz.fen : back ? back.fen : G.adventure ? advBattleFen() : E.START_FEN; G.pos = new E.Position(G.startFen, rules); if (back) { Object.assign(G.pos, back.spell); G.pos.computeHash(); } G.hist = []; G.legal = G.pos.legal();
+  G.startFen = puz ? puz.fen : back ? back.fen : G.adventure ? advBattleFen() : E.START_FEN; G.pos = new E.Position(G.startFen, rules); if (back) { Object.assign(G.pos, back.spell); G.pos.computeHash(); } G.hist = []; G.pages = []; turnPage(); G.legal = G.pos.legal();
   G.view = null; G.viewPos = null; G.over = false; G.result = null; G.thinking = false; G.premoves = []; G.hint = null;
   G.arrows = []; G.marks.clear(); G.openingName = ''; clearSelection(); hideToast(); banner('');
   G.cd = {}; G.botCd = {}; for (const k of G.myPowers) G.cd[k] = 0; for (const k of G.botPowers) G.botCd[k] = 0;
@@ -10897,9 +10935,9 @@ if (/[?&]daily\b/.test(location.search)) {
   setTimeout(() => { Sound.init(); dailyRun = true; $('#menu').classList.remove('on'); startGame(false); }, 300);
 } else if (S.seen !== VERSION) setTimeout(showNews, 350);
 // console helper for testing: __chess.loadFen('<fen>')
-window.__chess = { Totem, Boss, Hustle, SPECIALTY, BOSS_POOL, advBoss, MapArt, advSavedBattle, advMakeFoeArmy, advFreeCapture, EVENTS, advEvent, advDebt, Arena, Unmask, Stats, Dev, advShowMap: () => advShowMap(), advMakeMap: (a, asc) => advMakeMap(a, asc), ASCENSIONS, ascUnlocked, Profile: () => Profile, advFoePowers: () => advFoePowers(), advStage: () => advStage(), setAdv: o => Object.assign(ADV, o), drawWeighted, rarityOf, RARITY, offerReward, renderPieces, renderMarks, renderCards, renderMoves, renderControls, renderPowerBar, renderAll, makeStockfish, SFBot, TRO: () => TRO, evalTrophies, renderTrophies, Net, PVP_POOL, audioStates: () => AUDIO_CTXS.map(c => c.state), openHelp, dailySpec, askYesNo, openFeedback, feedbackInfo, Brain, Talk, VOICES, G, S, E, Sound, SF, Music, Chat, endGame, ADV: () => ADV, Coach, openCamp, advResult, requestEval, commit, startGame, displayBoard, armPower, usePower, powerTargets, CAMP: () => CAMP, POWERS, CHARS,
+window.__chess = { boardAt, forSearch, Totem, Boss, Hustle, SPECIALTY, BOSS_POOL, advBoss, MapArt, advSavedBattle, advMakeFoeArmy, advFreeCapture, EVENTS, advEvent, advDebt, Arena, Unmask, Stats, Dev, advShowMap: () => advShowMap(), advMakeMap: (a, asc) => advMakeMap(a, asc), ASCENSIONS, ascUnlocked, Profile: () => Profile, advFoePowers: () => advFoePowers(), advStage: () => advStage(), setAdv: o => Object.assign(ADV, o), drawWeighted, rarityOf, RARITY, offerReward, renderPieces, renderMarks, renderCards, renderMoves, renderControls, renderPowerBar, renderAll, makeStockfish, SFBot, TRO: () => TRO, evalTrophies, renderTrophies, Net, PVP_POOL, audioStates: () => AUDIO_CTXS.map(c => c.state), openHelp, dailySpec, askYesNo, openFeedback, feedbackInfo, Brain, Talk, VOICES, G, S, E, Sound, SF, Music, Chat, endGame, ADV: () => ADV, Coach, openCamp, advResult, requestEval, commit, startGame, displayBoard, armPower, usePower, powerTargets, CAMP: () => CAMP, POWERS, CHARS,
   pieceEls: () => pieceEls, loadFen(fen) {
-  G.searchId++; G.pos = new E.Position(fen, G.pos.rules); G.startFen = fen; G.hist = []; G.legal = G.pos.legal(); G.over = false;
+  G.searchId++; G.pos = new E.Position(fen, G.pos.rules); G.startFen = fen; G.hist = []; G.pages = []; turnPage(); G.legal = G.pos.legal(); G.over = false;
   G.view = null; G.premoves = []; G.openingName = ''; G.eval = null; G.evalHist = []; clearSelection(); replaceAllPieces(); renderAll({ instant: true }); requestEval();
   if (G.mode === 'bot' && G.pos.turn !== G.player) botMove();
 } };
