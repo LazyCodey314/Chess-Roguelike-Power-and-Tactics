@@ -60,6 +60,7 @@ Chess Roguelike installs like an app: its own icon, full screen, no browser bar,
 This is a playtest and every message is read. Press the **feedback** button beside the board in the game, or [open an issue](https://github.com/LazyCodey314/Chess-Roguelike-Power-and-Tactics/issues/new/choose) (bug report or idea).
 
 ## What's new
+- **6.2.0**: Every power measured again over 200 battles: rarities and prices now follow strength. New Rocket and Phalanx, a better Savings Jar, gentler Act 3 fights.
 - **6.1.5**: The game has a new web address.
 - **6.1.4**: Bosses fight with normal powers only, no abilities. The map is ready right after a battle, and 9 bugs are fixed.
 - **6.1.3**: A new icon, the Dead King.

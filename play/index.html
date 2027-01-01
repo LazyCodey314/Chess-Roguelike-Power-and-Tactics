@@ -1529,6 +1529,7 @@ html.owner .st-pill.st-head { height: 32px; padding: 0 10px; font-size: 12px; ma
 .adv-ev .ev-item, .adv-ev .ev-pc, .adv-ev .dpc { background: #f2e6c8; color: #3a2a16; box-shadow: inset 0 0 0 1.5px rgba(58,42,22,.35); }
 .adv-ev .ev-item .ot small, .adv-ev .dpc small { color: #6a5434; } .adv-ev .ev-item .ot em { color: #4a3820; }
 .adv-ev .ev-item .price, .adv-ev .ev-pc .price { color: #8a5a00; }
+.adv-ev .rar-legendary .ot b { color: #7a4b00; } /* the gold of the dark screens can't be read on parchment */
 .adv-ev .ev-item:hover:not(:disabled), .adv-ev .ev-pc:hover:not(:disabled) { box-shadow: inset 0 0 0 2px #8a5a00; }
 .dpc .gift { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; } .dpc .gift svg { width: 14px; height: 14px; fill: #f2c14e; }
 .adv-ev .dpc .gift { color: #6a4a10; } .adv-ev .dpc .gift svg { fill: #a8741a; }
@@ -2872,8 +2873,9 @@ function ENGINE() {
       } },
     quake: { id: 'faultline', when: p => p.frozenFoes().some(q => p.isFoe(q, P) && onHalf(p, q)),
       apply(p, m, before) { for (const q of p.frozenFoes()) if (p.isFoe(q, P) && (onHalf(p, q) || !before.board[q])) p.destroy(q); } },
-    rocket: { id: 'ram', when: (p, m) => p.ownShielded(m.a),
-      apply(p, m) { const ahead = m.a + 3 * forward(p); if (!p.killable(ahead) || !p.isFoe(ahead, P)) return false; p.destroy(ahead); } },
+    rocket: { id: 'ram', when: (p, m) => p.ownShielded(m.a) && p.rocketPath(m.a).hit >= 0,   // the shield takes the blast: the pawn lives on where it hit
+      apply(p, m, before) { const to = m.a + (before.board[m.a + forward(p)] ? 1 : 2) * forward(p), last = (to >> 3) === (p.turn === WHITE ? 7 : 0);
+        p.b[last ? m.a : to] = before.board[m.a]; } },
     leap: { id: 'coldsteel', when: (p, m) => p.foeFrozen(m.b), apply(p, m) { p.shieldOwn(m.b); } },
   };
 
@@ -2991,6 +2993,7 @@ function ENGINE() {
       const rel = this.rules.relics[c];
       if (rel.length) {
         if (rel.includes('cavalry')) for (let i = 0; i < KING[s].length; i++) if (b[KING[s][i]] === base + N) return true;   // v4.16: Cavalry knights also hit the squares next to them
+        if (rel.includes('phalanx') && ((f > 0 && b[s - 1] === base + P) || (f < 7 && b[s + 1] === base + P))) return true;
         if (rel.includes('bstep')) for (let d = 0; d < 4; d++) { const ray = RAYS[d][s]; if (ray.length && b[ray[0]] === base + B) return true; }
         if (rel.includes('retreat') && (s >> 3) !== (c === WHITE ? 0 : 7)) {
           if (c === WHITE) { if (s < 56) { if (f > 0 && b[s + 7] === base + P) return true; if (f < 7 && b[s + 9] === base + P) return true; } }
@@ -3054,9 +3057,10 @@ function ENGINE() {
               if (f + df < 0 || f + df > 7 || to < 0 || to > 63 || (to >> 3) === home) continue;
               const cap = b[to]; if (cap && (cap >> 3) === them) add(s, to, p, cap, F_CAPTURE | F_RETREAT); }
           }
-          // Phalanx relic: a pawn may slide one square sideways (no capture)
-          if (!capturesOnly && relics.length && relics.includes('phalanx'))
-            for (const df of [-1, 1]) { if (f + df < 0 || f + df > 7) continue; if (!b[s + df]) add(s, s + df, p, 0, F_STEP); }
+          // Phalanx relic: a pawn may step one square sideways, and capture that way too
+          if (relics.length && relics.includes('phalanx'))
+            for (const df of [-1, 1]) { if (f + df < 0 || f + df > 7) continue; const cap = b[s + df];
+              if (cap ? (cap >> 3) === them : !capturesOnly) add(s, s + df, p, cap, cap ? F_CAPTURE : F_STEP); }
           for (const df of [-1, 1]) {
             if (f + df < 0 || f + df > 7) continue;
             const to = one + df, cap = b[to];
@@ -3241,9 +3245,9 @@ function ENGINE() {
       else if (k === 'magnet') { const to = m.a + (us === WHITE ? -8 : 8);   // v4.11: pull an enemy piece one square towards you
         b[to] = b[m.a]; b[m.a] = 0; this.carry(m.a, to); this.castle &= CASTLE_MASK[m.a]; }
       // ---- v5.0: ten new powers ----
+      else if (k === 'rocket' && this.rocketPath(m.a).hit >= 0) { const { hit } = this.rocketPath(m.a); this.destroy(hit); this.destroy(m.a); this.castle &= CASTLE_MASK[hit]; }   // the pawn and what it hits
       else if (k === 'recall' || k === 'rocket' || k === 'shove') {   // move one piece from → to (a shield or a freeze moves with it)
-        let from = m.a, to = m.b;
-        if (k === 'rocket') to = m.a + (us === WHITE ? 16 : -16);
+        let from = m.a, to = k === 'rocket' ? this.rocketPath(m.a).to : m.b;
         if (k === 'shove') { from = m.b; to = shoveTo(m.a, m.b); }
         b[to] = b[from]; b[from] = 0;
         this.carry(from, to); this.castle &= CASTLE_MASK[from];
@@ -3279,6 +3283,8 @@ function ENGINE() {
       this.castle &= CASTLE_MASK[q];
     }
     destroy(q) { this.b[q] = 0; this.dropMarks(q); }
+    // where a rocketed pawn goes: the first thing within two squares ahead, or the second square. hit is -1 when nothing is in the way
+    rocketPath(a) { const d = this.turn === WHITE ? 8 : -8, hit = this.b[a + d] ? a + d : this.b[a + 2 * d] ? a + 2 * d : -1; return { hit, to: hit >= 0 ? hit : a + 2 * d }; }
     shieldOwn(q) { this.sh[q] = 1; }
     isFoe(q, type) { const p = q >= 0 && q < 64 ? this.b[q] : 0; return !!p && (p >> 3) !== this.turn && (type === undefined || (p & 7) === type); }
     foeFrozen(q) { return this.isFoe(q) && this.fz[q] > 0; }
@@ -3343,8 +3349,10 @@ function ENGINE() {
       const pawnRankOk = (pc, q) => (pc & 7) !== P || ((q >> 3) !== 0 && (q >> 3) !== 7);
       if (k === 'recall') { const t = b[m.a] & 7;   // one of your pieces runs home to an empty square on your back rank
         return own(m.a) && t !== P && t !== K && !this.fz[m.a] && onB(m.b) && !b[m.b] && (m.b >> 3) === (us === WHITE ? 0 : 7); }
-      if (k === 'rocket') { const d = us === WHITE ? 8 : -8, to = m.a + 2 * d;   // a pawn shoots two squares straight ahead
-        return own(m.a) && (b[m.a] & 7) === P && !this.fz[m.a] && onB(to) && !b[m.a + d] && !b[to] && (to >> 3) !== (us === WHITE ? 7 : 0); }
+      if (k === 'rocket') {   // a pawn flies two squares straight ahead and takes the first enemy it meets with it
+        if (!own(m.a) || (b[m.a] & 7) !== P || this.fz[m.a]) return false;
+        const { hit, to } = this.rocketPath(m.a);
+        return onB(to) && (hit >= 0 ? this.killable(hit) : (to >> 3) !== (us === WHITE ? 7 : 0)); }
       if (k === 'shove') { if (!own(m.a) || this.fz[m.a] || !enemyOk(m.b) || near(m.a, m.b) !== 1) return false;   // push an enemy next to your piece one square away
         const to = shoveTo(m.a, m.b); return to >= 0 && !b[to] && pawnRankOk(b[m.b], to); }
       if (k === 'split') { if (!own(m.a) || (b[m.a] & 7) !== P || this.fz[m.a] || !onB(m.b) || b[m.b] || (m.a >> 3) !== (m.b >> 3) || Math.abs((m.a & 7) - (m.b & 7)) !== 1) return false;
@@ -3927,7 +3935,7 @@ function AI(E) {
   // margins (centipawns gained over the best normal move) a power must beat before the bot spends it
   const MARGIN = { sac: 60, shield: 60, freeze: 80, swap: 40, leap: 60, boom: 140, reinf: 0, double: 120, haste: 40,
     transform: 40, royal: 30, blink: 40, escape: 20, rally: 0, smite: 40, demote: 60, gust: 40, magnet: 40, ascend: 150,
-    recall: 20, rocket: 20, shove: 30, split: 20, snipe: 60, convert: 90, firewall: 90, confuse: 50, whirl: 50, quake: 20 };
+    recall: 20, rocket: 120, shove: 30, split: 20, snipe: 60, convert: 90, firewall: 90, confuse: 50, whirl: 50, quake: 20 };
   function bestReply(pos, depth, noKingCapture) {    // best line for the side to move: { score, move }
     const kc = pos.rules.kingCapture, us = pos.turn;
     let moves = pos.legal(); if (noKingCapture) moves = moves.filter(m => !takesKing(m));
@@ -5121,8 +5129,21 @@ const Coach = (() => {
 const TYPE_CH = ' PNBRQK';
 
 // ---------- version + changelog ----------
-const VERSION = '6.1.5';
+const VERSION = '6.2.0';
 const CHANGELOG = [
+  { v: '6.2.0', date: '1 Jan 2027', title: 'Fair Prices', items: [
+    'Every power was measured again over 200 battles. Its rarity and its price now both follow how much it helps you win',
+    'King\'s Haste and Freeze are Legendary now. Convert and Firewall are Rare, and half the price',
+    'Rocket is new: your pawn flies two squares and destroys whatever enemy it hits, and itself. Even a queen. Cooldown 30 turns',
+    'Phalanx is new: your pawns can also capture sideways, even the king',
+    'The Savings Jar pays at least 10 gold after every battle',
+    'The Phoenix Feather costs 120 gold. It earns it',
+    'The first two fights of a run are gentler, and Act 3 has easier fights and elites. Bosses are unchanged',
+    'Ascension 5 is harder: everyone plays better, and its elites bring more pieces',
+    'Your first power can now be a Rare one',
+    'Battering Ram, the hidden combo, changed along with Rocket',
+    'Fixed: the Bounty Board did not pay the queen bonus when you blew her up',
+  ] },
   { v: '6.1.5', date: '27 Dec 2026', title: 'A new address', items: [
     'The game has moved to lazycodey314.github.io/Chess-Roguelike-Power-and-Tactics. Your progress comes with you',
     'Share links, pictures and the Android app all point to the new address',
@@ -5619,10 +5640,10 @@ const POWERS = {
   magnet: { name: 'Magnet', icon: 'i-magnet', color: '#e0567f', type: 'turn', cd: 6, desc: 'Pull an enemy piece (not a pawn or the king) one square towards your side, onto an empty square. Drag a rook into a fork, a queen into range.' },
   ascend: { name: 'Ascend', icon: 'i-ascend', color: '#f0c419', type: 'turn', cd: 40, desc: 'One of your pawns that has crossed the middle (your 5th, 6th or 7th rank) becomes a queen. Legendary: long cooldown.' },
   royal:  { name: 'Royal Leap', icon: 'i-royal', color: '#f4b942', type: 'turn', cd: 8, desc: 'Your king jumps like a knight, and can capture an enemy pawn, knight or bishop where it lands.' },
-  phalanx:{ name: 'Phalanx', icon: 'i-phalanx', color: '#a1887f', type: 'relic', cd: 0, desc: 'Relic: pawns may slide one square sideways (no capture).' },
+  phalanx:{ name: 'Phalanx', icon: 'i-phalanx', color: '#a1887f', type: 'relic', cd: 0, desc: 'Relic: pawns may also step one square sideways, and capture that way too.' },
   cavalry:{ name: 'Cavalry', icon: 'i-cavalry', color: '#bc8f5f', type: 'relic', cd: 0, desc: 'Relic: knights may also step one square in any direction, and that step can capture, even the king.' },
   recall: { name: 'Recall', icon: 'i-recall', color: '#7fb0c9', type: 'turn', cd: 6, desc: 'One of your pieces (not a pawn or the king) runs home to an empty square on your back rank.' },
-  rocket: { name: 'Rocket', icon: 'i-rocket', color: '#ff8a3d', type: 'turn', cd: 5, desc: 'One of your pawns shoots two squares straight ahead (both squares must be empty, not onto the last rank).' },
+  rocket: { name: 'Rocket', icon: 'i-rocket', color: '#ff8a3d', type: 'turn', cd: 30, desc: 'One of your pawns flies two squares straight ahead. Whatever enemy it hits is destroyed, and so is the pawn (not the king, not a shielded piece).' },
   shove:  { name: 'Shove', icon: 'i-shove', color: '#d08a4e', type: 'turn', cd: 5, desc: 'Push an enemy piece (not the king) standing next to one of yours one square further away, onto an empty square.' },
   split:  { name: 'Split', icon: 'i-split', color: '#8bc34a', type: 'turn', cd: 12, desc: 'One of your pawns splits in two: a new pawn appears on the empty square beside it. Needs fewer than 8 pawns, so it works once you have lost one.' },
   snipe:  { name: 'Snipe', icon: 'i-snipe', color: '#ef5350', type: 'turn', cd: 40, desc: 'Take an enemy knight or bishop that one of your pieces attacks, without moving anything.' },
@@ -5639,10 +5660,12 @@ const DAILY_FROZEN_OUT = ['magnet', 'ascend', 'recall', 'rocket', 'shove', 'spli
 // Turning rarity off (Powers tab) makes every power equally likely and drops the gold trim.
 const RARITY = { common: { name: 'Common', col: '#a9b4ae', w: 10 }, rare: { name: 'Rare', col: '#4aa3df', w: 6 },
   epic: { name: 'Epic', col: '#b47cf0', w: 3 }, legendary: { name: 'Legendary', col: '#f2c14e', w: 1 } };
-const RARITY_OF = { double: 'legendary', leap: 'legendary', boom: 'legendary', ascend: 'legendary',
-  freeze: 'epic', transform: 'epic', swap: 'epic', blink: 'epic', demote: 'epic', haste: 'epic',
-  shield: 'rare', smite: 'rare', magnet: 'rare', royal: 'rare', sac: 'rare', rewind: 'rare',
-  convert: 'legendary', firewall: 'legendary', snipe: 'epic', whirl: 'epic', confuse: 'epic', split: 'rare', quake: 'rare' };   // recall, rocket, shove: common   // everything else is common
+// A power's rarity and price both follow its score: 200 battles at 1000 rating with it as the only power (nothing scores 51%).
+// 80% and up legendary, 70s epic, 60s rare, below that common.
+const RARITY_OF = {
+  haste: 'legendary', freeze: 'legendary', double: 'legendary', boom: 'legendary', leap: 'legendary',
+  swap: 'epic', ascend: 'epic', transform: 'epic', reinf: 'epic', cavalry: 'epic', phalanx: 'epic', rocket: 'epic', smite: 'epic',
+  split: 'rare', convert: 'rare', royal: 'rare', demote: 'rare', snipe: 'rare', bstep: 'rare', whirl: 'rare', recall: 'rare', gust: 'rare', blink: 'rare', firewall: 'rare', retreat: 'rare', magnet: 'rare', shield: 'rare', confuse: 'rare', escape: 'rare' };
 const rarityOf = k => RARITY_OF[k] || 'common';
 const rarityOn = () => S.rarity !== 'off';
 const rarCls = k => rarityOn() ? ' rar-' + rarityOf(k) : '';
@@ -6726,9 +6749,12 @@ const PFX = (() => {
         glow(A, sq * 1.8, [255, 70, 50], 1, 600); ring(A, sq * .3, sq * 1.8, [255, 90, 60], sq * .12, 480); sparks(A, 26, [255, 120, 80], { speed: sq * 4, grav: -sq * 6, life: 800 }); smoke(A, 6, 1200); break;
       // ---- v5.0 ----
       case 'recall': arc(A, B, col, 520, -1.0); glow(B, sq * 1.4, col, .9, 500, 250); ring(B, sq * .3, sq * 1.6, col, sq * .1, 450, 250); glow(A, sq, col, .6, 350); break;
-      case 'rocket': { const T = C(m.a + (me === WHITE ? 16 : -16));
+      case 'rocket': { const { hit, to } = G.pos.rocketPath(m.a), T = C(to);
         arc(A, T, [255, 160, 70], 420, .15); sparks(A, 26, [255, 170, 80], { dir: ownUp > 0 ? Math.PI / 2 : -Math.PI / 2, spread: .9, speed: sq * 5, grav: 0, life: 520 });
-        smoke(A, 5, 900); glow(T, sq * 1.4, [255, 190, 110], .9, 450, 200); setTimeout(punch, 200); break; }
+        smoke(A, 5, 900); glow(T, sq * 1.4, [255, 190, 110], .9, 450, 200); setTimeout(punch, 200);
+        if (hit >= 0) { screenFlash('#ffb060', .35); quake(1); glow(T, sq * 2.6, [255, 140, 40], 1, 700, 200); ring(T, sq * .3, sq * 2.2, [255, 170, 80], sq * .2, 520, 200);
+          sparks(T, 40, [255, 190, 90], { speed: sq * 9, life: 800, delay: 200 }); smoke(T, 9); scorch(T, sq * 1.1); }
+        break; }
       case 'shove': { const fb = m.b & 7, rb = m.b >> 3, f2 = 2 * fb - (m.a & 7), r2 = 2 * rb - (m.a >> 3), T = C(r2 * 8 + f2), dir = [(T[0] - B[0]) / sq, (T[1] - B[1]) / sq];
         glow(A, sq * 1.2, col, .8, 350); streaks(B, dir, [255, 210, 160], 520); glow(T, sq * 1.4, col, .9, 450, 150); ring(T, sq * .3, sq * 1.5, col, sq * .1, 420, 150); setTimeout(() => quake(1), 120); break; }
       case 'split': glow(A, sq * 1.3, col, .8, 400); pillar(B, col, 700, 80); glow(B, sq * 1.4, col, .9, 450, 120); sparks(B, 16, [200, 255, 160], { speed: sq * 3, grav: -sq * 4, life: 600, delay: 120 }); break;
@@ -7119,7 +7145,7 @@ const BANNERS = { sac: 'Sacrifice: click one of your pieces to remove it (then m
   smite: 'Lightning: click an enemy pawn', demote: 'Demote: click an enemy piece', gust: 'Gust: click an enemy piece to blow it back',
   magnet: 'Magnet: click an enemy piece to pull it one square towards you',
   ascend: 'Ascend: click one of your pawns past the middle to crown it a queen',
-  recall: 'Recall: click your piece, then an empty square on your back rank', rocket: 'Rocket: click a pawn to fire it two squares forward',
+  recall: 'Recall: click your piece, then an empty square on your back rank', rocket: 'Rocket: click a pawn to fire it at whatever stands up to two squares ahead',
   shove: 'Shove: click your piece, then the enemy next to it to push away', split: 'Split: click a pawn, then the empty square beside it',
   snipe: 'Snipe: click an enemy knight or bishop that you attack', convert: 'Convert: click an enemy pawn to win it over',
   firewall: 'Firewall: click an enemy pawn to burn its whole file', confuse: 'Confuse: click two enemy pieces to swap them',
@@ -7241,9 +7267,10 @@ function commit(m, dropSq = -1, o = {}) {
       if (ff >= 0 && ff < 8 && rr >= 0 && rr < 8 && b[q] && (b[q] & 7) !== K && (df || dr) && (b[q] >> 3) !== mover && !isShielded(q, mover)) blown.push(b[q]); }
     blown.self = G.pos.b[m.a] & 7; }
   if (m.power === 'smite') blown = [G.pos.b[m.a]];
+  if (m.power === 'rocket' && G.pos.rocketPath(m.a).hit >= 0) { blown = [G.pos.b[G.pos.rocketPath(m.a).hit]]; blown.self = P; }
   G.pos.make(m);
   if (m.combo) guard('combo', () => Combos.fire(m, mover));
-  if (m.combo === 'bulwark' && blown) blown.self = 0;   // the bomber survived
+  if ((m.combo === 'bulwark' || m.combo === 'ram') && blown) blown.self = 0;   // the bomber survived
   if (!m.power && before) { const big = (before & 7) >= 4; setTimeout(() => PFX.capture(m.to, big), Math.max(40, ANIM_MS[S.anim] * 0.85)); }
   G.hist.push({ move: m, san, uci: G.pos.uci(m), snap, sacked, sackedBy: mover, mover, blown });
   if (isPlayer && m.power && m.power !== 'pass') { G.usedThisTurn = m.power; (G.usedNow = G.usedNow || []).push(m.power); }
@@ -8429,21 +8456,21 @@ const ADV_CAP = { P: 8, N: 4, B: 4, R: 4, Q: 2 };
 const advCount = t => ADV.roster.filter(r => r.t === t).length;
 const advRoomFor = t => ADV.roster.length < 15 && advCount(t) < ADV_CAP[t];
 const ADV_TYPE = { P, N, B, R, Q };
-const ADV_COST = { double: 120, haste: 50, swap: 60, leap: 95, boom: 80, reinf: 45, sac: 30, shield: 50, freeze: 55, rush: 35, bstep: 30, retreat: 35,
-  transform: 70, blink: 45, escape: 45, rally: 40, smite: 50, demote: 65, gust: 40, magnet: 45, ascend: 110, royal: 45, phalanx: 30, cavalry: 35, rewind: 50,
-  recall: 35, rocket: 35, shove: 40, split: 50, snipe: 75, convert: 110, firewall: 100, confuse: 60, whirl: 65, quake: 50 };
+const ADV_COST = { haste: 120, freeze: 110, double: 105, boom: 105, leap: 100, swap: 95, ascend: 95, transform: 90, reinf: 80, cavalry: 80, phalanx: 75, rocket: 75,
+  smite: 70, split: 70, convert: 70, royal: 65, demote: 65, snipe: 65, bstep: 60, whirl: 55, recall: 55, gust: 55, blink: 50, firewall: 50,
+  retreat: 50, magnet: 50, shield: 50, confuse: 50, escape: 45, quake: 40, shove: 40, rally: 35, rush: 35, sac: 30, rewind: 50 };
 // money-makers: each one pays for itself after a few battles
 // v5.7 emblems: detailed engraved icons from the sprite (game-icons.net, CC BY 3.0)
 const EMB = (id, cls = 'emb') => !id ? '' : !/^[a-z0-9-]+$/.test(id) ? id : `<svg class="${cls}" viewBox="0 0 512 512"><use href="#${/^i-/.test(id) ? id : 'e-' + id}"/></svg>`;
 const ECON = {
   piggy:    { ic: 'piggy', name: 'Piggy Bank', color: '#e58fb1', cost: 40, desc: 'Grows fatter: +15 gold after your next battle, then 5 more after each one (15, 20, 25...).' },
-  interest: { ic: 'jar', name: 'Savings Jar', color: '#d9a441', cost: 50, desc: 'After every battle and every event, +1 gold for every 5 gold you hold (max +30). Saving pays big.' },
+  interest: { ic: 'jar', name: 'Savings Jar', color: '#d9a441', cost: 50, desc: 'After every battle, +10 gold and 1 more for every 5 gold you hold (up to +30). Events pay the interest alone.' },
   bounty:   { ic: 'bounty', name: 'Bounty Board', color: '#c8553d', cost: 45, desc: '+6 gold for every enemy piece you capture, +25 for their queen.' },
   clover:   { ic: 'clover', name: 'Lucky Clover', color: '#4caf50', cost: 45, desc: 'Victories pay double, and every reward offers you one extra choice.' },
   // v5.0 relics
   medal:    { ic: 'medal', name: "Veteran's Medal", color: '#c9a227', cost: 70, desc: '+1 piece on the board in every battle.' },
   coupon:   { ic: 'coupon', name: "Merchant's Card", color: '#7fb0c9', cost: 55, desc: 'Everything in shops costs 15% less.' },
-  phoenix:  { ic: 'feather', name: 'Phoenix Feather', color: '#ff7043', cost: 90, desc: 'Lose a battle once and your run goes on (one use).' },
+  phoenix:  { ic: 'feather', name: 'Phoenix Feather', color: '#ff7043', cost: 120, desc: 'Lose a battle once and your run goes on (one use).' },
   lens:     { ic: 'eye', name: "Scout's Lens", color: '#9575cd', cost: 45, desc: 'Always see who your next opponent is and which powers they bring.' },
 };
 // ---------- v5.0 Adventure: three acts on a branching map ----------
@@ -8661,7 +8688,7 @@ const ANY_KIT = ['gust', 'smite', 'reinf', 'shove', 'swap', 'freeze', 'shield', 
 // Measured over simulated battles: a 1000 player who uses powers well beats the final boss about half the time (sim/runs.js)
 function advKit(id, node, now = true) {
   const t = advTier(), boss = node.t === 'boss', elite = node.t === 'elite', asc = advAsc();
-  let n = boss ? (id === 'leafy' ? 6 : [2, 2, 5][ADV.act]) : (t < 2 && !elite ? 0 : t < 5 ? 1 : 2) + (elite ? 1 : 0);
+  let n = boss ? (id === 'leafy' ? 6 : [2, 2, 5][ADV.act]) : (t < 2 && !elite ? 0 : t < 5 ? 1 : 2) + (elite && ADV.act < 2 ? 1 : 0);
   if (asc >= 3 && (elite || boss)) n++; if (asc >= 5 && boss) n++;      // Ascensions 3 and 5
   if (now && ADV.fx.curse) n++; if (ADV.thorn) n++;                            // a candle blown out, a crown of thorns
   return [...new Set([...(KITS[id] || []), ...ANY_KIT])].slice(0, n);
@@ -8718,14 +8745,14 @@ const ASCENSIONS = [
   { name: 'Elite Patrols', ic: 'skull', desc: 'Far more elites roam the map: up to four in every act.' },
   { name: 'Hardened Foes', ic: 'tshield', desc: 'Elites and bosses each bring one extra power.' },
   { name: 'Sharper Minds', ic: 'brain', desc: 'Every opponent plays stronger and brings a bigger army.' },
-  { name: 'Last Light', ic: 'candle', desc: 'Merchants charge 20% more, and bosses bring yet another power and a larger guard.' },
+  { name: 'Last Light', ic: 'candle', desc: 'Merchants charge 20% more and everyone plays better still, elites most of all. Bosses bring yet another power, and both field a larger army.' },
 ];
 const ASC_MAX = ASCENSIONS.length - 1;
 const ascUnlocked = () => { try { return Math.min(ASC_MAX, +localStorage.getItem('chess2.ascMax') || 0); } catch (e) { return 0; } };
 const advAsc = () => (typeof ADV !== 'undefined' && ADV && ADV.asc) || 0;
 const ADV_TIERS = 15;   // depth on the map: act × 5 + layer (layer 4 is the act's boss)
 const ADV_TARGET = [400, 500, 600, 700, 850, 900, 1000, 1100, 1250, 1450, 1500, 1600, 1700, 1850, 2000];
-const ADV_PLAY = [400, 480, 560, 640, 760, 820, 900, 980, 1080, 1230, 1300, 1380, 1460, 1560, 1720];   // how strongly the foe plays (bosses +100, elites +100)
+const ADV_PLAY = [300, 340, 560, 640, 760, 820, 900, 980, 1080, 1230, 1200, 1280, 1360, 1460, 1720];   // how strongly the foe plays, before BOSS_SKILL and the elites' extra
 const ADV_BASE = [70, 90, 110, 130, 170, 180, 200, 230, 260, 320, 330, 360, 390, 420, 480];          // minimum enemy army, in shop gold
 const ADV_STAGES = ADV_TARGET.map((r, i) => ({ rating: r, base: ADV_BASE[i] }));
 const NODE = { fight: { ic: 'swords', name: 'Fight', tip: 'A challenger from this part of town. Win a new piece' },
@@ -8797,10 +8824,11 @@ const RUMOURS = { balanced: 'plays solid, sensible chess', attacker: 'goes strai
   queenlover: 'never leaves home without a queen', knight: 'rides knights everywhere', trickster: 'is completely unpredictable' };
 const STYLE_ARMY = { queenlover: { Q: 3 }, knight: { N: 3 }, positional: { B: 2 }, fortress: { P: 2, R: 1.5 }, pawnstorm: { P: 3 }, simplifier: { R: 2 }, attacker: { N: 1.5, Q: 1.5 }, gambiteer: { N: 1.5, B: 1.5 } };
 // build the enemy's army for this attempt: a budget that keeps up with your army, flavoured by their style
-const BOSS_ARMY = [1.05, 0.95, 1.4], BOSS_SKILL = [-80, -60, 500];   // how much bigger a boss's army is than a fighter's, and how much better (or worse) they play, act by act
+const BOSS_EASE = { sal: 120, ana: 120 };   // in simulated runs their powers made them play above their rating
+const ELITE_ARMY = [1.1, 1.08, 1], ELITE_SKILL = [60, 40, 0], BOSS_ARMY = [1.05, 0.95, 1.4], BOSS_SKILL = [-80, -60, 560];   // how much bigger a boss's army is than a fighter's, and how much better (or worse) they play, act by act
 function advMakeFoeArmy() {
   const t = advTier(), node = advNode(), ch = CHARS[ADV.foe], mine = ADV.roster.filter(r => r.sq >= 0).reduce((a, r) => a + ADV_PRICE[r.t], 0);
-  const mult = (node && node.t === 'boss' ? BOSS_ARMY[ADV.act] : node && node.t === 'elite' ? 1.18 : 1) * (advAsc() >= 4 ? 1.1 : 1) * (advAsc() >= 5 && node && node.t === 'boss' ? 1.12 : 1);
+  const mult = (node && node.t === 'boss' ? BOSS_ARMY[ADV.act] : node && node.t === 'elite' ? ELITE_ARMY[ADV.act] : 1) * (advAsc() >= 4 ? 1.1 : 1) * (advAsc() >= 5 && node && node.t !== 'fight' ? 1.12 : 1);
   let budget = Math.round(Math.max(ADV_BASE[t], mine * (0.8 + 0.02 * t)) * mult);
   const w = Object.assign({ P: 3, N: 1, B: 1, R: 0.8, Q: 0.35 }, STYLE_ARMY[ch.style] || {});
   const army = [], cap = { P: 8, N: 3, B: 3, R: 3, Q: t >= 9 ? 2 : 1 }, cnt = { P: 0, N: 0, B: 0, R: 0, Q: 0 };
@@ -9180,7 +9208,7 @@ async function advSetup() {
     const i = await advDraft(opts, { kicker: 'A new run · 2 of 3', title: 'You, a king and two pawns', text: 'Every great army starts small. Choose your first recruit. Cheaper pieces bring gold, so every choice is worth the same.' });
     advAddPiece(opts[i] || 'N', Math.floor(ADV_PRICE[opts[i] || 'N'] / 2)); ADV.setup = 2; saveAdv();
   }
-  const starters = advSeeded('starter', () => shuffle(Object.keys(ADV_COST).filter(k => rarityOf(k) === 'common' && !isRelic(k))).slice(0, 3));
+  const starters = advSeeded('starter', () => shuffle(Object.keys(ADV_COST).filter(k => ['common', 'rare'].includes(rarityOf(k)) && !isRelic(k) && k !== 'split')).slice(0, 3));
   ADV.powers.push(starters[await advGearChoice(starters.map(k => 'p:' + k), { icon: 'lightning', kicker: 'A new run · 3 of 3', title: 'Your first power', text: 'A button under the board in every battle. Choose the one that suits you, then pick your path into the park.' })]);
   ADV.setup = 0; Sound.play('unlock'); saveAdv(); renderCamp();
 }
@@ -9198,8 +9226,8 @@ let ADV = ADV_NEW();
 { const old = readSaved('chess2.adventure', {}); if (old.v51) Object.assign(ADV, old); }   // runs from before v5.1 start over (the map is new)
 ADV.fx = ADV.fx || {}; ADV.items = ADV.items || [];
 const saveAdv = () => writeSaved('chess2.adventure', ADV);
-const advStage = () => { if (ADV.hustle) return { ...ADV_STAGES[0], id: 'sal', army: '', rating: ADV.hustle.rating }; const i = advTier(), c = CHARS[ADV.foe], n = advNode(), up = !n ? 0 : n.t === 'boss' ? BOSS_SKILL[ADV.act] : n.t === 'elite' ? 100 : 0;
-  return { ...ADV_STAGES[i], id: ADV.foe || 'mo', army: ADV.foeArmy || '', rating: Math.max(300, Math.min(n && n.t === 'boss' ? 3000 : c && c.rating !== 'max' ? c.rating : 2000, ADV_PLAY[i] + up + (advAsc() >= 4 ? 80 : 0)) - (ADV.fx.bribe ? 150 : 0) - (n && n.t === 'boss' && ADV.foe === 'sal' ? 120 : 0)) }; };   // Sal's own army plays above its rating
+const advStage = () => { if (ADV.hustle) return { ...ADV_STAGES[0], id: 'sal', army: '', rating: ADV.hustle.rating }; const i = advTier(), c = CHARS[ADV.foe], n = advNode(), up = !n ? 0 : n.t === 'boss' ? BOSS_SKILL[ADV.act] : n.t === 'elite' ? ELITE_SKILL[ADV.act] + (advAsc() >= 5 ? 120 : 0) : 0;
+  return { ...ADV_STAGES[i], id: ADV.foe || 'mo', army: ADV.foeArmy || '', rating: Math.max(300, Math.min(n && n.t === 'boss' ? 3000 : c && c.rating !== 'max' ? c.rating : 2000, ADV_PLAY[i] + up + (advAsc() >= 5 ? 180 : advAsc() >= 4 ? 80 : 0)) - (ADV.fx.bribe ? 150 : 0) - (n && n.t === 'boss' && BOSS_EASE[ADV.foe] || 0)) }; };
 const advBotPowers = () => advFoePowers();
 const pieceVal = t => ({ P: 1, N: 3, B: 3, R: 5, Q: 9 })[t];
 const armyVal = list => list.reduce((a, t) => a + pieceVal(t), 0);
@@ -9424,7 +9452,7 @@ function advKeepBattle() {
 const advBegun = () => !!(G.hist.length || ADV.battle);
 // what you captured in this battle, also before the page was closed and opened again: [pieces, a queen among them]
 const advCaps = () => { const old = G.advCaps0 || [0, false], mine = G.hist.filter(h => h.mover === G.player), took = h => h.move.captured && (h.move.captured & 7) !== K;
-  return [old[0] + mine.reduce((n, h) => n + (took(h) ? 1 : 0) + (h.blown ? h.blown.length : 0), 0), old[1] || mine.some(h => took(h) && (h.move.captured & 7) === Q)]; };
+  return [old[0] + mine.reduce((n, h) => n + (took(h) ? 1 : 0) + (h.blown ? h.blown.length : 0), 0), old[1] || mine.some(h => (took(h) && (h.move.captured & 7) === Q) || (h.blown && h.blown.some(p => (p & 7) === Q)))]; };
 const advLostAny = () => G.hist.some(h => h.mover !== G.player && (h.move.captured || (h.blown && h.blown.length)));
 function advGo() {
   const at = advSpot() + (ADV.leafyFight ? 'L' : '') + ':' + ADV.foe;   // v5.7.2: a retry (after a Charm or Phoenix save) faces the same army
@@ -9493,7 +9521,7 @@ function advResult(outcome) {
   if (ADV.econ.includes('bounty') && caps && outcome !== 'draw') lines.push([`Bounty Board (${caps} captures${qcap ? ', queen' : ''})`, caps * 6 + (qcap ? 25 : 0)]);
   if (ADV.econ.includes('piggy') && outcome !== 'draw') { ADV.piggy = (ADV.piggy || 0) + 1; lines.push([`Piggy Bank (#${ADV.piggy})`, 10 + 5 * ADV.piggy]); }
   let gain = lines.reduce((a, l) => a + l[1], 0);
-  if (ADV.econ.includes('interest') && outcome !== 'draw') { const i = Math.min(30, Math.floor((ADV.gold + gain) / 5)); if (i) { lines.push(['Savings Jar interest', i]); gain += i; } }
+  if (ADV.econ.includes('interest') && outcome !== 'draw') { const i = Math.min(30, 10 + Math.floor((ADV.gold + gain) / 5)); lines.push(['Savings Jar', i]); gain += i; }
   if (advAsc() >= 1 && gain > 0) { const cut = Math.round(gain * 0.25); lines.push([`Ascension ${ADV.asc}: thin purse`, -cut]); gain -= cut; }
   if (ADV.gold + gain >= 300) got.push(gainAch('tycoon'));
   for (const id of got) if (id) { lines.push([`<svg class="emb" viewBox="0 0 512 512"><use href="#e-medal"/></svg> Achievement: ${ADV_ACH[id][0]}`, 10]); gain += 10; }
@@ -11086,7 +11114,7 @@ const Combos = (() => {
     crack:     { name: 'Crack', pair: ['freeze', 'demote'], desc: 'Demote a frozen piece: it is brittle, so it drops two ranks.', hint: 'A frozen rank is a fragile rank.' },
     phase:     { name: 'Phase Strike', pair: ['shield', 'blink'], desc: 'Blink a shielded piece: it lands in a flash that freezes the strongest enemy beside it.', hint: 'Teleport while protected.' },
     faultline: { name: 'Fault Line', pair: ['freeze', 'quake'], desc: 'Quake while an enemy pawn on your half is frozen: it shatters.', hint: 'Shake the ice.' },
-    ram:       { name: 'Battering Ram', pair: ['shield', 'rocket'], desc: 'Rocket a shielded pawn: it smashes the enemy pawn in front of where it lands.', hint: 'An armoured pawn on a rocket.' },
+    ram:       { name: 'Battering Ram', pair: ['shield', 'rocket'], desc: 'Rocket a shielded pawn into an enemy: the shield takes the blast, and the pawn lands where they stood.', hint: 'An armoured pawn on a rocket.' },
     coldsteel: { name: 'Cold Steel', pair: ['freeze', 'leap'], desc: 'Knight Leap onto a frozen piece: your piece lands behind a shield.', hint: 'Leap onto the ice.' },
   };
   const got = readSaved('chess2.combos', {}), save = () => writeSaved('chess2.combos', got);
