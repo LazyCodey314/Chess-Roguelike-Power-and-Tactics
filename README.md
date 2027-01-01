@@ -38,6 +38,7 @@ Regular chess, but you bring **powers** into the match. Freeze an attacker, shie
 | 🏆 **Campaign** | Beat 20 park regulars, from Little Bao (300) to the Groundskeeper (2000), then a secret final boss, with 2 lives. Start with a power of your choice and earn another every third win. From stage 2 the bots use their own powers. |
 | 📅 **Daily Challenge** | One seeded match a day, the same for every player: same opponent, same side, same powers. Only the first try counts. Keep a streak and share your result. |
 | 🗺 **Adventure** | A three-act roguelike on a branching parchment map. Start with a king and two pawns, recruit a piece after every win, find relics and gold, and beat three park bosses on one life. |
+| 🧩 **Puzzle mode** | 20 battles that start in the middle of a fight. You get a strange position and a few powers, and up to three stars for winning. Plus 15 quick puzzles, each won in two turns with one power. |
 | ⚡ **Powers** | Any mix of the 30 powers and 5 relics, from Common to gold Legendary, against any of 21 characters. |
 | ♟ **Classic** | Standard FIDE chess against 21 characters, or a friend on the same screen. |
 
@@ -60,6 +61,8 @@ Chess Roguelike installs like an app: its own icon, full screen, no browser bar,
 This is a playtest and every message is read. Press the **feedback** button beside the board in the game, or [open an issue](https://github.com/LazyCodey314/Chess-Roguelike-Power-and-Tactics/issues/new/choose) (bug report or idea).
 
 ## What's new
+- **7.0.0**: Puzzle mode: 20 pre-made battles to win with powers, in four difficulties, with stars, new icons and a new board. Ten new quick puzzles.
+- **6.3.0**: Six new events, 22 in all: a chess puzzle with a stake, a duel, a deserter, a locked chest, two gates and a mourner. Eleven old events rewritten.
 - **6.2.0**: Every power measured again over 200 battles: rarities and prices now follow strength. New Rocket and Phalanx, a better Savings Jar, gentler Act 3 fights.
 - **6.1.5**: The game has a new web address.
 - **6.1.4**: Bosses fight with normal powers only, no abilities. The map is ready right after a battle, and 9 bugs are fixed.

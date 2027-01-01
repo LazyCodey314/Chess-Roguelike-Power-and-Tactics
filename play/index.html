@@ -1529,6 +1529,15 @@ html.owner .st-pill.st-head { height: 32px; padding: 0 10px; font-size: 12px; ma
 .adv-ev .ev-item, .adv-ev .ev-pc, .adv-ev .dpc { background: #f2e6c8; color: #3a2a16; box-shadow: inset 0 0 0 1.5px rgba(58,42,22,.35); }
 .adv-ev .ev-item .ot small, .adv-ev .dpc small { color: #6a5434; } .adv-ev .ev-item .ot em { color: #4a3820; }
 .adv-ev .ev-item .price, .adv-ev .ev-pc .price { color: #8a5a00; }
+.adv-ev.chalk { width: min(470px, calc(100vw - 20px)); padding: 18px 18px 14px; }
+.adv-ev.chalk h3 { margin: 2px 0 10px; font-size: 20px; }
+.chalk-board { display: grid; grid-template: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr)); aspect-ratio: 1; width: min(100%, calc(100dvh - 170px)); margin: 0 auto; border: 4px solid #4a3018; border-radius: 4px; overflow: hidden; touch-action: manipulation; }
+.cq { position: relative; border: 0; padding: 0; background: none; cursor: pointer; min-width: 0; min-height: 0; }
+.cq img { width: 100%; height: 100%; display: block; pointer-events: none; }
+.cq.last { background: #b3a24a; } .cq.sel { background: #d4bb3c; } .cq:focus-visible { outline: 3px solid #1d130a; outline-offset: -3px; }
+.cq.go::after { content: ''; position: absolute; inset: 36%; border-radius: 50%; background: rgba(20,20,20,.28); } .cq.take::after { content: ''; position: absolute; inset: 3%; border-radius: 50%; border: 4px solid rgba(20,20,20,.3); }
+.adv-ev .chalk-say { margin: 10px 0 0; min-height: 1.4em; font-weight: 600; }
+.chalk-board { background: url(boards/chalk.webp) center / 100% 100%; }
 .adv-ev .rar-legendary .ot b { color: #7a4b00; } /* the gold of the dark screens can't be read on parchment */
 .adv-ev .ev-item:hover:not(:disabled), .adv-ev .ev-pc:hover:not(:disabled) { box-shadow: inset 0 0 0 2px #8a5a00; }
 .dpc .gift { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; } .dpc .gift svg { width: 14px; height: 14px; fill: #f2c14e; }
@@ -2200,8 +2209,8 @@ body { --bfull: var(--board); }
 
 /* the ways to play */
 .modes-row > label { display: none; }
-.modes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
-.modes .mode { grid-column: span 2; display: flex; align-items: center; gap: 13px; min-width: 0; height: auto; min-height: 62px; padding: 8px 14px 8px 10px; text-align: left; justify-content: flex-start; cursor: pointer; font: inherit; color: var(--text);
+.modes { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; }
+.modes .mode { grid-column: span 3; display: flex; align-items: center; gap: 13px; min-width: 0; height: auto; min-height: 62px; padding: 8px 14px 8px 10px; text-align: left; justify-content: flex-start; cursor: pointer; font: inherit; color: var(--text);
   border: 1px solid #4d3d22; border-radius: 11px; background: linear-gradient(180deg, #2b382e, #1f2a22); box-shadow: 0 3px 8px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06); }
 .modes .mode:hover { border-color: #a9792f; background: linear-gradient(180deg, #34443a, #243027); }
 .modes .mode.on { border-color: #f2c86b; box-shadow: 0 0 0 2px #f2c86b, 0 6px 18px rgba(0,0,0,.45) !important; }
@@ -2210,7 +2219,7 @@ body { --bfull: var(--board); }
 .modes .mode small { font-size: 12px; font-weight: 500; line-height: 1.3; color: var(--muted); }
 .modes .mode .pic { width: 46px; height: 46px; border-radius: 8px; flex: none; }
 .modes .mode.daily.done { opacity: .72; } .modes .mode.daily .fire { color: #ff9f43; font-size: 12px; }
-.modes .mode.big { grid-column: span 3; position: relative; isolation: isolate; overflow: hidden; align-items: flex-end; min-height: 232px; padding: 16px 20px; border: 1px solid #7d5a24; border-radius: 14px; background: #1a241d; }
+.modes .mode.big { grid-column: span 6; position: relative; isolation: isolate; overflow: hidden; align-items: flex-end; min-height: 232px; padding: 16px 20px; border: 1px solid #7d5a24; border-radius: 14px; background: #1a241d; }
 .modes .mode.big::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--art) 60% 40% / cover; transition: scale .5s cubic-bezier(.2,.7,.2,1); }
 .modes .mode.big::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(9,13,9,.92) 4%, rgba(9,13,9,.55) 34%, transparent 66%); box-shadow: inset 0 0 0 1px rgba(255,226,160,.22), inset 0 0 40px rgba(0,0,0,.4); border-radius: 13px; }
 .modes .mode.big:hover::before, .modes .mode.big.on::before { scale: 1.05; }
@@ -2310,6 +2319,29 @@ body { --bfull: var(--board); }
   .modes .mode.big { grid-column: 1 / -1; min-height: 150px; } .modes .mode:not(.big) { flex-direction: column; gap: 5px; padding: 9px 4px; text-align: center; } .modes .mode:not(.big) small { display: none; } .modes .mode b { font-size: 14px; } .modes .mode .pic { width: 40px; height: 40px; } .modes .strip { display: none; } .modes .mode.big::before { background-position: 78% 40%; }
 }
 @media (prefers-reduced-motion: reduce) { .modes .mode.big::before { transition: none; } }
+
+/* ---------- Puzzle mode ---------- */
+.pzm { width: min(980px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px 22px; border: 1px solid #7d5a24; border-radius: 16px; background: radial-gradient(120% 60% at 50% 0, #24332a, #121b15 70%); box-shadow: 0 0 0 5px #1d130a, 0 0 0 6px #6d4c1e, 0 30px 80px rgba(0,0,0,.75); color: var(--text); }
+.pzm-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.pzm h2 { margin: 0; font-family: Cinzel, serif; font-weight: 900; font-size: 27px; color: #ffeec4; } .pzm-head p { margin: 4px 0 0; max-width: 60ch; color: #cfc6a8; font-size: 14px; }
+.pzm-tabs { display: flex; gap: 8px; margin: 16px 0 4px; }
+.pzm-tabs button { border: 0; border-radius: 10px; padding: 10px 16px; font: inherit; font-weight: 700; color: #cfc6a8; background: rgba(255,255,255,.05); cursor: pointer; } .pzm-tabs button b { margin-left: 6px; color: #f2c14e; } .pzm-tabs small { font-weight: 600; opacity: .75; }
+.pzm-tabs [aria-selected="true"] { background: linear-gradient(180deg, #5d4016, #3a2810); color: #fff1cf; box-shadow: inset 0 0 0 1px #a07a34; }
+.bt-set h3 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 20px 0 10px; font-family: Cinzel, serif; font-size: 18px; color: #fbeed0; } .bt-set h3 small { font: 600 13px Inter, system-ui, sans-serif; color: #b9b29f; } .bt-set h3 em { margin-left: auto; font: 500 12.5px Inter, system-ui, sans-serif; color: #b9b29f; } .bt-set h3 em.got, .bt-all.got { color: #f2c14e; }
+.bt-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.bt-card { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 9px 9px 10px; border: 0; border-radius: 12px; background: rgba(0,0,0,.28); color: inherit; font: inherit; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(255,226,160,.14); transition: box-shadow .15s, background .15s; }
+.bt-card:hover, .bt-card:focus-visible { background: rgba(93,64,22,.45); box-shadow: inset 0 0 0 2px #c9932a; outline: none; } .bt-card.done { box-shadow: inset 0 0 0 1px rgba(242,193,78,.55); } .bt-card > b { font-size: 14px; line-height: 1.2; text-align: center; }
+.bt-board { position: relative; display: block; width: 100%; aspect-ratio: 1; border-radius: 5px; overflow: hidden; background: url(boards/chalk.webp) center / 100% 100%; } .bt-board img { position: absolute; width: 12.5%; height: 12.5%; }
+.bt-stars { display: inline-flex; gap: 2px; font-size: 15px; line-height: 1; } .bt-stars i { font-style: normal; color: rgba(255,255,255,.18); } .bt-stars i.on { color: #f2c14e; }
+.bt-all { margin: 20px 0 0; text-align: center; font-size: 13.5px; color: #b9b29f; }
+.bt-brief { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; margin-top: 12px; align-items: start; } .bt-brief > .bt-board { border: 5px solid #4a3018; }
+.bt-kick { color: #d9a441; font-weight: 700; font-size: 12.5px; } .bt-info > p { margin: 8px 0 14px; font-size: 15px; line-height: 1.5; color: #e6dcc0; } .bt-back { border: 0; border-radius: 9px; padding: 9px 15px; font: inherit; font-weight: 700; color: #fff1cf; background: rgba(255,255,255,.08); cursor: pointer; } .bt-back:hover { background: rgba(255,255,255,.15); }
+.bt-info h4 { margin: 14px 0 6px; font-size: 13px; color: #b9b29f; }
+.bt-foe { display: flex; gap: 11px; align-items: center; } .bt-foe img { width: 46px; height: 46px; border-radius: 50%; background: var(--cbg); box-shadow: 0 0 0 2px #7d5a24; } .bt-foe small { display: block; margin-top: 2px; color: #b9b29f; font-size: 12.5px; } .bt-foe span { color: #f2c14e; font-weight: 700; }
+.bt-pw { display: flex; flex-wrap: wrap; gap: 6px; } .bt-desc { margin: 8px 0 0; padding: 0; list-style: none; font-size: 12.5px; line-height: 1.45; color: #b9b29f; } .bt-desc li { margin-top: 4px; } .bt-desc b { color: #e6dcc0; }
+.bt-goals { margin: 16px 0; padding: 12px 14px; list-style: none; border-radius: 10px; background: rgba(0,0,0,.25); font-size: 13.5px; } .bt-goals li { display: flex; gap: 10px; align-items: center; } .bt-goals li + li { margin-top: 6px; }
+.bt-info .newgame { width: 100%; } .bt-end .bt-stars { font-size: 28px; margin: 4px 0 8px; } .bt-end .pz-btns { flex-wrap: wrap; } .pz-card .bt-prize { color: #f2c14e; font-weight: 700; }
+@media (max-width: 640px) { .pzm { padding: 14px 14px 18px; } .pzm h2 { font-size: 22px; } .bt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; } .bt-set h3 em { margin-left: 0; width: 100%; } .bt-brief { grid-template-columns: 1fr; gap: 14px; } .bt-brief > .bt-board { width: min(100%, 300px); margin: 0 auto; } .pzm-tabs button { flex: 1; padding: 11px 8px; } }
 </style>
 </head>
 <body>
@@ -2485,6 +2517,7 @@ body { --bfull: var(--board); }
             <button class="opt mode hero big adv-tile" data-v="adventure"><span class="mt"><em class="tile-kicker">Roguelike</em><b>Adventure</b><small>Pick your path, grow your army, beat 3 bosses</small><span class="tile-tags"><i>3 acts</i><i>One life</i></span></span></button>
             <button class="opt mode" data-v="powers"><img class="pic" src="icons/dragon.webp" alt=""><span class="mt"><b>Powers</b><small>Capture the king, any powers</small></span></button>
             <button class="opt mode" data-v="classic"><img class="pic" src="icons/pawnc.webp" alt=""><span class="mt"><b>Classic</b><small>Standard FIDE chess</small></span></button>
+            <button class="mode" id="puzzleBtn" type="button" title="Hand-made battles and quick puzzles, won with powers"><img class="pic" src="icons/blades.webp" alt=""><span class="mt"><b>Puzzles</b><small id="puzzleText">Battles to win with powers</small></span></button>
             <button class="mode daily" id="dailyBtn" title="Daily Challenge: the same match for everyone today"><img class="pic" src="icons/oldkey.webp" alt=""><span class="mt"><b id="dailyTitle">Daily</b><small id="dailyText"></small></span></button></div>
             <div class="hintline" id="variantDesc"></div></div>
       <div class="menu-cols">
@@ -2587,8 +2620,7 @@ body { --bfull: var(--board); }
 
     <section class="tab" data-tab="powers" hidden>
       <p class="tabnote">In <b>Powers</b> mode you win by <b>capturing the king</b> (there is no checkmate). Pick as many powers as you like on the Play tab; your opponent brings their own signature power.
-        <b>Turn</b> powers use your move; <b>free</b> powers don't (you still move afterwards); <b>relics</b> are always on; <b>Rewind</b> takes back your last move. Cooldowns count your turns and were tuned with hundreds of simulated games.</p>
-      <div id="puzzleBox" class="pz-box"></div><div id="comboCodex" class="combo-codex"></div>
+        <b>Turn</b> powers use your move; <b>free</b> powers don't (you still move afterwards); <b>relics</b> are always on; <b>Rewind</b> takes back your last move. Cooldowns count your turns and were tuned with hundreds of simulated games.</p><div id="comboCodex" class="combo-codex"></div>
       <div class="powercards" id="powerCards"></div>
       <div class="tg wide"><span>Power rarity<small>Common, Rare, Epic and gold Legendary powers. Rarer ones turn up less often in Campaign rewards and the Adventure stall</small></span><div class="seg pills" data-key="rarity"><button class="opt" data-v="off">Off</button><button class="opt" data-v="on">On</button></div></div>
       <div class="tg wide"><span>Bots use powers<small>Your opponent uses their signature power in Powers mode</small></span><div class="seg pills" data-key="botPowers"><button class="opt" data-v="off">Off</button><button class="opt" data-v="on">On</button></div></div>
@@ -5129,8 +5161,29 @@ const Coach = (() => {
 const TYPE_CH = ' PNBRQK';
 
 // ---------- version + changelog ----------
-const VERSION = '6.2.0';
+const VERSION = '7.0.0';
 const CHANGELOG = [
+  { v: '7.0.0', date: '1 Jan 2027', title: 'Puzzle Mode', items: [
+    'Puzzle mode is new, on the main menu. 20 battles that start in the middle of a fight: you get a strange position and a few powers, and you have to win it',
+    'Easy, Medium, Hard and Brutal, five of each, and you can play them in any order. No lives, no gold, try as often as you like',
+    'Three stars a battle: win it, win it quickly, win it quickly without a takeback',
+    'Win all five of a set for a new profile icon: Crossed Blades, the Teapot, the Bear and the Crown. Win all 20 for the Chalkboard, a new board',
+    'The Tattered King is a new totem: a crooked crown, a torn cape and a lantern. He is open to everyone',
+    'Totems walk the map at a steadier pace',
+    'Ten new quick puzzles, 15 in all. They have moved here from the Powers tab, and what you solved still counts',
+  ] },
+  { v: '6.3.0', date: '1 Jan 2027', title: 'Strangers in the Park', items: [
+    'Six new events, 22 in all',
+    'The chalk problem: a real chess puzzle on the path. Stake 25 gold or a pawn, and you get one try',
+    'The duel at dawn: one of your pieces against one of hers, and the winner keeps both',
+    'The deserter: one of the boss\'s own pieces wants to join you. It knows things, and so do they',
+    'The locked chest: carry it through three wins and a Legendary power is yours',
+    'The two gates: one is dented, one has flowers. The dented one pays double',
+    'The mourner: she can bring back a piece you lost',
+    'Eleven old events were rewritten, so every choice is a real one. The lost pawn grows up into a knight, the old master can be played, and the mirror lends you a second piece until the boss falls',
+    'Leafy Roseman is a stronger player',
+    'Fixed: on Ascensions 4 and 5 most opponents never got the extra strength they were meant to have',
+  ] },
   { v: '6.2.0', date: '1 Jan 2027', title: 'Fair Prices', items: [
     'Every power was measured again over 200 battles. Its rarity and its price now both follow how much it helps you win',
     'King\'s Haste and Freeze are Legendary now. Convert and Firewall are Rare, and half the price',
@@ -5138,7 +5191,7 @@ const CHANGELOG = [
     'Phalanx is new: your pawns can also capture sideways, even the king',
     'The Savings Jar pays at least 10 gold after every battle',
     'The Phoenix Feather costs 120 gold. It earns it',
-    'The first two fights of a run are gentler, and Act 3 has easier fights and elites. Bosses are unchanged',
+    'The first two fights of a run are gentler, and Act 3 has easier fights and elites. Ana and Sal are gentler bosses, and the last two are a little stronger',
     'Ascension 5 is harder: everyone plays better, and its elites bring more pieces',
     'Your first power can now be a Rare one',
     'Battering Ram, the hidden combo, changed along with Rocket',
@@ -5588,20 +5641,156 @@ const THEMES = {
   walnut: ['#e6c794', '#7a4a2a', 'wood', 1], marblehall: ['#f1efea', '#2f6b5a', 'stone', 1], cobblestone: ['#cfc9ba', '#7c8274', 'stone', 1],
   leather: ['#dcc39a', '#7a3b22', 'wood', 1], sandstone: ['#f0dcb0', '#c08a50', 'stone', 1], frozen: ['#e8f4fa', '#5f9fc2', '', 1],
   emberrock: ['#a89a92', '#5f4a48', 'stone', 1], galaxy: ['#d0c8f0', '#3a2f78', '', 1],
-  gymfloor: ['#c9c4ba', '#666b74', '', 1], dockplanks: ['#cdb994', '#4f7478', 'wood', 1], keeperswood: ['#b98f58', '#5f4326', 'wood', 1], circuit: ['#a8d8c0', '#1c5a46', '', 1], rosegarden: ['#f4e2dc', '#8a2638', 'wood', 1],
+  gymfloor: ['#c9c4ba', '#666b74', '', 1], dockplanks: ['#cdb994', '#4f7478', 'wood', 1], keeperswood: ['#b98f58', '#5f4326', 'wood', 1], circuit: ['#a8d8c0', '#1c5a46', '', 1], rosegarden: ['#f4e2dc', '#8a2638', 'wood', 1], chalk: ['#cfd8d1', '#4a5b55', 'wood', 1],
   ember: ['#f1dcc0', '#a2462e', 'wood', 1], moss: ['#dde3c3', '#566f3f', 'stone', 1], velvet: ['#efe2c8', '#5d3170', 'wood', 1], obsidian: ['#a9adb5', '#474a56', 'stone', 1], gildhall: ['#f8ecc8', '#b98a33', 'wood', 1],
 };
 const THEME_NAMES = { walnut: 'Walnut', marblehall: 'Marble Hall', cobblestone: 'Cobblestone', leather: 'Saddle Leather', sandstone: 'Sandstone', frozen: 'Frozen Pond', emberrock: 'Ember Rock', galaxy: 'Night Sky',
-  gymfloor: 'Gym Floor', dockplanks: 'Dock Planks', keeperswood: "Keeper's Hut", circuit: 'Circuit', rosegarden: 'Rose Garden', ember: 'Ember Hearth', moss: 'Mossy Ruins', velvet: 'Royal Velvet', obsidian: 'Obsidian', gildhall: 'Gilded Hall', parkstone: 'Park Stone', plaza: 'Plaza', riverside: 'Riverside', midnight: 'Midnight', coral: 'Coral', marble: 'Marble', green: 'Green', brown: 'Brown', blue: 'Blue', grey: 'Grey' };
+  gymfloor: 'Gym Floor', dockplanks: 'Dock Planks', keeperswood: "Keeper's Hut", circuit: 'Circuit', rosegarden: 'Rose Garden', chalk: 'Chalkboard', ember: 'Ember Hearth', moss: 'Mossy Ruins', velvet: 'Royal Velvet', obsidian: 'Obsidian', gildhall: 'Gilded Hall', parkstone: 'Park Stone', plaza: 'Plaza', riverside: 'Riverside', midnight: 'Midnight', coral: 'Coral', marble: 'Marble', green: 'Green', brown: 'Brown', blue: 'Blue', grey: 'Grey' };
 const PIECE_SETS = { cburnett: 'Classic', merida: 'Merida', chessnut: 'Chessnut', celtic: 'Celtic', spatial: 'Spatial', papercut: 'Paper Cut', terracotta: 'Terracotta', fantasy: 'Fantasy',
   walnut: 'Carved Wood', marble: 'Marble', seaglass: 'Sea Glass', gilded: 'Gilded', rosewood: 'Rose & Wine', jade: 'Jade & Ruby', amethyst: 'Amethyst', brass: 'Brass & Iron', ascendant: 'Ascendant' };
 // looks you earn: a number is the Ascension that opens it, an object is something else to do in the park
 const trophyBook = () => readSaved('chess2.trophies', null) || {};
 const hasTrophy = id => !!(trophyBook().got || {})[id];
 const beatRival = id => !!(trophyBook().beaten || {})[id];
+// ---- Puzzle mode: hand-made battles to win with the powers you are given, and the quick power puzzles
+const Battles = (() => {
+  const LIST = [
+    { id: 'thinice', title: 'Thin Ice', set: 0, fen: '5rk1/pp2Rp1p/5p2/8/B1B3n1/2P2N1q/1PP2P2/3R2K1 w - - 0 1', foe: 'jen', foeRating: 800, mine: ['freeze', 'shield'], theirs: [], par: 25,
+      text: 'Their queen is already in your kitchen, and the knight has come along to help. You have the better attack, if you live long enough to use it.',
+      hint: 'A queen that cannot move cannot hurt anyone.' },
+    { id: 'powderkeg', title: 'The Powder Keg', set: 0, fen: 'b1r1rbk1/3q1Npp/6pb/8/8/1P4P1/P4PBP/4RRK1 w - - 0 1', foe: 'hank', foeRating: 700, mine: ['boom', 'swap'], theirs: [], par: 37,
+      text: 'Everyone over there wanted to stand near the king. Your knight squeezed in too, and it is feeling hot.',
+      hint: 'Count how many of them are standing next to your knight.' },
+    { id: 'burning', title: 'Burning Bridge', set: 0, fen: 'r3kb1r/pp2q1pp/2n1p3/4p3/4p3/2N5/PPP1RPPP/1B2R1K1 w - - 0 1', foe: 'bao', foeRating: 800, mine: ['firewall', 'smite', 'shield'], theirs: [], par: 40,
+      text: 'Their king and queen are hiding behind a pile of pawns on one file. Your rooks are lined up at the other end.',
+      hint: 'Clear the whole road and see who is left standing on it.' },
+    { id: 'turncoat', title: 'Turncoat', set: 0, fen: '3r2k1/5pNp/2n5/8/8/P1p2QP1/3p1PPP/6K1 w - - 0 1', foe: 'pidge', foeRating: 600, mine: ['convert'], theirs: [], par: 12,
+      text: 'One of their pawns is a single step from becoming a queen. It looks a little unsure about whose side it is on.',
+      hint: 'The most dangerous pawn on the board could be working for you.' },
+    { id: 'stable', title: 'The Stable', set: 0, fen: 'r4rk1/ppp3p1/3b1p2/Nb6/3NN3/2N5/PPP2PPP/6K1 w - - 0 1', foe: 'timmy', foeRating: 800, mine: ['cavalry'], theirs: [], par: 17,
+      text: 'They have the rooks. You have a whole stable of knights, and these ones have learned to walk.',
+      hint: 'Your knights can also take one small step, even onto the king.' },
+    { id: 'lastman', title: 'Last Man Standing', set: 1, fen: '6k1/5p2/5P2/8/8/1ppp4/6P1/3K4 w - - 0 1', foe: 'sal', foeRating: 800, mine: ['smite', 'gust'], theirs: [], par: 28,
+      text: 'Almost everyone has gone home. Your king is left to face three pawns that are racing for the finish.',
+      hint: 'Strike the pawn that is helping the others, then blow the next one back.' },
+    { id: 'behind', title: 'Behind Enemy Lines', set: 1, fen: '2r3k1/pR2Rp2/6p1/4N3/R7/8/1Pqr2PP/7K w - - 0 1', foe: 'ines', foeRating: 900, mine: ['recall', 'leap'], theirs: [], par: 40,
+      text: 'Your pieces are deep in their camp and having a lovely time. Back home, your king is all alone with their queen.',
+      hint: 'Sometimes the best attacker is the one that runs home, or jumps on the queen.' },
+    { id: 'sniper', title: 'Sniper\'s Nest', set: 1, fen: 'r4r2/pp1pk1b1/2nr1ppQ/2p3N1/3P4/1P1R4/P1q2PPP/6K1 w - - 0 1', foe: 'bo', foeRating: 1000, mine: ['snipe', 'blink'], theirs: [], par: 9,
+      text: 'Their king leans on one loyal bishop. Your queen has it in her sights, but walking in there would be rude and expensive.',
+      hint: 'You can take the bishop without moving anyone.' },
+    { id: 'wall', title: 'Through the Wall', set: 1, fen: '6k1/1b1p1ppp/3R1n2/8/1q6/5N2/r4PPP/3R2K1 w - - 0 1', foe: 'mo', foeRating: 900, mine: ['blink', 'shove'], theirs: [], par: 40,
+      text: 'Your rook has run into a stubborn pawn. The open back rank is right behind it.',
+      hint: 'Who says a rook has to go around?' },
+    { id: 'kinghunt', title: 'The King Goes Out', set: 1, fen: 'r2qk2r/pp3ppp/2n5/4n3/2b1K3/3N4/PPP2PPP/R2Q3R w - - 0 1', foe: 'kai', foeRating: 1000, mine: ['royal', 'escape'], theirs: [], par: 40,
+      text: 'Your king went for a walk and ended up in the middle of everything. He seems to be enjoying it.',
+      hint: 'Your king can fight too. Look for something loose a knight jump away.' },
+    { id: 'march', title: 'The Long March', set: 2, fen: '1r3rk1/2n2ppp/3P4/8/8/3P1N2/5PPP/3R2K1 w - - 0 1', foe: 'okafor', foeRating: 1800, mine: ['ascend', 'rocket'], theirs: [], par: 40,
+      text: 'You are short of pieces, but one pawn has walked a very long way. It would hate to stop now.',
+      hint: 'That brave pawn is already far enough to be crowned.' },
+    { id: 'chairs', title: 'The Right Chair', set: 2, fen: 'r3r1k1/pb3ppN/1pn1p3/8/Q7/3B4/P2q1PPP/4R1K1 w - - 0 1', foe: 'bo', foeRating: 1300, mine: ['swap', 'shield'], theirs: [], par: 31,
+      text: 'Your knight has found a seat right beside their king, but it does not know what to do there. Your queen would, and she is stuck on the other side.',
+      hint: 'The right piece is in the wrong chair.' },
+    { id: 'sidestep', title: 'Sidestep', set: 2, fen: '4rrk1/2n2b2/3P4/8/PPPP1PPP/8/8/6K1 w - - 0 1', foe: 'kai', foeRating: 1400, mine: ['phalanx', 'rally'], theirs: ['smite'], par: 19,
+      text: 'Eight pawns against an army of proper pieces. Nobody told the pawns that they can only go forward.',
+      hint: 'Keep your pawns side by side and let them roll together.' },
+    { id: 'seats', title: 'Wrong Seats', set: 2, fen: 'r2qr1k1/pp2p1pp/5b2/3n4/2B4r/5N2/PP3PPP/R2Q1RK1 w - - 0 1', foe: 'vex', foeRating: 1600, mine: ['confuse', 'demote'], theirs: [], par: 40,
+      text: 'Their knight is standing between your bishop and their king. Someone else would look better in that seat.',
+      hint: 'Think about who you would love to see stuck in front of their king.' },
+    { id: 'shape', title: 'Shape Shifter', set: 2, fen: 'r2q1rk1/ppp3p1/1p1bP3/5p2/8/5Q2/PPP2PPP/5RK1 w - - 0 1', foe: 'marco', foeRating: 1300, mine: ['transform', 'split'], theirs: [], par: 33,
+      text: 'One small pawn stands right in the heart of their camp. It has always dreamed of being something else.',
+      hint: 'Picture a knight where that pawn is standing.' },
+    { id: 'noway', title: 'No Way Out', set: 3, fen: '3r1rk1/pp3ppp/2nbn3/8/4n3/1QN3q1/PP4P1/5RK1 w - - 0 1', foe: 'owl', foeRating: 1800, mine: ['double', 'haste'], theirs: [], par: 40,
+      text: 'Their queen is at your door and the next knock is the last. There is a way through, but you need to be quick.',
+      hint: 'Your knight can do two jobs in one turn.' },
+    { id: 'bonfire', title: 'Bonfire', set: 3, fen: 'r2q1rk1/pp3ppp/2n2n2/8/8/2N2N2/PPP2PPP/R4RK1 w - - 0 1', foe: 'knightfall', foeRating: 1800, mine: ['sac', 'leap'], theirs: [], par: 40,
+      text: 'They have a queen and you do not. Sometimes you have to burn a little furniture to stay warm.',
+      hint: 'Giving up a piece wakes your jump up sooner.' },
+    { id: 'flood', title: 'The Flood', set: 3, fen: '2r3k1/3n1b2/8/8/pppppppp/8/4N3/R3K2R w - - 0 1', foe: 'ray', foeRating: 1700, mine: ['quake', 'smite', 'gust'], theirs: [], par: 40,
+      text: 'A wall of pawns is rolling down the board toward your king. The ground under them is not as solid as they think.',
+      hint: 'Push the wave back before it reaches you.' },
+    { id: 'bishops', title: 'Holy Footwork', set: 3, fen: 'r2q1rk1/pp3ppp/2n5/8/2BB4/8/PPP2PPP/2B2RK1 w - - 0 1', foe: 'statue', foeRating: 1700, mine: ['bstep', 'blink'], theirs: [], par: 35,
+      text: 'Your bishops are up against a queen and two rooks. Luckily they have been practising some new steps.',
+      hint: 'Your bishops can take one step straight ahead, so no square is safe from them.' },
+    { id: 'bastion', title: 'The Last Bastion', set: 3, fen: 'r2q1rk1/pp3ppp/2n5/8/2B5/2N5/1PPPP3/3R1RK1 w - - 0 1', foe: 'ana', foeRating: 1800, mine: ['reinf', 'split', 'shield'], theirs: [], par: 38,
+      text: 'They have the heavy pieces and you have a few brave friends. More are on the way, if you can hold on.',
+      hint: 'A fresh pawn every few turns adds up.' },
+
+  ];
+  const SETS = [{ name: 'Easy', about: 800, prize: 'the Crossed Blades icon' }, { name: 'Medium', about: 1100, prize: 'the Teapot icon' }, { name: 'Hard', about: 1500, prize: 'the Bear icon' }, { name: 'Brutal', about: 1900, prize: 'the Crown icon' }];
+  const KEY = 'chess2.battles', stars = readSaved(KEY, {});   // battle id → stars earned
+  let next = null, tab = 'battles';
+  const won = id => (stars[id] || 0) > 0, setDone = n => LIST.filter(b => b.set === n).every(b => won(b.id)), allDone = () => LIST.every(b => won(b.id));
+  const total = () => LIST.reduce((n, b) => n + (stars[b.id] || 0), 0);
+  const starRow = n => `<span class="bt-stars" aria-label="${n} of 3 stars">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}">★</i>`).join('')}</span>`;
+  const small = fen => { const b = new E.Position(fen).b; return `<span class="bt-board">${[...b].map((p, q) => p ? `<img src="${pieceUrl(p)}" alt="" style="left:${(q & 7) * 12.5}%;top:${(7 - (q >> 3)) * 12.5}%">` : '').join('')}</span>`; };
+  const chips = (ks, empty) => ks.length ? ks.map(k => `<span class="pchip" style="--pc:${POWERS[k].color}"><svg><use href="#${POWERS[k].icon}"/></svg>${POWERS[k].name}</span>`).join('') : `<span class="pchip none">${empty}</span>`;
+
+  function overlay() {
+    let ov = $('#pzOv'); if (ov) return ov;
+    ov = document.createElement('div'); ov.className = 'overlay'; ov.id = 'pzOv'; document.body.appendChild(ov);
+    ov.addEventListener('click', e => { if (e.target === ov) close(); });
+    ov.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+    return ov;
+  }
+  const close = () => { overlay().classList.remove('on'); openMenu(); };
+  function open(t = tab) {
+    tab = t; const ov = overlay(); $('#menu').classList.remove('on');
+    ov.innerHTML = `<div class="pzm" role="dialog" aria-label="Puzzle mode"><div class="pzm-head"><div><h2>Puzzle mode</h2><p>Strange positions, and powers to get out of them. No lives, no gold. Try as often as you like.</p></div><button class="icon-btn close" id="pzClose" title="Close">✕</button></div>
+      <div class="pzm-tabs" role="tablist"><button type="button" role="tab" data-t="battles" aria-selected="${t === 'battles'}">Battles <b>${total()}<small>/${LIST.length * 3} ★</small></b></button><button type="button" role="tab" data-t="quick" aria-selected="${t === 'quick'}">Quick puzzles <b>${Puzzles.count()}<small>/${Puzzles.LIST.length}</small></b></button></div>
+      <div class="pzm-body">${t === 'quick' ? '<div id="puzzleBox" class="pz-box"></div>' : SETS.map((s, n) => `<section class="bt-set"><h3>${s.name}<small>about ${s.about}</small><em class="${setDone(n) ? 'got' : ''}">${setDone(n) ? 'Earned' : 'Win all five for'} ${s.prize}</em></h3><div class="bt-grid">${LIST.map((b, i) => b.set !== n ? '' :
+        `<button type="button" class="bt-card${won(b.id) ? ' done' : ''}" data-b="${i}">${small(b.fen)}<b>${b.title}</b>${starRow(stars[b.id] || 0)}</button>`).join('')}</div></section>`).join('') + `<p class="bt-all${allDone() ? ' got' : ''}">${allDone() ? 'Every battle won. The Chalkboard is yours (Board tab).' : 'Win all 20 battles for the Chalkboard, a new board.'}</p>`}</div></div>`;
+    ov.classList.add('on'); if (t === 'quick') Puzzles.renderMenu();
+    ov.querySelector('#pzClose').onclick = close;
+    ov.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { Sound.play('ui'); open(b.dataset.t); });
+    ov.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { Sound.play('ui'); brief(+b.dataset.b); });
+  }
+  // the page before a battle: the position, who you face and what both sides bring
+  function brief(i) {
+    const b = LIST[i], ch = CHARS[b.foe], ov = overlay();
+    ov.innerHTML = `<div class="pzm brief" role="dialog" aria-label="${b.title}"><div class="pzm-head"><button type="button" class="bt-back" id="btBack">‹ Battles</button><button class="icon-btn close" id="pzClose" title="Close">✕</button></div>
+      <div class="bt-brief">${small(b.fen)}<div class="bt-info"><small class="bt-kick">${SETS[b.set].name} · battle ${i + 1} of ${LIST.length}</small><h2>${b.title}</h2><p>${b.text}</p>
+        <div class="bt-foe"><img src="${portraitUrl(ch)}" style="--cbg:${ch.colors.bg}" alt=""><div><b>${ch.name}</b> <span>~${b.foeRating}</span><small>You are White, and it is your move. Take their king to win.</small></div></div>
+        <h4>Your powers</h4><div class="bt-pw">${chips(b.mine, 'none')}</div><ul class="bt-desc">${b.mine.map(k => `<li><b>${POWERS[k].name}</b> ${POWERS[k].desc}</li>`).join('')}</ul>
+        <h4>Their powers</h4><div class="bt-pw">${chips(b.theirs, 'none')}</div>
+        <ul class="bt-goals"><li>${starRow(1)} Win</li><li>${starRow(2)} Win in ${b.par} turns or fewer</li><li>${starRow(3)} Do that without a takeback</li></ul>
+        <button type="button" class="newgame" id="btGo">Start the battle</button></div></div></div>`;
+    ov.classList.add('on'); ov.querySelector('#btBack').onclick = () => open('battles'); ov.querySelector('#pzClose').onclick = close; ov.querySelector('#btGo').onclick = () => start(i);
+  }
+  function start(i) { Sound.init(); next = i; overlay().classList.remove('on'); $('#menu').classList.remove('on'); startGame(false); }
+  // the battle start() asked for, handed to startGame once
+  function take() { const i = next; next = null; return i === null ? null : { i, ...LIST[i] }; }
+  // a turn is one move or turn power; free powers and the other half of a double move don't count
+  const turns = () => G.hist.filter(h => h.mover === G.player && !(h.move.power && E.Position.isFree(h.move.power))).length - G.hist.filter(h => h.mover !== G.player && h.move.power === 'pass').length;
+  // one line on how it went, or the battle's hint after a loss
+  function verdict(b, got, n, outcome) {
+    const took = `${n} turn${n === 1 ? '' : 's'}`;
+    if (got === 3) return `${took}, no takebacks. Nothing to add.`;
+    if (got === 2) return `${took}. Do it without a takeback for the last star.`;
+    if (got) return `Won in ${took}. ${b.par} or fewer earns the next star.`;
+    return outcome === 'draw' ? 'A draw is not enough here. Win it.' : b.hint;
+  }
+  function end(outcome) {
+    const b = G.drill, n = turns(), got = outcome !== 'win' ? 0 : n > b.par ? 1 : G.stats.undone ? 2 : 3, before = stars[b.id] || 0, hadSet = setDone(b.set), hadAll = allDone();
+    if (got > before) { stars[b.id] = got; writeSaved(KEY, stars); }
+    const extra = [!hadSet && setDone(b.set) && `You earned ${SETS[b.set].prize} (Profile tab)`, !hadAll && allDone() && 'You earned the Chalkboard (Board tab)'].filter(Boolean);
+    const why = verdict(b, got, n, outcome);
+    const more = LIST.findIndex((x, j) => j > b.i && !won(x.id)), nx = more >= 0 ? more : LIST.findIndex(x => !won(x.id));
+    const el = document.createElement('div'); el.className = 'pz-done';
+    el.innerHTML = `<div class="pz-card bt-end"><div class="pz-ic" style="--pc:${got ? '#f2c14e' : '#8c1713'}">${EMB(got ? 'laurel' : 'skull')}</div><h3>${got ? 'Battle won' : 'Not this time'}</h3>${got ? starRow(got) : ''}<p>${why}</p>${extra.map(x => `<p class="bt-prize">${x}</p>`).join('')}
+      <div class="pz-btns">${got && nx >= 0 ? '<button type="button" data-do="next">Next battle</button>' : ''}<button type="button" data-do="again" class="${got ? 'ghost' : ''}">${got ? 'Play again' : 'Try again'}</button><button type="button" data-do="list" class="ghost">All battles</button></div></div>`;
+    document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on')); if (got) Sound.play('solved'); if (extra.length) guard('profile unlocks', () => Profile.check());
+    el.querySelectorAll('[data-do]').forEach(x => x.onclick = () => { el.classList.remove('on'); setTimeout(() => el.remove(), 300); ({ next: () => brief(nx), again: () => start(b.i), list: () => open('battles') })[x.dataset.do](); });
+  }
+  const label = () => `Battle ${G.drill.i + 1} of ${LIST.length} · ${G.drill.title} · win it from here`;
+  const tile = () => { const el = $('#puzzleText'); if (el) el.textContent = `${LIST.filter(b => won(b.id)).length} of ${LIST.length} battles won`; };
+  return { LIST, open, brief, start, take, end, label, tile, setDone, allDone, turns };
+})();
+
 const LOOK_LOCK = { theme: { ember: 1, moss: 2, velvet: 3, obsidian: 4, gildhall: 5,
     emberrock: { how: 'Win 10 games', open: () => (trophyBook().wins || 0) >= 10 }, galaxy: { how: 'Win 25 games', open: () => (trophyBook().wins || 0) >= 25 },
     gymfloor: { how: 'Beat Big Mo', open: () => beatRival('mo') }, dockplanks: { how: 'Beat Old Ray', open: () => beatRival('ray') }, keeperswood: { how: 'Beat the Groundskeeper', open: () => beatRival('keeper') },
+    chalk: { how: 'Win all 20 battles in Puzzle mode', open: () => Battles.allDone() },
     circuit: { how: 'Beat the Machine', open: () => beatRival('machine') || beatRival('god') }, rosegarden: { how: 'Beat the secret final boss', open: () => beatRival('leafy') } },
   pieces: { ascendant: 3, rosewood: { how: 'Clear the Old Gardens', open: () => hasTrophy('gardens') }, jade: { how: 'Win 15 games', open: () => (trophyBook().wins || 0) >= 15 }, amethyst: 2, brass: { how: 'Win a run', open: () => ascReached() >= 1 } },
   totem: { stag: 1, dragon: 2, rune: 3, kraken: 4, crownt: 5, bear: { how: 'Clear the Duck Pond', open: () => hasTrophy('pond') }, frog: { how: 'Clear the Old Gardens', open: () => hasTrophy('gardens') }, moai: { how: 'Beat 10 different rivals', open: () => hasTrophy('collect') },
@@ -6865,7 +7054,7 @@ function fmtClock(ms) {
 }
 const isBotSide = c => G.mode === 'bot' && c !== G.player;
 const isGod = () => isPowers() && G.charId === 'machine' && !G.campaign && !G.adventure;
-const botLabel = () => { const c = botChar(); if (G.puzzle) return [`Puzzle ${G.puzzle.i + 1}: ${G.puzzle.title}`, `win in 2 with ${POWERS[G.puzzle.power].name}`]; if (G.net) return [c.name, Net.connected() ? 'Online' : 'Disconnected']; if (G.adventure) return [c.name, '~' + botRating()];
+const botLabel = () => { const c = botChar(); if (G.puzzle) return [`Puzzle ${G.puzzle.i + 1}: ${G.puzzle.title}`, `win in 2 with ${POWERS[G.puzzle.power].name}`]; if (G.net) return [c.name, Net.connected() ? 'Online' : 'Disconnected']; if (G.adventure || G.drill) return [c.name, '~' + botRating()];
   return [isGod() ? 'The Machine God' : c.name, c.rating === 'max' ? (isPowers() ? 'every power · max' : 'Stockfish') : '~' + c.rating]; };
 function sideName(c) {
   if (G.mode === '2p') return [c === WHITE ? 'White' : 'Black', ''];
@@ -6976,11 +7165,12 @@ function renderAdvHud() {
   const savers = (ADV.econ.includes('phoenix') && !ADV.phoenixUsed ? 1 : 0) + ADV.items.filter(k => k === 'charm').length;
   h.hidden = false;
   h.innerHTML = `<span class="hud-life${savers ? ' safe' : ''}" title="${savers ? 'If you lose, something saves you once' : 'Lose this battle and the run is over'}">${savers ? `<svg class="emb" viewBox="0 0 512 512"><use href="#e-tshield"/></svg> ${savers} save${savers > 1 ? 's' : ''}` : '<svg class="emb" viewBox="0 0 512 512"><use href="#e-skull"/></svg> One life'}</span>
-    <span class="hud-where">${EMB(act.icon)} ${act.name} · ${ADV.hustle ? `${ADV.hustle.bet} gold on the table` : n ? NODE[n.t].name : 'Battle'}</span><span class="hud-gold"><svg><use href="#i-coin"/></svg>${ADV.gold}</span>
+    <span class="hud-where">${EMB(act.icon)} ${act.name} · ${ADV.hustle ? ADV.hustle.hud || `${ADV.hustle.bet} gold on the table` : n ? NODE[n.t].name : 'Battle'}</span><span class="hud-gold"><svg><use href="#i-coin"/></svg>${ADV.gold}</span>
     ${!advBegun() && !G.over && !ADV.hustle ? '<button type="button" class="hud-camp" id="hudCamp" title="Go back to rearrange your army (nothing is lost before the first move)"><svg class="emb" viewBox="0 0 512 512"><use href="#e-campfire"/></svg> Back to camp</button>' : ''}
     ${fx.map(k => `<span class="hud-fx" title="${k === 'curse' ? 'Cursed: your opponent has an extra power' : ITEMS[k].desc}">${EMB(k === 'curse' ? 'candle' : ITEMS[k].ic)}</span>`).join('')}`;
 }
 function gameInfoText() {
+  if (G.drill) return Battles.label();
   if (G.puzzle) return `Power puzzle ${G.puzzle.i + 1} of ${Puzzles.LIST.length} · take the king within two turns`;
   const tc = !G.clockOn ? 'No clock' : (G.inc ? `${G.baseMin} min + ${G.inc / 1000}s` : `${G.baseMin} min`);
   const v = G.net ? `Online · ${PVP_FMT[G.net.cfg.fmt].name}` : G.daily ? `Daily #${G.daily.n}` : G.adventure ? `Adventure · Act ${ADV.act + 1}` : G.campaign ? `Campaign ${CAMP.stage + 1}/${CAMPAIGN.length}` : isPowers() ? 'Powers' : 'Classic';
@@ -7708,6 +7898,7 @@ function endGame(result, reason) {
   }
   G.endTitle = title;
   if (G.puzzle) { SF.stop(); renderAll(); const fz = result === '1-0' ? Finale.play(G.finMove, 'win') : 0; G.finMove = null; setTimeout(() => Puzzles.end(result), fz || 300); return; }
+  if (G.drill) { const how = result === '1/2-1/2' ? 'draw' : result === '1-0' ? 'win' : 'loss', wait = how === 'draw' ? 0 : Finale.play(G.finMove, how); SF.stop(); renderAll(); G.finMove = null; Sound.play('end'); setTimeout(() => Battles.end(how), wait + 500); return; }
   Sound.play('end');
   SF.stop(); renderAll(); renderEvalBar();
   const pov = povColor(), outcome = result === '1/2-1/2' ? 'draw' : ((result === '1-0') === (pov === WHITE) ? 'win' : 'loss');
@@ -7985,7 +8176,7 @@ $('#bUndo').onclick = () => {
   closePromo(); G.arm = null; Chat.hide();
   if (G.mode === '2p') { G.pos.unmake(); G.hist.pop(); }
   else {
-    G.assisted = true;
+    G.assisted = true; G.stats.undone = true;
     const snap = takeBackTurn();
     if (!snap) { renderAll(); return; }
     G.cd = { ...snap.cd }; G.botCd = { ...snap.botCd }; G.double = snap.double === 2 ? 0 : snap.double; G.haste = G.double ? snap.haste : false;
@@ -8001,7 +8192,7 @@ $('#bUndo').onclick = () => {
 };
 
 $('#bHint').onclick = () => {
-  if (G.puzzle) { toast(G.puzzle.hint, 5200); return; }   // puzzles: a clue, not the answer
+  if (G.puzzle || G.drill) { toast((G.puzzle || G.drill).hint, 5200); return; }   // puzzles and battles: a clue, not the answer
   if (G.net || !isPlayersTurn() || G.view !== null) return;
   const len = G.hist.length; $('#bHint').disabled = true; G.assisted = true;
   const show = uci => {
@@ -8198,7 +8389,7 @@ function moveInk() { const tabs = $('#tabs'), on = $('#tabs button.on'); if (!ta
 function showTab(t) {
   const order = [...$$('#tabs button')].filter(b => b.offsetParent !== null).map(b => b.dataset.tab), dir = order.indexOf(t) < order.indexOf(curTab) ? 'slide-l' : 'slide-r';
   const changed = t !== curTab; curTab = t;
-  if (t === 'powers') { Combos.renderCodex(); Puzzles.renderMenu(); }
+  if (t === 'powers') Combos.renderCodex();
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   moveInk();
   if (changed) { const sec = $(`.menu .tab[data-tab="${t}"]`); if (sec) { sec.classList.remove('slide-l', 'slide-r'); void sec.offsetWidth; sec.classList.add(dir); } }
@@ -8317,6 +8508,7 @@ function buildMenu() {
     if (S.variant === 'adventure' && S.mode === 'bot') { openCamp(); return; }
     dailyRun = false; $('#menu').classList.remove('on'); startGame(false);
   };
+  $('#puzzleBtn').onclick = () => { Sound.init(); Battles.open(); };
   $('#dailyBtn').onclick = () => { Sound.init(); dailyRun = true; $('#menu').classList.remove('on'); startGame(false); };
   $('#campReset').onclick = () => { resetCampaign(); Sound.play('blip'); syncMenu(); };
   $('#menuClose').onclick = () => $('#menu').classList.remove('on');
@@ -8481,7 +8673,7 @@ const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Mat
 const MAP_SHEETS = {
   scenery: ['map/scenery.webp', 7, 176, ['oak1', 'oak2', 'maple', 'rosetree', 'pine1', 'pine2', 'pine3', 'deadtree', 'willow', 'bush', 'rosebush', 'rocks', 'rock1', 'stump', 'hedge', 'topiary', 'fountain', 'arbour', 'statue_', 'shack', 'lamp', 'mushrooms', 'grave', 'reeds', 'bench', 'dock', 'rowboat', 'duckw']],
   stops: ['map/stops.webp', 3, 220, ['fight', 'elite', 'event', 'shop', 'treasure', 'rest']],
-  totems: ['map/totems.webp', 5, 256, ['owl', 'raven', 'stag', 'dragon', 'bear', 'rune', 'moai', 'kraken', 'frog', 'cat', 'rex', 'duckling', 'teapot', 'boat', 'crownt']],
+  totems: ['map/totems.webp', 5, 256, ['owl', 'raven', 'stag', 'dragon', 'bear', 'rune', 'moai', 'kraken', 'frog', 'cat', 'rex', 'duckling', 'teapot', 'boat', 'crownt', 'king']],
 };
 const sheetCell = (sheet, name) => { const [, cols, cell, names] = MAP_SHEETS[sheet], i = names.indexOf(name); return [(i % cols) * cell, Math.floor(i / cols) * cell, cell]; };
 // one picture from a sheet as HTML (for buttons and legends)
@@ -8492,9 +8684,9 @@ const sheetSvg = (sheet, name, x, y, size) => { const [file, cols, cell, names] 
 
 // ---- your totem
 const TOTEMS = {
-  owl: ['Night Owl', 'Carved'], raven: ['Raven', 'Carved'], bear: ['Bear', 'Carved'], stag: ['Stag Skull', 'Carved'], dragon: ['Longship Dragon', 'Carved'],
+  king: ['Tattered King', 'Royal'], crownt: ['Lost Crown', 'Royal'], owl: ['Night Owl', 'Carved'], raven: ['Raven', 'Carved'], bear: ['Bear', 'Carved'], stag: ['Stag Skull', 'Carved'], dragon: ['Longship Dragon', 'Carved'],
   rune: ['Runestone', 'Stone'], moai: ['Stone Face', 'Stone'], frog: ['Lucky Frog', 'Stone'], cat: ['Temple Cat', 'Stone'], kraken: ['Kraken', 'Stone'],
-  duckling: ['Brass Duck', 'Charms'], rex: ['Pewter Rex', 'Charms'], teapot: ['Silver Teapot', 'Charms'], boat: ['Little Boat', 'Charms'], crownt: ['Lost Crown', 'Charms'],
+  duckling: ['Brass Duck', 'Charms'], rex: ['Pewter Rex', 'Charms'], teapot: ['Silver Teapot', 'Charms'], boat: ['Little Boat', 'Charms'],
 };
 const Totem = (() => {
   const chosen = () => TOTEMS[S.totem] && !lookLocked('totem', S.totem) ? S.totem : 'owl';
@@ -8503,7 +8695,7 @@ const Totem = (() => {
   // on the map it is seen from behind, heading for the next stop: five pictures side by side, from hard left (-70 degrees) to hard right (70)
   const CELL = 256, heading = (dx, dy) => Math.max(-70, Math.min(70, Math.atan2(dx, -dy) * 180 / Math.PI)), view = deg => { const far = Math.abs(deg), turn = far < 9 ? 0 : far < 52 ? 1 : 2; return `${(2 + Math.sign(deg) * turn) * CELL} 0 ${CELL} ${CELL}`; };
   const onMap = ([x, y], deg) => `<g class="walker" data-x="${x}" data-y="${y}" transform="translate(${x} ${y})"><g class="wk-body"><svg x="${-SIZE / 2}" y="${-SIZE * (1 - FOOT) + 4}" width="${SIZE}" height="${SIZE}" viewBox="${view(deg)}"><image href="map/walk/${mine()}.webp" width="${5 * CELL}" height="${CELL}"/></svg></g></g>`;
-  const picker = () => ['Carved', 'Stone', 'Charms'].map(set => `<h6 class="tt-set">${set}</h6><div class="tt-row">${Object.keys(TOTEMS).filter(k => TOTEMS[k][1] === set).map(k => { const shut = lookLocked('totem', k);
+  const picker = () => ['Royal', 'Carved', 'Stone', 'Charms'].map(set => `<h6 class="tt-set">${set}</h6><div class="tt-row">${Object.keys(TOTEMS).filter(k => TOTEMS[k][1] === set).map(k => { const shut = lookLocked('totem', k);
     return `<button type="button" class="tt${k === chosen() ? ' on' : ''}" data-totem="${k}" ${shut ? 'disabled' : ''}>${sheetPic('totems', k)}<b>${TOTEMS[k][0]}</b>${shut ? `<small>${lookHow('totem', k)}</small>` : ''}</button>`; }).join('')}</div>`).join('');
   function wire(box) {
     box.addEventListener('click', e => { const b = e.target.closest('[data-totem]'); if (!b || b.disabled) return;
@@ -8524,7 +8716,7 @@ const Totem = (() => {
     const body = el.querySelector('.wk-body'), pic = body.querySelector('svg'), light = ov.querySelector('#pmLight'), from = [+el.dataset.x, +el.dataset.y], to = node.getAttribute('transform').match(/-?[\d.]+/g).map(Number);
     const len = path ? path.getTotalLength() : Math.hypot(to[0] - from[0], to[1] - from[1]), sc = ov.querySelector('.map-scroll');
     const at = k => { if (path) { const p = path.getPointAtLength(len * k); return [p.x, p.y]; } return [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k]; };
-    const hops = Math.max(3, Math.round(len / 21)), still = matchMedia('(prefers-reduced-motion: reduce)').matches || S.anim === 'none', ms = still ? 1 : Math.min(780, hops * 110);
+    const hops = Math.max(3, Math.round(len / 21)), still = matchMedia('(prefers-reduced-motion: reduce)').matches || S.anim === 'none', ms = still ? 1 : Math.min(1700, hops * 185);
     const top0 = sc ? sc.scrollTop : 0, rise = sc ? (from[1] - to[1]) * sc.scrollHeight / ov.querySelector('.pmap').viewBox.baseVal.height : 0;
     return new Promise(res => {
       let t0 = null, landed = 0;
@@ -8711,7 +8903,8 @@ const Hustle = (() => {
     set(stake); input.addEventListener('input', () => set(+input.value));
     ov.querySelectorAll('.bet-quick button').forEach(b => b.addEventListener('click', () => { Sound.play('flick'); set(Math.round(ADV.gold * b.dataset.f)); }));
   }
-  function sit() { ADV.hustle = { bet: stake, fen: deal(), rating: LEVEL[ADV.act] + (advAsc() >= 4 ? 80 : 0) }; saveAdv(); play(); return 'match'; }
+  // table: what is different when it is not the hustler's (the duel)
+  function sit(table) { ADV.hustle = { rating: LEVEL[ADV.act] + (advAsc() >= 4 ? 80 : 0), ...(table || { bet: stake, fen: deal() }) }; saveAdv(); play(); return 'match'; }
   function play() {
     $('#advMapOv')?.classList.remove('on'); $('#advOv').classList.remove('on'); $('#endOv').classList.remove('on');
     if (S.variant !== 'adventure' || S.mode !== 'bot') { S.variant = 'adventure'; S.mode = 'bot'; saveSettings(); }
@@ -8719,14 +8912,140 @@ const Hustle = (() => {
   }
   // pays out and writes the end card
   function settle(outcome) {
-    const { bet } = ADV.hustle, win = outcome === 'win', lose = outcome === 'loss';
+    const { bet = 0, kind } = ADV.hustle, win = outcome === 'win', lose = outcome === 'loss', duel = kind === 'duel' && Duel.settle(outcome);
     if (win) addGold(bet); else if (lose) ADV.gold -= Math.min(bet, ADV.gold);
+    const text = duel ? duel.text : win ? '"Beginner\'s luck," he says, and counts it out twice.' : lose ? 'The coins are gone before you have stood up. "Pleasure doing business."' : '"Nobody pays, nobody cries." You both take your money back.';
+    const [what, change, down] = duel ? duel.row : ['Your bet', win ? '+' + bet : lose ? '−' + bet : '0', lose];
     ADV.hustle = null; ADV.battle = null; ADV.evDone = advSpot(); advAdvance(); saveAdv();
-    $('#endCamp').innerHTML = `${win ? '"Beginner\'s luck," he says, and counts it out twice.' : lose ? 'The coins are gone before you have stood up. "Pleasure doing business."' : '"Nobody pays, nobody cries." You both take your money back.'}<div class="rw-lines"><div${lose ? ' class="neg"' : ''}><span>Your bet</span><b>${win ? '+' + bet : lose ? '−' + bet : '0'}</b></div><div class="tot"><span>Gold</span><b><svg><use href="#i-coin"/></svg>${ADV.gold}</b></div></div>`;
+    $('#endCamp').innerHTML = `${text}<div class="rw-lines"><div${down ? ' class="neg"' : ''}><span>${what}</span><b>${change}</b></div><div class="tot"><span>Gold</span><b><svg><use href="#i-coin"/></svg>${ADV.gold}</b></div></div>`;
     $('#endCamp').classList.add('on'); $('#eRematch').textContent = 'Back to the map ›';
     return { win, bet };
   }
   return { stakeHtml, wire, sit, play, settle };
+})();
+
+// ---- the chalk problem: one chess puzzle, one try, for a stake. Plain chess rules, no powers
+// ADV.chalk = { i: which puzzle, step: moves already played, stake: 'gold' | 'pawn', before: the run when he was offered it }
+const Chalk = (() => {
+  const LIST = [
+    { fen: '2b3k1/1r6/p2RPr2/b4p2/p4N1p/P3P2P/1PP1K1P1/1R6 w - - 3 32', line: ['e6e7', 'b7e7', 'd6f6'], goal: 'win' },
+    { fen: 'r1b2bQ1/1p6/5q1p/3Rp1p1/2k5/2P3PP/P3N1PR/6K1 b - - 2 29', line: ['c8e6', 'g8h7', 'e6d5'], goal: 'win' },
+    { fen: '1r2kbnr/1pp2p2/n1qp3p/p5p1/P2P3P/2PQPp2/R1N2PP1/2B1KB1R b k - 1 18', line: ['f3g2', 'f1g2', 'c6g2'], goal: 'win' },
+    { fen: 'r1bqkb1r/p1p1pppp/2n4B/1p1P3n/2BP4/5N1P/PPP2PP1/RN1QK2R b KQkq - 1 7', line: ['b5c4', 'd5c6', 'g7h6'], goal: 'win' },
+    { fen: 'r3kbnr/pp1n1ppp/2pqb3/3N4/Q3P3/5N2/PPP2PPP/R1B1KB1R w KQkq - 1 8', line: ['c1f4', 'c6d5', 'f4d6'], goal: 'win' },
+    { fen: 'rnb1k2r/ppp1qp1p/4pn1b/3p2p1/P2P3P/2B2NPB/1PP1PP2/RN1QK2R w KQkq - 6 9', line: ['h4g5', 'h6g5', 'f3g5'], goal: 'win' },
+    { fen: 'r2nk2r/5ppp/2p2n2/pp2N3/1b4b1/2N1PB2/PP3PPP/R1B1K1R1 w Qkq - 2 15', line: ['e5g4', 'b4c3', 'b2c3'], goal: 'win' },
+    { fen: '1r2k3/p4p2/Bpp1p3/n1Pq4/3b1P1p/3RQR1P/PPP3K1/8 b - - 1 29', line: ['d4e3', 'd3d5', 'c6d5'], goal: 'win' },
+    { fen: 'r1b1k2r/ppp3b1/5ppp/3NP2n/1q2p2B/3PK3/PPP3PP/R2Q1BNR b kq - 7 16', line: ['b4c5', 'e3d2', 'c5d5'], goal: 'win' },
+    { fen: '1k3r2/2n1p3/2p5/p4q1P/6n1/1PQ5/4RP2/5KNR b - - 5 44', line: ['g4f2', 'c3f3', 'f2h1'], goal: 'win' },
+    { fen: 'rnb1k1nr/pppp1p1p/8/4p1p1/1b1Pq3/2P1B3/P4PPP/RN1QKBNR w KQkq - 0 6', line: ['c3b4', 'e5d4', 'd1d4'], goal: 'win' },
+    { fen: 'n4B2/1p6/p5B1/2P1n3/P1P3k1/8/8/3K4 b - - 0 47', line: ['e5g6', 'c5c6', 'b7c6'], goal: 'win' },
+    { fen: 'rn3br1/1Q4pp/4k3/1P1p4/p3pP2/P6R/2P1BK2/RN1q2N1 b - - 2 19', line: ['f8c5', 'h3e3', 'c5e3'], goal: 'win' },
+    { fen: '1rq2k2/p1p2p2/3p2pr/1N1P2bp/P2Pn3/5PP1/1P2N2P/1R1QK2R b K - 0 17', line: ['g5d2', 'd1d2', 'e4d2'], goal: 'win' },
+    { fen: '2b1k2r/Q5pp/p1p2n2/bq2p3/4p3/6PP/1PPB1P2/R2K3R w k - 2 23', line: ['a1a5', 'b5b2', 'a7g7'], goal: 'win' },
+    { fen: '3R4/2p1kp1r/2p2p2/4p2p/qp6/5P1P/P1P1Q3/6KR b - - 2 37', line: ['h7g7', 'g1h2', 'e7d8'], goal: 'win' },
+    { fen: 'rn1q1rk1/1p1b1pp1/3Q3p/pp3P2/2PPPp1P/8/PP6/R1B1K1R1 w Q - 0 22', line: ['d6h6', 'd8h4', 'h6h4'], goal: 'win' },
+    { fen: '5knr/1r3p2/7p/p1p4N/P4P2/1P2Pn2/R1PB4/5K1R b - - 3 29', line: ['f3d2', 'f1e2', 'd2e4'], goal: 'win' },
+    { fen: 'r1b1k2r/p1Q2p1p/1n5p/2b1P3/3p4/6PN/PP1K1P1P/1R3B1q w kq - 2 18', line: ['f1b5', 'c8d7', 'b5d7'], goal: 'win' },
+    { fen: '5b2/p1k5/2bn1r2/4R2p/2P2PpP/P1N1K3/1PP3P1/1R6 b - - 4 35', line: ['d6c4', 'e3d3', 'c4e5'], goal: 'win' },
+    { fen: 'rq2kr2/pp4Q1/8/P2K1p2/5P2/6P1/1Pn4P/R1B1R3 b q - 1 24', line: ['c2e1', 'g7g6', 'f8f7'], goal: 'win' },
+    { fen: 'r5nr/pp1b1kpp/3b4/2pPn3/N1B2P1q/8/PPPPQ2P/R1BK2NR w - - 3 12', line: ['f4e5', 'd7g4', 'g1f3'], goal: 'win' },
+    { fen: 'rnbqkr2/ppp3p1/5p1p/1N1p3P/1P1Pp1B1/4P1n1/PP3PP1/1RBQK2R b Kq - 1 18', line: ['g3h1', 'g4c8', 'd8c8'], goal: 'win' },
+    { fen: 'rnk5/8/7P/p7/4p2P/P3B1P1/4b1K1/8 w - - 1 39', line: ['h6h7', 'c8b7', 'h7h8q'], goal: 'win' },
+    { fen: '3k4/5ppr/pN5p/2p1q2b/2K1Pb1R/P2P3B/QP6/4R3 b - - 1 29', line: ['e5d4', 'c4b3', 'd4d3', 'b3a4', 'd3b5'], goal: 'mate' },
+    { fen: 'rn1qkb2/3p1p1r/2b3pp/ppp5/4PKP1/4P2P/PPP3Q1/RNB2BNR b q - 3 16', line: ['d8f6', 'f4g3', 'f8d6', 'e4e5', 'd6e5'], goal: 'mate' },
+    { fen: '2rqrk2/2pb1p2/3p2p1/ppnP4/3Q2pP/bP1PBN1R/P4P2/R3K1N1 w - - 0 25', line: ['d4h8', 'f8e7', 'e3g5', 'f7f6', 'h8f6'], goal: 'mate' },
+    { fen: '7Q/2p1k3/p7/2p1P1P1/8/2r3B1/r7/6K1 b - - 2 58', line: ['c3c1', 'g3e1', 'c1e1'], goal: 'mate' },
+    { fen: '8/4Nk1r/1pN5/2n2P1p/3KP1n1/3P1Q2/2q3PP/4RB1R b - - 6 30', line: ['c5b3', 'd4d5', 'c2c5'], goal: 'mate' },
+    { fen: '8/6k1/b4pp1/r6p/1K5P/2PP4/r2N1BP1/5BR1 b - - 17 49', line: ['a5b5', 'b4c4', 'a2a4'], goal: 'mate' },
+    { fen: 'rnb1k2r/p4ppp/3q1n2/1p1p2N1/7P/2P2N2/PP1PPKP1/R1BQ1BR1 b kq - 1 15', line: ['f6g4', 'f2e1', 'd6g3'], goal: 'mate' },
+    { fen: 'Q7/ppp2Np1/8/8/3k4/7b/PP3qP1/2RKR3 b - - 1 25', line: ['h3g4', 'e1e2', 'f2e2'], goal: 'mate' },
+    { fen: '4kN2/3qp2p/r1pp2p1/p7/2NP3P/4n1K1/PPP2PP1/R1B4R b - - 0 26', line: ['d7g4', 'g3h2', 'g4g2'], goal: 'mate' },
+    { fen: '1B1k4/pp3P2/q3p1r1/2pp4/8/4KNPP/P4P2/R2b2R1 w - - 0 29', line: ['f7f8q', 'd8d7', 'f3e5'], goal: 'mate' },
+    { fen: '1r5r/1p1R3p/6pb/p1p3k1/8/4PR2/4B2K/8 w - - 0 37', line: ['d7d5', 'g5h4', 'f3h3'], goal: 'mate' },
+    { fen: '1r6/1pk5/6R1/2pBP3/p1P1P2P/Pq5P/4K3/5R2 w - - 7 46', line: ['f1f7', 'c7d8', 'g6g8'], goal: 'mate' },
+    { fen: 'r2n1bnr/pppk1pp1/5q1p/3p4/4p1P1/P2P3P/1PPNP1P1/R1BQKBNR b Q - 1 11', line: ['f6h4', 'g2g3', 'h4g3'], goal: 'mate' },
+    { fen: 'r1b2kr1/1p3pp1/p3pn2/6pq/P7/2P5/R1B2P2/2BQ1RK1 w - - 2 20', line: ['d1d8', 'f6e8', 'c1a3'], goal: 'mate' },
+    { fen: 'rnbqkbnr/1pp1p3/5pp1/p1Qp3p/8/3BP2P/PPPP1PP1/RNB1K1NR w KQkq - 0 6', line: ['d3g6', 'e8d7', 'c5d5'], goal: 'mate' },
+    { fen: '1rbk4/3n2Q1/p1p5/2q1p3/R5P1/3P1r1N/2P1KPBP/6R1 b - - 0 23', line: ['c5c2', 'e2f3', 'c2d3'], goal: 'mate' },
+    { fen: '2r1kbr1/2p3p1/pp1p4/7p/2nNP2q/2P5/PP2K1PP/RN1Q1BR1 b - - 4 25', line: ['h4e4', 'e2f2', 'e4e3'], goal: 'mate' },
+    { fen: '3q2r1/2p2kp1/2Q5/1p3p2/5P2/1P4pP/8/2N3KR b - - 2 45', line: ['d8d4', 'g1g2', 'd4f2'], goal: 'mate' },
+    { fen: 'r2qkbnr/1ppn2pp/b7/5P2/2BPp2P/p3P3/Q4P2/R1B1K1NR w KQ - 1 15', line: ['c4f7', 'e8e7', 'a2e6'], goal: 'mate' },
+    { fen: '1R1q1kr1/p4ppp/n2b1n2/8/2p4P/4Q2b/P1NP1PP1/2B1K1NR w K - 1 17', line: ['b8d8', 'f6e8', 'd8e8'], goal: 'mate' },
+    { fen: 'r2qkb1r/p1pbp1pN/8/1pnp1n2/3P1p2/N3P3/PPP2PPP/R2QKB1R w KQkq - 1 10', line: ['d1h5', 'g7g6', 'h5g6'], goal: 'mate' },
+    { fen: '2N3k1/pp3p1p/3Q2p1/8/8/5pPP/q1P1PP2/b4K1R b - - 0 20', line: ['a2b1', 'd6d1', 'b1d1'], goal: 'mate' },
+    { fen: '2bq2nr/4k2p/1P2p3/rBp1Ppp1/p2np2P/N1K5/PP3PP1/R1B1Q1NR b - - 8 19', line: ['d4b5', 'a3b5', 'd8d3'], goal: 'mate' },
+    { fen: '2r1k2r/p1pn1ppp/1pQ5/4pq2/1bN5/1P2PP2/PBP1K1P1/R4B1R b - - 2 17', line: ['f5c2', 'c4d2', 'c2d2'], goal: 'mate' },
+    { fen: '3r3r/Q2b1p2/3k2p1/2p2q2/1PP5/N3p3/1B3P1P/R3K1NR b KQ - 4 26', line: ['f5f2', 'e1d1', 'f2d2'], goal: 'mate' },
+
+  ];
+  const STAKE = 25, PRIZE = 50;
+  function stake(kind) {
+    const before = advSnap();
+    if (kind === 'gold') ADV.gold -= STAKE; else ADV.roster.splice(advBest(-1, r => r.t === 'P'), 1);
+    ADV.chalk = { i: Math.floor(Math.random() * LIST.length), step: 0, stake: kind, before };
+    return 'chalk';
+  }
+  const played = () => { const z = LIST[ADV.chalk.i], pos = new E.Position(z.fen); for (const u of z.line.slice(0, ADV.chalk.step)) pos.make(pos.findUci(u, pos.legal())); return pos; };
+  // shows the board and waits until the puzzle is solved (true) or missed (false)
+  function solve() {
+    const z = LIST[ADV.chalk.i], pos = played(), me = pos.turn, todo = z.goal === 'mate' ? 'find the mate' : 'win something big', ov = $('#advEvOv');
+    ov.innerHTML = `<div class="adv-ev chalk"><div class="ev-kicker">${ACTS[ADV.act].name} · one try</div><h3>${me === WHITE ? 'White' : 'Black'} to move: ${todo}</h3>
+      <div class="chalk-board" role="group" aria-label="Puzzle board"></div><p class="chalk-say" aria-live="polite">Click a piece, then where it goes. There is no takeback.</p></div>`;
+    ov.classList.add('on'); Sound.play('notify');
+    const grid = ov.querySelector('.chalk-board'), say = t => { ov.querySelector('.chalk-say').textContent = t; };
+    let from = -1, busy = false, last = [];
+    const draw = () => { grid.innerHTML = [...Array(64).keys()].map(n => { const q = me === WHITE ? n ^ 56 : n ^ 7, p = pos.b[q], go = from >= 0 && pos.legal().some(m => m.from === from && m.to === q);
+      return `<button type="button" class="cq${(q + (q >> 3)) % 2 ? ' lt' : ''}${q === from ? ' sel' : ''}${last.includes(q) ? ' last' : ''}${go ? p ? ' take' : ' go' : ''}" data-q="${q}" aria-label="${E.sqName(q)}${p ? ' ' + (p >> 3 ? 'black ' : 'white ') + PIECE_NAME[p & 7] : ''}">${p ? `<img src="${pieceUrl(p)}" alt="" draggable="false">` : ''}</button>`; }).join(''); };
+    const show = m => { pos.make(m); last = [m.from, m.to]; from = -1; draw(); Sound.play(m.captured ? 'capture' : 'move'); };
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const right = m => pos.uci(m) === z.line[ADV.chalk.step] || (ADV.chalk.step === z.line.length - 1 && z.goal === 'mate' && mates(m));   // at the end, any mate will do
+    const mates = m => { pos.make(m); const over = pos.status(); pos.unmake(); return over.over && over.result !== '1/2-1/2'; };
+    draw();
+    return new Promise(done => {
+      const finish = async (ok, text) => { say(text); await wait(ok ? 1100 : 2200); grid.onclick = null; ov.classList.remove('on'); done(ok); };
+      grid.onclick = async ev => {
+        const b = ev.target.closest('.cq'); if (!b || busy) return;
+        const q = +b.dataset.q, opts = pos.legal().filter(m => m.from === from && m.to === q), want = z.line[ADV.chalk.step];
+        const m = opts.find(m => pos.uci(m) === want) || opts.find(m => !m.promo || (m.promo & 7) === Q);
+        if (!m) { from = pos.b[q] && pos.b[q] >> 3 === me && q !== from ? q : -1; draw(); return; }
+        busy = true; const good = right(m);
+        if (!good) { const best = pos.findUci(want, pos.legal()); ADV.chalk.missed = true; saveAdv(); show(m); say('He shakes his head.'); await wait(900); pos.unmake(); draw(); await wait(350); show(best); finish(false, `He wanted ${E.sqName(best.from)} to ${E.sqName(best.to)}.`); return; }
+        show(m); ADV.chalk.step++; saveAdv();
+        if (ADV.chalk.step >= z.line.length) { finish(true, 'He puts down the chalk and claps, once.'); return; }
+        await wait(550); show(pos.findUci(z.line[ADV.chalk.step], pos.legal())); ADV.chalk.step++; saveAdv(); busy = false;
+      };
+    });
+  }
+  // plays it out and returns the result card, like any event choice
+  async function run() {
+    const c = ADV.chalk, won = !c.missed && (c.step >= LIST[c.i].line.length || await solve());
+    if (!won) { ADV.chalk = null; return ['brain', 'He wipes the board', c.stake === 'gold' ? 'Your gold goes into the chalk box with everyone else\'s.' : 'Your pawn stays behind to sweep up the dust.', 'bad']; }
+    const k = advSeeded('chalk' + advSpot(), () => pick1(advNewPowers(['rare'])));
+    const i = await advModal({ icon: 'brain', kicker: 'Solved', title: 'He looks at you properly for the first time', text: 'You get your stake back. And something for the trouble.', choices: [{ label: `${PRIZE} gold`, primary: true }, { label: k ? POWERS[k].name : 'A Rare power', sub: k ? `Rare: ${POWERS[k].desc}` : 'You own them all', disabled: !k }] });
+    if (c.stake === 'gold') addGold(STAKE); else advAddPiece('P', 5);
+    if (i) ADV.powers.push(k); else addGold(PRIZE);
+    ADV.chalk = null;
+    return [i ? powerArt(k) : 'coins', 'Solved', '"Most people look at the pieces," he says. "You looked at the board."', 'good'];
+  }
+  return { LIST, STAKE, PRIZE, stake, run, solve };
+})();
+
+// ---- the duel at dawn: your piece against theirs, with a king and the same pawns each. Shares the hustler's table
+const Duel = (() => {
+  const pick = () => advBest(1, r => r.t !== 'P' && r.t !== 'Q');
+  function offer() { const t = ADV.roster[pick()].t; return { N: 'B', B: 'N', R: 'R' }[t]; }   // theirs is worth about the same, so it is a fair fight
+  function deal(mine, theirs) {
+    const pawns = shuffle([1, 1, 1, 1, 0, 0, 0, 0]).map(x => x ? 'p' : '1').join(''), at = one([1, 2, 5, 6]), row = (k, x) => [...Array(8).keys()].map(f => f === 4 ? k : f === at ? x : '1').join('');
+    return `${row('k', theirs.toLowerCase())}/${pawns}/8/8/8/8/${pawns.toUpperCase()}/${row('K', mine)} w - - 0 1`.replace(/1+/g, m => m.length);
+  }
+  const fight = () => { const i = pick(), prize = offer(), mine = ADV.roster[i].t; return Hustle.sit({ kind: 'duel', foe: 'ana', hud: 'The duel at dawn', mine, prize, fen: deal(mine, prize) }); };
+  function settle(outcome) {
+    const { mine, prize } = ADV.hustle, win = outcome === 'win', lose = outcome === 'loss', say = t => advPieceName(t);
+    if (win) advAddPiece(prize, ADV_PRICE[prize]); else if (lose) { const i = ADV.roster.findIndex(r => r.t === mine); if (i >= 0) advLose(i); }
+    return { text: win ? `Her ${say(prize)} crosses the grass and stands behind you.` : lose ? `Your ${say(mine)} bows to you, then walks over to her side.` : 'Neither blade fell. You both keep what you brought.', row: ['Your army', win ? `+1 ${say(prize)}` : lose ? `−1 ${say(mine)}` : 'unchanged', lose] };
+  }
+  return { pick, offer, fight, settle };
 })();
 
 // this run's boss for an act (the last act always belongs to the Groundskeeper, and to whoever is under the hat)
@@ -8817,18 +9136,18 @@ const advCanPick = j => { if (ADV.layer === 0 || ADV.layer === BOSS_ROW) return 
 const isBattle = t => t === 'fight' || t === 'elite' || t === 'boss';
 const advPool = t => { const r = ADV_TARGET[t], all = Object.values(CHARS).filter(c => c.rating !== 'max' && c.rating !== 0 && !c.secret && ![0, 1, 2].some(a => advBoss(a) === c.id));
   const near = all.filter(c => Math.abs(c.rating - r) <= 150); return (near.length ? near : all.sort((x, y) => Math.abs(x.rating - r) - Math.abs(y.rating - r)).slice(0, 3)).map(c => c.id); };
-const advDeployMax = () => 5 + Math.round(advTier() * 0.62) + (ADV.econ.includes('medal') ? 1 : 0) + (ADV.train || 0);
+const advDeployMax = () => 5 + Math.round(advTier() * 0.62) + (ADV.econ.includes('medal') ? 1 : 0) + (ADV.train || 0) - (ADV.chest ? 1 : 0);
 const disc = c => Math.round(c * (ADV.econ.includes('coupon') ? 0.85 : 1) * (advAsc() >= 5 ? 1.2 : 1));
 const RUMOURS = { balanced: 'plays solid, sensible chess', attacker: 'goes straight for your king', fortress: 'hides behind a wall of pawns',
   positional: 'squeezes you slowly', pawnstorm: 'loves throwing pawns forward', simplifier: 'trades everything off', gambiteer: 'gives material for a fast attack',
   queenlover: 'never leaves home without a queen', knight: 'rides knights everywhere', trickster: 'is completely unpredictable' };
 const STYLE_ARMY = { queenlover: { Q: 3 }, knight: { N: 3 }, positional: { B: 2 }, fortress: { P: 2, R: 1.5 }, pawnstorm: { P: 3 }, simplifier: { R: 2 }, attacker: { N: 1.5, Q: 1.5 }, gambiteer: { N: 1.5, B: 1.5 } };
 // build the enemy's army for this attempt: a budget that keeps up with your army, flavoured by their style
-const BOSS_EASE = { sal: 120, ana: 120 };   // in simulated runs their powers made them play above their rating
+const BOSS_EASE = { sal: 120, ana: 120, leafy: -100 };   // simulated runs showed who plays above or below the rating
 const ELITE_ARMY = [1.1, 1.08, 1], ELITE_SKILL = [60, 40, 0], BOSS_ARMY = [1.05, 0.95, 1.4], BOSS_SKILL = [-80, -60, 560];   // how much bigger a boss's army is than a fighter's, and how much better (or worse) they play, act by act
 function advMakeFoeArmy() {
   const t = advTier(), node = advNode(), ch = CHARS[ADV.foe], mine = ADV.roster.filter(r => r.sq >= 0).reduce((a, r) => a + ADV_PRICE[r.t], 0);
-  const mult = (node && node.t === 'boss' ? BOSS_ARMY[ADV.act] : node && node.t === 'elite' ? ELITE_ARMY[ADV.act] : 1) * (advAsc() >= 4 ? 1.1 : 1) * (advAsc() >= 5 && node && node.t !== 'fight' ? 1.12 : 1);
+  const mult = (node && node.t === 'boss' ? BOSS_ARMY[ADV.act] : node && node.t === 'elite' ? ELITE_ARMY[ADV.act] : 1) * (advAsc() >= 4 ? 1.1 : 1) * (advAsc() >= 5 ? (node && node.t !== 'fight' ? 1.25 : 1.1) : 1);
   let budget = Math.round(Math.max(ADV_BASE[t], mine * (0.8 + 0.02 * t)) * mult);
   const w = Object.assign({ P: 3, N: 1, B: 1, R: 0.8, Q: 0.35 }, STYLE_ARMY[ch.style] || {});
   const army = [], cap = { P: 8, N: 3, B: 3, R: 3, Q: t >= 9 ? 2 : 1 }, cnt = { P: 0, N: 0, B: 0, R: 0, Q: 0 };
@@ -8842,6 +9161,7 @@ function advMakeFoeArmy() {
   const RISE = [['P', 'N'], ['P', 'B'], ['N', 'R'], ['B', 'R'], ['R', 'Q']], last = !!node && node.t === 'boss' && ADV.act === 2, most = { N: 3, B: 3, R: 4, Q: last ? 3 : t >= 9 ? 2 : 1 };
   for (;;) { const ups = RISE.filter(([a, b]) => cnt[a] > (a === 'P' ? 4 : 0) && cnt[b] < most[b] && ADV_PRICE[b] - ADV_PRICE[a] <= budget); if (!ups.length) break;
     const [a, b] = pick1(ups); army[army.indexOf(a)] = b; cnt[a]--; cnt[b]++; budget -= ADV_PRICE[b] - ADV_PRICE[a]; }
+  if (advDefects()) army.splice(Math.max(0, army.indexOf(ADV.defector.t)), 1);   // one of theirs is on your side now
   if (ADV.fx.smoke) { const order = 'QRBNP'; army.sort((x, y) => order.indexOf(x) - order.indexOf(y)); army.shift(); }   // Smoke Bomb: their best piece never shows up
   return army.join('');
 }
@@ -8900,6 +9220,9 @@ const advPieceName = t => PIECE_NAME[ADV_TYPE[t]];
 // your best (or least) piece, as an index into the roster; -1 when you have none that fits
 const advBest = (sign = 1, fits = () => true) => ADV.roster.reduce((m, r, i) => fits(r) && (m < 0 || sign * PIECE_WORTH[r.t] > sign * PIECE_WORTH[ADV.roster[m].t]) ? i : m, -1);
 function advTurnInto(i, t) { const r = ADV.roster[i]; r.t = t; if (r.sq >= 8 && t !== 'P') r.sq = freeSquareFor(t, advTaken(i)); }
+function advLose(i) { const [r] = ADV.roster.splice(i, 1); (ADV.graves = ADV.graves || []).push(r.t); return r; }   // gone for good, unless the mourner brings it back
+const advDefects = () => !!ADV.defector && !ADV.leafyFight && advNode()?.t === 'boss';   // the boss whose piece walked over to you
+const advMightiest = () => ADV.powers.filter(k => !isRelic(k) && k !== 'rewind').sort((a, b) => ADV_COST[b] - ADV_COST[a])[0];
 const powerArt = k => `<svg class="evp" style="--pc:${POWERS[k].color}"><use href="#${POWERS[k].icon}"/></svg>`;
 const advNewPowers = rar => Object.keys(ADV_COST).filter(k => !ADV.powers.includes(k) && (!rar || rar.includes(rarityOf(k))));
 // Events. A choice's go() changes the run and returns [picture, title, text, mood]; mood is 'good' or 'bad'.
@@ -8909,39 +9232,42 @@ const EVENTS = [
     body: () => Hustle.stakeHtml(), onBody: ov => Hustle.wire(ov),
     choices: () => [{ label: 'Sit down and play', sub: 'A king and a small army each, no powers. Win and he pays your bet; lose and it is his', primary: true, go: () => Hustle.sit() }, { label: 'Walk away', go: () => null }] },
   { id: 'pawn', icon: 'pawn', title: 'A lost pawn', text: 'A small pawn wanders the paths, looking for an army to march with.',
-    choices: () => [{ label: 'Take it in', sub: '+1 pawn', disabled: !advRoomFor('P'), go: () => { advAddPiece('P', 0); return ['pawn', 'Welcome aboard', 'The pawn stands a little taller in your ranks.', 'good']; } },
-      { label: 'Knight it on the spot', sub: 'Pay 30 gold: +1 knight', disabled: ADV.gold < 30 || !advRoomFor('N'), primary: true, go: () => { ADV.gold -= 30; advAddPiece('N', 30); return ['knight', 'Arise', 'Nobody ever believed in it before. It will remember this.', 'good']; } },
-      { label: 'Walk it home', sub: '+25 gold from a grateful family', go: () => { addGold(25); return ['heart', 'A good deed', 'Its family will not let you leave empty-handed.', 'good']; } }] },
-  { id: 'vendor', icon: 'coupon', title: 'A shady vendor', text: 'Someone opens a coat lined with glowing cards. "Half price. Don\'t ask where they\'re from."',
+    choices: () => [{ label: 'Take it in', sub: 'A young pawn joins you. Win three battles and it becomes a knight', disabled: !advRoomFor('P'), primary: true, go: () => { advAddPiece('P', 0); ADV.roster[ADV.roster.length - 1].grow = 3; return ['pawn', 'Welcome aboard', 'It salutes with the wrong hand. It will learn.', 'good']; } },
+      { label: 'Walk it home', sub: '+20 gold from a grateful family', go: () => { addGold(20); return ['heart', 'A good deed', 'Its family will not let you leave empty-handed.', 'good']; } }] },
+  { id: 'vendor', icon: 'coupon', title: 'A shady vendor', text: 'Someone opens a coat lined with glowing cards. "Half price. Most of them are real." He grins. "Three in four, say."',
     pre: () => { ADV.evOffer = shuffle(advNewPowers()).slice(0, 2); },
-    choices: () => (ADV.evOffer || []).map((k, i) => { const c = Math.round(disc(ADV_COST[k]) / 2); return { label: `${POWERS[k].name} for ${c} gold`, sub: POWERS[k].desc, disabled: ADV.gold < c, primary: !i, go: () => { ADV.gold -= c; ADV.powers.push(k); return [powerArt(k), 'A bargain', 'The coat closes. When you look up, there is nobody there.', 'good']; } }; }).concat([{ label: 'No thanks', go: () => null }]) },
+    choices: () => (ADV.evOffer || []).map((k, i) => { const c = Math.round(disc(ADV_COST[k]) / 2); return { label: `${POWERS[k].name} for ${c} gold`, sub: `${POWERS[k].desc} 25%: it is a fake`, disabled: ADV.gold < c, primary: !i, luck: true, go: () => { ADV.gold -= c; if (Math.random() < .25) return ['smoke', 'A fake', 'The glow was paint. When you look up, there is nobody there.', 'bad']; ADV.powers.push(k); return [powerArt(k), 'The real thing', 'The coat closes. When you look up, there is nobody there.', 'good']; } }; }).concat([{ label: 'No thanks', go: () => null }]) },
   { id: 'cursed', icon: 'candle', title: 'The cursed board', text: 'An old chessboard hums under a lamp, with a pile of coins on it. Taking them feels like a bad idea.',
-    choices: () => [{ label: 'Take the 70 gold', sub: 'Curse: your next opponent brings one more power', go: () => { addGold(70); ADV.fx.curse = 1; return ['candle', 'The lamp goes out', 'Your pockets are heavy. Somewhere ahead, someone smiles.', 'bad']; } },
+    choices: () => [{ label: 'Take the 70 gold', sub: 'Curse: your next two opponents each bring one more power', go: () => { addGold(70); ADV.fx.curse = 2; return ['candle', 'The lamp goes out', 'Your pockets are heavy. Somewhere ahead, someone smiles.', 'bad']; } },
       { label: 'Break the board', sub: '50%: a free power · 50%: lose your weakest piece', disabled: advBest(-1) < 0 || !advNewPowers().length, luck: true, go: () => { if (Math.random() < .5) { const k = pick1(advNewPowers(['common', 'rare'])) || pick1(advNewPowers()); ADV.powers.push(k); return [powerArt(k), 'The curse breaks', 'Something bright slips out of the splinters and into your hand.', 'good']; }
-        ADV.roster.splice(advBest(-1), 1); return ['skull', 'It bites back', 'A scream, a flash, and one place in your ranks is empty.', 'bad']; } },
+        advLose(advBest(-1)); return ['skull', 'It bites back', 'A scream, a flash, and one place in your ranks is empty.', 'bad']; } },
       { label: 'Leave it alone', go: () => null }] },
   { id: 'fountain', icon: 'fountain', title: 'The wishing fountain', text: 'Coins glitter at the bottom. They say the fountain gives back something, if you give it something you will miss.',
-    choices: () => { const pi = advBest(-1, r => r.t === 'P'); return [{ label: 'Lower a pawn into the water', sub: pi < 0 ? 'You have no pawn' : 'It comes back as a knight, a bishop, a rook or, rarely, a queen', disabled: pi < 0, primary: true, luck: true, go: () => { const x = Math.random(), t = [['Q', .08], ['R', .33], ['B', .67], ['N', 1]].find(([k, p]) => x < p && advCount(k) < ADV_CAP[k]); const to = t ? t[0] : 'N'; advTurnInto(pi, to); return [{ Q: 'queen', R: 'rook', B: 'bishop', N: 'knight' }[to], to === 'Q' ? 'The water turns gold' : 'Something rises', `Your pawn climbs out as a ${advPieceName(to)}.`, 'good']; } },
+    choices: () => { const pi = advBest(-1, r => r.t === 'P'); return [{ label: 'Lower a pawn into the water', sub: pi < 0 ? 'You have no pawn' : '60%: it comes back as something better · 40%: it is gone', disabled: pi < 0, primary: true, luck: true, go: () => { if (Math.random() < .4) { advLose(pi); return ['fountain', 'Ripples', 'You wait a long time. The water keeps it.', 'bad']; }
+        const x = Math.random(), to = [['Q', .05], ['R', .25], ['B', .6], ['N', 1]].find(([k, p]) => x < p && advCount(k) < ADV_CAP[k])?.[0] || 'N'; advTurnInto(pi, to); return [{ Q: 'queen', R: 'rook', B: 'bishop', N: 'knight' }[to], to === 'Q' ? 'The water turns gold' : 'Something rises', `Your pawn climbs out as a ${advPieceName(to)}.`, 'good']; } },
       { label: 'Toss in 20 gold', sub: '60%: an item for your bag · 40%: nothing', disabled: ADV.gold < 20, luck: true, go: () => { ADV.gold -= 20; if (Math.random() < .6) { const n = advGiveItem(pick1(Object.keys(ITEMS))); return ['sparkles', 'Your wish comes true', `Something bobs up from the water: ${n}.`, 'good']; } return ['fountain', 'Ripples', 'The water goes still. Only ripples.', 'bad']; } },
       { label: 'Walk on', go: () => null }]; } },
-  { id: 'coach', icon: 'whistle', title: 'The old coach', text: 'A retired coach watches your army drill. "Sloppy. I can fix sloppy. For a price."',
-    choices: () => [{ label: 'Pay 40 for drills', sub: '+1 piece on the board for the rest of the run', disabled: ADV.gold < 40, primary: true, go: () => { ADV.gold -= 40; ADV.train = (ADV.train || 0) + 1; return ['whistle', 'Drilled', 'By sunset your army moves like one piece.', 'good']; } },
+  { id: 'coach', icon: 'whistle', title: 'The old coach', text: 'A retired coach watches your army drill. "Sloppy. I can fix sloppy. For a price."', fits: () => !ADV.coached,
+    choices: () => [{ label: 'Pay 70 for drills', sub: '+1 piece on the board for the rest of the run', disabled: ADV.gold < 70, primary: true, go: () => { ADV.gold -= 70; ADV.train = (ADV.train || 0) + 1; ADV.coached = true; return ['whistle', 'Drilled', 'By sunset your army moves like one piece.', 'good']; } },
       { label: 'Show him a trick', sub: 'He laughs and gives you 15 gold', go: () => { addGold(15); return ['coins', 'He likes you', '"Never seen that one, kid."', 'good']; } }] },
   { id: 'thief', icon: 'raccoon', title: 'Pickpocket!', text: 'A raccoon in a tiny hat snatches your coin purse and bolts across the grass.',
     choices: () => { const cut = Math.max(15, Math.round(ADV.gold * .35)); return [{ label: 'Chase it', sub: `60%: get it back, plus its stash (+40) · 40%: lose ${Math.min(cut, ADV.gold)} gold`, luck: true, go: () => Math.random() < .6 ? (addGold(40), ['raccoon', 'Caught!', 'You find its den, and everything it stole this week.', 'good']) : (ADV.gold = Math.max(0, ADV.gold - cut), ['raccoon', 'Gone', 'It waves at you from the top of a tree.', 'bad']) },
       { label: 'Offer it your lunch instead', sub: 'Lose 10 gold. It might bring you something', go: () => { ADV.gold = Math.max(0, ADV.gold - 10); const n = advGiveItem(pick1(['spy', 'smoke', 'bribe'])); return ['raccoon', 'A deal is struck', `It drops the purse, thinks for a moment, and hands you something: ${n}.`, 'good']; } }]; } },
-  { id: 'carver', icon: 'saw', title: 'The wood carver', text: 'A carver whittles chess pieces on a bench. "Bring me something plain. I\'ll give you back something fine."',
-    choices: () => { const pi = advBest(-1, r => r.t === 'P'), mi = advBest(-1, r => r.t === 'N' || r.t === 'B'); return [{ label: 'Pawn → knight (25 gold)', sub: pi < 0 ? 'You have no pawn' : 'One of your pawns becomes a knight', disabled: pi < 0 || ADV.gold < 25 || advCount('N') >= ADV_CAP.N, primary: true, go: () => { ADV.gold -= 25; advTurnInto(pi, 'N'); return ['knight', 'Fine work', 'Wood shavings everywhere, and a knight in the middle of them.', 'good']; } },
-      { label: `${mi < 0 ? 'Knight or bishop' : advPieceName(ADV.roster[mi].t).replace(/^./, c => c.toUpperCase())} → rook (45 gold)`, sub: mi < 0 ? 'You have neither' : 'His best work', disabled: mi < 0 || ADV.gold < 45 || advCount('R') >= ADV_CAP.R, go: () => { ADV.gold -= 45; advTurnInto(mi, 'R'); return ['rook', 'A masterpiece', 'He signs it underneath, where nobody will look.', 'good']; } }, { label: 'Not today', go: () => null }]; } },
+  { id: 'carver', icon: 'saw', title: 'The wood carver', text: 'A carver whittles chess pieces on a bench. "Bring me two plain ones. I\'ll give you back one fine one. No coin, just wood."',
+    choices: () => { const two = f => { const a = advBest(-1, f), b = ADV.roster.findIndex((r, i) => i !== a && f(r)); return a >= 0 && b >= 0 ? [a, b] : null; }, pawns = two(r => r.t === 'P'), minors = two(r => r.t === 'N' || r.t === 'B');
+      const carve = ([a, b], t) => { advTurnInto(a, t); ADV.roster.splice(b, 1); };
+      return [{ label: 'Two pawns → a knight', sub: pawns ? 'Both go under the knife' : 'You need two pawns', disabled: !pawns || advCount('N') >= ADV_CAP.N, primary: true, go: () => { carve(pawns, 'N'); return ['knight', 'Fine work', 'Wood shavings everywhere, and a knight in the middle of them.', 'good']; } },
+        { label: 'Two knights or bishops → a rook', sub: minors ? 'His best work' : 'You need two of them', disabled: !minors || advCount('R') >= ADV_CAP.R, go: () => { carve(minors, 'R'); return ['rook', 'A masterpiece', 'He signs it underneath, where nobody will look.', 'good']; } }, { label: 'Not today', go: () => null }]; } },
   { id: 'busk', icon: 'violin', title: 'A street musician', text: 'A busker plays a song so good the whole street stops to listen. Your army is tapping its feet.',
     choices: () => [{ label: 'Tip 10 gold and stay for the song', sub: 'Inspired: your next victory pays double', disabled: ADV.gold < 10, primary: true, go: () => { ADV.gold -= 10; ADV.fx.inspired = 1; return ['violin', 'Inspired', 'You leave humming. So does your army.', 'good']; } },
+      { label: 'Pay 25 for something slow and sad', sub: 'Your next opponent can\'t stop listening: about 100 points weaker', disabled: ADV.gold < 25, go: () => { ADV.gold -= 25; ADV.fx.calm = 1; return ['violin', 'Not a dry eye', 'Somewhere ahead, somebody has stopped looking at the board.', 'good']; } },
       { label: 'Join in', sub: '50%: the crowd pays you 35 gold · 50%: silence', luck: true, go: () => Math.random() < .5 ? (addGold(35), ['violin', 'Encore!', 'Coins ring in the open case. He splits it with you.', 'good']) : ['violin', 'Oh no', 'Somewhere, a dog starts howling. You move on quickly.', 'bad'] },
       { label: 'Keep walking', go: () => null }] },
   // ---- choices with a real price ----
   { id: 'bargain', icon: 'skull', title: 'The blood bargain', text: 'A hooded figure blocks the path, a glowing card between two fingers. "Your finest piece for a legend. No refunds."',
     pre: () => { ADV.evOffer = pick1(advNewPowers(['legendary'])) || null; },
     choices: () => { const best = advBest(), k = ADV.evOffer;
-      return [{ label: k ? `Trade your ${best >= 0 ? advPieceName(ADV.roster[best].t) : 'best piece'} for ${POWERS[k].name}` : 'Nothing left to trade for', sub: k ? `Legendary: ${POWERS[k].desc}` : 'You already own every legend', disabled: !k || best < 0, primary: true, go: () => { const r = ADV.roster.splice(best, 1)[0]; ADV.powers.push(k); return [powerArt(k), 'The deal is done', `Your ${advPieceName(r.t)} walks into the dark and does not look back.`, 'bad']; } },
+      return [{ label: k ? `Trade your ${best >= 0 ? advPieceName(ADV.roster[best].t) : 'best piece'} for ${POWERS[k].name}` : 'Nothing left to trade for', sub: k ? `Legendary: ${POWERS[k].desc}` : 'You already own every legend', disabled: !k || best < 0, primary: true, go: () => { const r = advLose(best); ADV.powers.push(k); return [powerArt(k), 'The deal is done', `Your ${advPieceName(r.t)} walks into the dark and does not look back.`, 'bad']; } },
         { label: 'Refuse', go: () => null }]; } },
   { id: 'crown', icon: 'candle', title: 'The thorned crown', text: 'A crown of black thorns rests on a stump, warm to the touch. Whoever wears it is paid like a king, and hunted like one.',
     fits: () => !ADV.thorn,
@@ -8953,23 +9279,43 @@ const EVENTS = [
   { id: 'master', icon: 'brain', title: 'The old master', text: 'An old man hunched over a stone board waves you over. "Sit. Win, and I teach you something. Lose, and you buy the tea."',
     pre: () => { ADV.evOffer = pick1(advNewPowers(['rare', 'epic'])) || null; },
     choices: () => { const left = Object.keys(Combos.LIST).filter(k => !Combos._got()[k]).length, k = ADV.evOffer;
-      return [{ label: 'Play him', sub: k ? `50%: he gives you ${POWERS[k].name} · 50%: lose 25 gold` : 'You already know everything he does', disabled: !k || ADV.gold < 25, primary: true, luck: true, go: () => { if (Math.random() < .5) { ADV.powers.push(k); return [powerArt(k), 'He tips his king', '"Good. Now do that to somebody who deserves it."', 'good']; } ADV.gold -= 25; return ['king', 'Mate in nine', 'He saw it eight moves ago. The tea is very good.', 'bad']; } },
+      return [{ label: 'Play him', sub: k ? `50%: he gives you ${POWERS[k].name} · 50%: lose 40 gold` : 'You already know everything he does', disabled: !k || ADV.gold < 40, primary: true, luck: true, go: () => { if (Math.random() < .5) { ADV.powers.push(k); return [powerArt(k), 'He tips his king', '"Good. Now do that to somebody who deserves it."', 'good']; } ADV.gold -= 40; return ['king', 'Mate in nine', 'He saw it eight moves ago. The tea is very good.', 'bad']; } },
         { label: 'Pay 15 gold to watch', sub: left ? 'Learn one hidden power combo, for good' : 'You already know all his tricks', disabled: ADV.gold < 15 || !left, go: () => { ADV.gold -= 15; const c = Combos.teach(); return ['sparkles', c ? c.name : 'Nothing new', c ? c.desc + ' (Now in your combo book.)' : 'You know it all already.', 'good']; } },
         { label: 'Not today', go: () => null }]; } },
   { id: 'toll', icon: 'swords', title: 'The toll bridge', text: 'Two rooks stand across the only bridge. "Coin," says one. "Or company," says the other.',
     fits: () => ADV.roster.length > 1,
-    choices: () => { const officer = advBest(-1, r => r.t !== 'P'), w = officer >= 0 ? officer : advBest(-1); return [{ label: 'Pay 35 gold', sub: ADV.gold < 35 ? 'You do not have it' : 'They step aside', disabled: ADV.gold < 35, go: () => { ADV.gold -= 35; return ['coins', 'Mind the gap', 'They step aside, exactly far enough.', 'bad']; } },
-      { label: `Leave them your ${w < 0 ? 'weakest piece' : advPieceName(ADV.roster[w].t)}`, sub: 'It stays behind to guard the bridge', disabled: w < 0, go: () => { ADV.roster.splice(w, 1); return ['heart', 'One fewer', 'It salutes as you cross. You do not say anything for a while.', 'bad']; } },
-      { label: 'Charge the bridge', sub: '45%: one of the rooks joins you · 55%: lose that piece and 15 gold', primary: true, disabled: w < 0 || !advRoomFor('R'), luck: true, go: () => { if (Math.random() < .45) { advAddPiece('R', 50); return ['rook', 'The bridge is yours', 'One rook runs. The other asks if you are hiring.', 'good']; } ADV.roster.splice(w, 1); ADV.gold = Math.max(0, ADV.gold - 15); return ['skull', 'Thrown back', 'You cross in the end, downstream, soaked, and one short.', 'bad']; } }]; } },
+    choices: () => { const officer = advBest(-1, r => r.t !== 'P'), w = officer >= 0 ? officer : advBest(-1); return [{ label: 'Pay 30 gold', sub: ADV.gold < 30 ? 'You do not have it' : 'They step aside, and they have seen this act\'s boss practise', disabled: ADV.gold < 30, go: () => { ADV.gold -= 30; const id = advBoss(); return ['coins', 'Worth every coin', `"${CHARS[id].name}," says one. "Watch out for ${advKit(id, { t: 'boss' }, false).map(k => POWERS[k].name).join(' and ')}," says the other.`, 'good']; } },
+      { label: `Leave them your ${w < 0 ? 'weakest piece' : advPieceName(ADV.roster[w].t)}`, sub: 'It stays behind to guard the bridge', disabled: w < 0, go: () => { advLose(w); return ['heart', 'One fewer', 'It salutes as you cross. You do not say anything for a while.', 'bad']; } },
+      { label: 'Charge the bridge', sub: '45%: one of the rooks joins you · 55%: lose that piece and 15 gold', primary: true, disabled: w < 0 || !advRoomFor('R'), luck: true, go: () => { if (Math.random() < .45) { advAddPiece('R', 50); return ['rook', 'The bridge is yours', 'One rook runs. The other asks if you are hiring.', 'good']; } advLose(w); ADV.gold = Math.max(0, ADV.gold - 15); return ['skull', 'Thrown back', 'You cross in the end, downstream, soaked, and one short.', 'bad']; } }]; } },
   { id: 'mirror', icon: 'eye', title: 'The standing mirror', text: 'A tall mirror leans against a tree. Your reflection has your army with it. One of them waves first.',
-    choices: () => { const m = advBest(1, r => r.t !== 'Q' && r.t !== 'P' && advRoomFor(r.t)); return [{ label: m < 0 ? 'Reach into the glass' : `Pull out a second ${advPieceName(ADV.roster[m].t)}`, sub: m < 0 ? 'You have nothing it can copy' : 'Something looks back: your next opponent brings one more power', disabled: m < 0, primary: true, go: () => { const t = ADV.roster[m].t; advAddPiece(t, ADV_PRICE[t]); ADV.fx.curse = 1; return [{ N: 'knight', B: 'bishop', R: 'rook' }[t], 'Now there are two', 'They look exactly alike. Neither will say which is yours.', 'good']; } },
+    choices: () => { const m = advBest(1, r => r.t !== 'Q' && r.t !== 'P' && advRoomFor(r.t)); return [{ label: m < 0 ? 'Reach into the glass' : `Pull out a second ${advPieceName(ADV.roster[m].t)}`, sub: m < 0 ? 'You have nothing it can copy' : 'It stays until this act\'s boss is beaten. Something looks back: your next opponent brings one more power', disabled: m < 0, primary: true, go: () => { const t = ADV.roster[m].t; advAddPiece(t, ADV_PRICE[t]); ADV.roster[ADV.roster.length - 1].tmp = 1; ADV.fx.curse = Math.max(1, ADV.fx.curse || 0); return [{ N: 'knight', B: 'bishop', R: 'rook' }[t], 'Now there are two', 'They look exactly alike. Neither will say which is yours.', 'good']; } },
       { label: 'Cover it with your coat', sub: '+20 gold, found in its frame', go: () => { addGold(20); return ['coins', 'Better not', 'The waving stops.', 'good']; } }]; } },
-  { id: 'storm', icon: 'lightning', title: 'A storm over the park', text: 'The sky goes black in a minute. Your army looks at you.',
-    choices: () => [{ label: 'March on through it', sub: '55%: lightning teaches you a power · 45%: lose a pawn', primary: true, disabled: advBest(-1, r => r.t === 'P') < 0 || !advNewPowers().length, luck: true, go: () => { if (Math.random() < .55) { const k = !ADV.powers.includes('smite') ? 'smite' : pick1(advNewPowers(['common', 'rare']).length ? advNewPowers(['common', 'rare']) : advNewPowers()); ADV.powers.push(k); return [powerArt(k), 'Struck, not beaten', 'Your hair is standing up. Your fingers are glowing.', 'good']; } ADV.roster.splice(advBest(-1, r => r.t === 'P'), 1); return ['smoke', 'Lost in the rain', 'You count them at the far side. You count them again.', 'bad']; } },
-      { label: 'Wait it out under a tree', sub: 'Lose 15 gold, washed down a drain', go: () => { ADV.gold = Math.max(0, ADV.gold - 15); return ['coins', 'Safe, soggy, poorer', 'The rain stops the moment you give up on it.', 'bad']; } }] },
+  { id: 'storm', icon: 'lightning', title: 'A storm over the park', text: 'The sky goes black in a minute. Your army looks at you.', fits: () => ADV.roster.some(r => r.t !== 'P' && r.t !== 'Q'),
+    choices: () => { const w = advBest(-1, r => r.t !== 'P' && r.t !== 'Q'); return [{ label: 'March on through it', sub: w < 0 ? 'You have nobody to send ahead' : `40%: lightning teaches you a power · 60%: lose your ${advPieceName(ADV.roster[w].t)}`, primary: true, disabled: w < 0 || !advNewPowers().length, luck: true, go: () => { if (Math.random() < .4) { const k = !ADV.powers.includes('smite') ? 'smite' : pick1(advNewPowers(['rare', 'epic'])) || pick1(advNewPowers()); ADV.powers.push(k); return [powerArt(k), 'Struck, not beaten', 'Your hair is standing up. Your fingers are glowing.', 'good']; } advLose(w); return ['smoke', 'Lost in the rain', 'You count heads on the other side. You count again.', 'bad']; } },
+      { label: 'Wait it out under a tree', sub: 'Lose 15 gold, washed down a drain', go: () => { ADV.gold = Math.max(0, ADV.gold - 15); return ['coins', 'Safe, soggy, poorer', 'The rain stops the moment you give up on it.', 'bad']; } }]; } },
+  // ---- 6.3 ----
+  { id: 'chalk', icon: 'brain', title: 'The chalk problem', text: 'A teacher has drawn a position on the path in chalk. "One try. Put something on the board first, or you won\'t think hard enough."', fits: () => ADV.gold >= Chalk.STAKE || ADV.roster.some(r => r.t === 'P'),
+    choices: () => { const pi = advBest(-1, r => r.t === 'P'); return [{ label: `Stake ${Chalk.STAKE} gold`, sub: `Solve it in one try: your stake back, and ${Chalk.PRIZE} gold or a Rare power`, disabled: ADV.gold < Chalk.STAKE, primary: true, go: () => Chalk.stake('gold') }, { label: 'Stake a pawn', sub: pi < 0 ? 'You have no pawn' : 'The same prize. Miss, and the pawn stays with him', disabled: pi < 0, go: () => Chalk.stake('pawn') }, { label: 'Step around it', go: () => null }]; } },
+  { id: 'duel', icon: 'swords', title: 'The duel at dawn', text: 'A woman in white gloves waits in the mist beside a board. "One of yours against one of mine. The winner keeps both."', fits: () => Duel.pick() >= 0 && advBoss() !== 'ana' && advRoomFor(Duel.offer()),
+    choices: () => [{ label: `Send your ${advPieceName(ADV.roster[Duel.pick()].t)}`, sub: `Against her ${advPieceName(Duel.offer())}. A king and four pawns each, no powers`, primary: true, go: () => Duel.fight() }, { label: 'Bow and walk on', go: () => null }] },
+  { id: 'deserter', icon: 'heart', title: 'The deserter', text: 'Somebody steps out from behind a tree, still wearing the boss\'s colours. "I know how they think. Take me with you."', fits: () => !ADV.defector && !ADV.leafyFight && !!advMightiest() && ['N', 'B', 'R'].some(advRoomFor),
+    pre: () => { ADV.evOffer = pick1(['N', 'B', 'R'].filter(advRoomFor)); },
+    choices: () => { const t = ADV.evOffer, k = advMightiest(), ok = t && advRoomFor(t); return [{ label: ok ? `Take the ${advPieceName(t)} in` : 'No room for anyone', sub: `${CHARS[advBoss()].name} starts one piece short. But your ${POWERS[k].name} has been talked about: it starts that fight on cooldown`, disabled: !ok, primary: true, go: () => { advAddPiece(t, ADV_PRICE[t]); ADV.defector = { t, k }; return [{ N: 'knight', B: 'bishop', R: 'rook' }[t], 'A new coat', 'It leaves the old colours folded on a bench, very neatly.', 'good']; } },
+      { label: 'Send it back', sub: '+15 gold, pressed into your hand to keep quiet', go: () => { addGold(15); return ['coins', 'You saw nothing', 'It walks back the way it came. Slowly.', 'bad']; } }]; } },
+  { id: 'chest', icon: 'lock', title: 'The locked chest', text: 'A chest with no keyhole, half buried in leaves. Something inside is humming. It is very heavy.', fits: () => !ADV.chest && advNewPowers(['legendary']).length > 0,
+    choices: () => [{ label: 'Carry it', sub: 'It takes up one place on the board. After three wins it opens: a Legendary power', primary: true, go: () => { ADV.chest = 3; advBenchExtra(); return ['chest', 'Heavier than it looks', 'Somebody has to hold the other handle.', 'good']; } }, { label: 'Pry off the gold trim', sub: '+25 gold', go: () => { addGold(25); return ['coins', 'Good enough', 'The humming stops.', 'good']; } }] },
+  { id: 'gates', icon: 'map', title: 'The two gates', text: 'The path splits at a wall. One gate is scratched and dented. The other has flowers growing on it.',
+    choices: () => [{ label: 'The dented gate', sub: 'Your next opponent is about 100 points stronger, and pays double', primary: true, go: () => { ADV.fx.dare = 1; return ['swords', 'Someone is waiting', 'You can hear pieces being set up on the other side.', 'bad']; } }, { label: 'The flower gate', sub: 'Nothing happens. It is a nice walk', go: () => ['rose', 'A nice walk', 'Nobody jumps out. Nobody wants anything. You had forgotten what that is like.', 'good'] }] },
+  { id: 'mourner', icon: 'candle', title: 'The mourner', text: 'A woman is lighting a candle for a piece you lost. She knew its name.', fits: () => (ADV.graves || []).some(advRoomFor),
+    choices: () => { const t = ['Q', 'R', 'B', 'N', 'P'].find(t => ADV.graves.includes(t) && advRoomFor(t)), c = Math.round(ADV_PRICE[t] * .7), has = ADV.powers.includes('shield'); return [{ label: `Bring back your ${advPieceName(t)} (${c} gold)`, sub: ADV.gold < c ? 'You do not have enough' : 'She knows a way', disabled: ADV.gold < c, primary: true, go: () => { ADV.gold -= c; ADV.graves.splice(ADV.graves.indexOf(t), 1); advAddPiece(t, c); return [{ Q: 'queen', R: 'rook', B: 'bishop', N: 'knight', P: 'pawn' }[t], 'As if it never left', 'It asks what day it is.', 'good']; } },
+      { label: 'Light a candle with her', sub: has ? 'You already carry a Shield' : 'It watches over you: you have Shield in your next battle', disabled: has, go: () => { ADV.fx.vow = 1; return ['candle', 'Not forgotten', 'The flame leans towards you, though there is no wind.', 'good']; } }, { label: 'Leave her in peace', go: () => null }]; } },
 ];
 // ---- what a choice did to the run, as little tags under the result
-const advSnap = () => ({ gold: ADV.gold, army: ADV.roster.map(r => r.t).sort().join(''), gear: [...ADV.powers.map(k => 'p:' + k), ...ADV.econ.map(k => 'e:' + k)], items: ADV.items.slice(), train: ADV.train || 0, fx: { ...ADV.fx }, thorn: !!ADV.thorn, kind: ADV.kind });
+const advSnap = () => ({ gold: ADV.gold, army: ADV.roster.map(r => r.t).sort().join(''), gear: [...ADV.powers.map(k => 'p:' + k), ...ADV.econ.map(k => 'e:' + k)], items: ADV.items.slice(), train: ADV.train || 0, fx: { ...ADV.fx }, thorn: !!ADV.thorn, kind: ADV.kind, chest: ADV.chest, defector: !!ADV.defector });
+const FX_TAGS = {
+  curse: [false, 'candle', n => `Cursed: next ${n > 1 ? n + ' opponents' : 'opponent'} +1 power`], inspired: [true, 'violin', 'Inspired: next victory pays double'],
+  calm: [true, 'violin', 'Next opponent about 100 points weaker'], dare: [false, 'swords', 'Next opponent about 100 points stronger, pays double'], vow: [true, 'tshield', 'Shield in your next battle'],
+};
 function advChanges(a, b) {
   const out = [], tag = (good, html) => out.push(`<span class="chg ${good ? 'up' : 'down'}">${html}</span>`), gone = (x, y) => { const l = y.slice(); return x.filter(k => { const i = l.indexOf(k); if (i >= 0) l.splice(i, 1); return i < 0; }); };
   const piece = t => `<img src="${pieceUrl((WHITE << 3) + ADV_TYPE[t])}" alt="">`, A = [...a.army], B = [...b.army];
@@ -8979,8 +9325,9 @@ function advChanges(a, b) {
   for (const o of gone(b.gear, a.gear)) { const [t, k] = o.split(':'); tag(true, t === 'p' ? `<svg style="color:${POWERS[k].color}"><use href="#${POWERS[k].icon}"/></svg>${POWERS[k].name}` : EMB(ECON[k].ic) + ECON[k].name); }
   for (const k of gone(b.items, a.items)) tag(true, EMB(ITEMS[k].ic) + ITEMS[k].name);
   if (b.train > a.train) tag(true, EMB('whistle') + '+1 piece on the board');
-  if (b.fx.curse && !a.fx.curse) tag(false, EMB('candle') + 'Cursed: next opponent +1 power');
-  if (b.fx.inspired && !a.fx.inspired) tag(true, EMB('violin') + 'Inspired: next victory pays double');
+  for (const k in FX_TAGS) if (b.fx[k] && !a.fx[k]) { const [good, icon, text] = FX_TAGS[k]; tag(good, EMB(icon) + (typeof text === 'function' ? text(b.fx[k]) : text)); }
+  if (b.chest && !a.chest) tag(false, EMB('chest') + 'One place less on the board until it opens');
+  if (b.defector && !a.defector) tag(true, EMB('king') + 'This act\'s boss starts one piece short');
   if (b.thorn && !a.thorn) tag(false, EMB('candle') + 'Thorned crown: +30 gold a win, rivals +1 power');
   if (b.kind && !a.kind) tag(true, EMB('heart') + 'A debt is owed to you');
   return out.join('');
@@ -8998,14 +9345,30 @@ async function advOutcome([icon, title, text, mood = 'good'], tags) {
 async function advEvent() {
   if (ADV.hustle) { Hustle.play(); return 'match'; }
   if (ADV.evDone === advSpot()) return;   // the page was closed on the result card: it has already happened
+  if (ADV.chalk) { const { before } = ADV.chalk; return advEventOver(await Chalk.run(), before); }   // the page was closed in front of the board
   const ev = advSeeded('ev' + advSpot(), () => { const seen = ADV.evSeen || (ADV.evSeen = []), ok = EVENTS.filter(e => !e.fits || e.fits()), fresh = ok.filter(e => !seen.includes(e.id)), e = pick1(fresh.length ? fresh : ok.filter(e => e.id !== ADV.lastEv)); ADV.lastEv = e.id; seen.push(e.id); if (e.pre) e.pre(); return e; });
   const ch = ev.choices(), i = await advModal({ icon: ev.icon, kicker: `${ACTS[ADV.act].name} · event`, title: ev.title, text: ev.text, choices: ch, body: ev.body ? ev.body() : '', onBody: ev.onBody });
   const before = advSnap(); if (ch[i].luck) await advSuspense(ev.icon);
-  const r = advSeeded('luck' + advSpot() + i, ch[i].go); if (r === 'match') return r;
+  let r = advSeeded('luck' + advSpot() + i, ch[i].go); if (r === 'match') return r;
+  if (r === 'chalk') { saveAdv(); r = await Chalk.run(); }
+  await advEventOver(r, before);
+}
+async function advEventOver(r, before) {
   const tags = advChanges(before, advSnap()); ADV.evDone = advSpot();
   if (ADV.econ.includes('interest')) { const g = Math.min(30, Math.floor(ADV.gold / 5)); if (g) { addGold(g); toast(`Savings Jar: +${g} gold interest`, 1600); } }
   saveAdv();
   if (r) await advOutcome(r, tags);
+}
+// what earlier events promised and is due now: a grown pawn, an opened chest, a copy that has left
+async function advDue() {
+  const grown = ADV.roster.findIndex(r => r.grow === 0), before = advSnap();
+  if (grown >= 0) { delete ADV.roster[grown].grow; if (advCount('N') < ADV_CAP.N) { advTurnInto(grown, 'N'); saveAdv(); await advOutcome(['knight', 'All grown up', 'Three battles ago it could barely see over the grass. Look at it now.', 'good'], advChanges(before, advSnap())); } }
+  if (ADV.left) { const t = ADV.left; ADV.left = null; saveAdv(); await advOutcome(['eye', 'The mirror takes it back', `Your second ${t} is gone. There is only a cold patch in the grass where it stood.`, 'bad']); }
+  if (ADV.chest === 0) {
+    const opts = advSeeded('chest' + advSpot(), () => shuffle(advNewPowers(['legendary'])).slice(0, 2));
+    if (opts.length) ADV.powers.push(opts[await advGearChoice(opts.map(k => 'p:' + k), { icon: 'chest', kicker: 'The locked chest', title: 'The lock gives way', text: 'Three wins, and it opens by itself. Take one Legendary power.' })]); else addGold(100);
+    ADV.chest = null; saveAdv();
+  }
 }
 // the knight you once left your bread with comes back when the next act begins
 async function advDebt() {
@@ -9058,14 +9421,16 @@ async function advShop() {
 function advAdvance() {
   const n = advNode(); if (!n) return;
   ADV.pos = n.c; (ADV.trail = ADV.trail || []).push([ADV.layer, n.c]); ADV.next = null; ADV.foe = null;
-  if (isBattle(n.t)) ADV.fx = {};   // items and curses wear off after a battle, not after an event
+  if (isBattle(n.t)) ADV.fx = ADV.fx.curse > 1 ? { curse: ADV.fx.curse - 1 } : {};   // items and curses wear off after a battle, not after an event
   if (ADV.layer < BOSS_ROW) { ADV.layer++; saveAdv(); return; }
   if (ADV.act >= 2 && n.t === 'boss' && !ADV.leafyDone) {
     if (!ADV.leafyFight) { ADV.leafyFight = true; ADV.trail.pop(); ADV.next = ADV.map[ADV.layer].indexOf(n); advPickFoe(); saveAdv(); return; }   // the mask comes off: fight on
     ADV.leafyDone = true;
   }
   if (ADV.act >= 2) { ADV.champion = true; ADV.over = true; saveAdv(); DailyRun.finish(); return; }
-  ADV.act++; ADV.layer = 0; ADV.pos = -1; ADV.trail = []; ADV.map = advSeeded('map' + ADV.act, () => advMakeMap(ADV.act, ADV.asc || 0)); ADV.newAct = true; saveAdv();
+  const copies = ADV.roster.filter(r => r.tmp);   // what came out of the mirror goes back when the act is over
+  if (copies.length) { ADV.roster = ADV.roster.filter(r => !r.tmp); ADV.left = advPieceName(copies[0].t); }
+  ADV.defector = null; ADV.act++; ADV.layer = 0; ADV.pos = -1; ADV.trail = []; ADV.map = advSeeded('map' + ADV.act, () => advMakeMap(ADV.act, ADV.asc || 0)); ADV.newAct = true; saveAdv();
 }
 async function advEnterNode() {
   const n = advNode(); if (!n) { advShowMap(); return; }
@@ -9226,8 +9591,8 @@ let ADV = ADV_NEW();
 { const old = readSaved('chess2.adventure', {}); if (old.v51) Object.assign(ADV, old); }   // runs from before v5.1 start over (the map is new)
 ADV.fx = ADV.fx || {}; ADV.items = ADV.items || [];
 const saveAdv = () => writeSaved('chess2.adventure', ADV);
-const advStage = () => { if (ADV.hustle) return { ...ADV_STAGES[0], id: 'sal', army: '', rating: ADV.hustle.rating }; const i = advTier(), c = CHARS[ADV.foe], n = advNode(), up = !n ? 0 : n.t === 'boss' ? BOSS_SKILL[ADV.act] : n.t === 'elite' ? ELITE_SKILL[ADV.act] + (advAsc() >= 5 ? 120 : 0) : 0;
-  return { ...ADV_STAGES[i], id: ADV.foe || 'mo', army: ADV.foeArmy || '', rating: Math.max(300, Math.min(n && n.t === 'boss' ? 3000 : c && c.rating !== 'max' ? c.rating : 2000, ADV_PLAY[i] + up + (advAsc() >= 5 ? 180 : advAsc() >= 4 ? 80 : 0)) - (ADV.fx.bribe ? 150 : 0) - (n && n.t === 'boss' && BOSS_EASE[ADV.foe] || 0)) }; };
+const advStage = () => { if (ADV.hustle) return { ...ADV_STAGES[0], id: ADV.hustle.foe || 'sal', army: '', rating: ADV.hustle.rating }; const i = advTier(), c = CHARS[ADV.foe], n = advNode(), up = !n ? 0 : n.t === 'boss' ? BOSS_SKILL[ADV.act] : n.t === 'elite' ? ELITE_SKILL[ADV.act] + (advAsc() >= 5 ? 120 : 0) : 0;
+  return { ...ADV_STAGES[i], id: ADV.foe || 'mo', army: ADV.foeArmy || '', rating: Math.max(300, Math.min(n && n.t === 'boss' ? 3000 : c && c.rating !== 'max' ? c.rating : 2000, ADV_PLAY[i] + up) + (advAsc() >= 5 ? 320 : advAsc() >= 4 ? 80 : 0) - (ADV.fx.bribe ? 150 : 0) - (ADV.fx.calm ? 100 : 0) + (ADV.fx.dare ? 100 : 0) - (n && n.t === 'boss' && BOSS_EASE[ADV.foe] || 0)) }; };
 const advBotPowers = () => advFoePowers();
 const pieceVal = t => ({ P: 1, N: 3, B: 3, R: 5, Q: 9 })[t];
 const armyVal = list => list.reduce((a, t) => a + pieceVal(t), 0);
@@ -9251,6 +9616,8 @@ function advFillBench() {
   }
   ADV.lastMax = max;
 }
+// fewer places than before (the locked chest takes one): the least valuable pieces sit down
+function advBenchExtra() { for (let n = ADV.roster.filter(r => r.sq >= 0).length - advDeployMax(); n > 0; n--) ADV.roster[advBest(-1, r => r.sq >= 0)].sq = -1; ADV.lastMax = advDeployMax(); }
 const advTaken = (except = -1) => new Set(ADV.roster.filter((r, i) => r.sq >= 0 && i !== except).map(r => r.sq));
 function advAutoPlace() {
   ADV.roster.forEach(r => r.sq = -1);
@@ -9309,7 +9676,7 @@ async function openCamp() {
   // a new run picks its first recruit; a win hands out its spoils; then the map, unless a battle is already chosen
   if (!ADV.totem && ADV.started) ADV.totem = Totem.chosen();   // runs from before 6.1
   if (!ADV.started) await advStart(); else if (ADV.setup) await advSetup();
-  await advSpoils();
+  await advSpoils(); await advDue();
   renderCamp();
   if (!$('#advOv').classList.contains('on')) return;
   const n = advNode();
@@ -9351,12 +9718,14 @@ function renderCamp() {
   $('#rerollCost').textContent = rerollCost();
   $('#advReroll').disabled = ADV.gold < rerollCost();
   const gear = ADV.powers.map(k => powerChip(k)).concat(ADV.econ.map(k => `<span class="pchip" style="--pc:${ECON[k].color}" title="${ECON[k].desc}">${EMB(ECON[k].ic)} ${ECON[k].name}</span>`));
+  if (ADV.chest) gear.push(`<span class="pchip" style="--pc:#c9a227" title="It takes up one place on the board and holds a Legendary power">${EMB('chest')} Locked chest: ${ADV.chest} more win${ADV.chest > 1 ? 's' : ''}</span>`);
+  for (const x of ADV.roster) if (x.grow || x.tmp) gear.push(`<span class="pchip" style="--pc:#8d7bb8">${EMB(x.grow ? 'pawn' : 'eye')} ${x.grow ? `Young pawn: a knight after ${x.grow} more win${x.grow > 1 ? 's' : ''}` : `Mirrored ${advPieceName(x.t)}: leaves after this act's boss`}</span>`);
   $('#advGear').innerHTML = (gear.length ? gear.join('') : '<span class="pchip none">nothing yet</span>') +
     `<div class="items"><span class="il">Items <small>${ADV.items.length}/${ADV_ITEM_MAX} · click to use</small></span>${ADV.items.map((k, i) => `<button class="item" data-item="${i}" title="${ITEMS[k].name}: ${ITEMS[k].desc}">${EMB(ITEMS[k].ic)}<b>${ITEMS[k].name}</b></button>`).join('') || '<span class="pchip none">none: find them at the Merchant and in events</span>'}</div>`;
   $('#advAch').innerHTML = Object.entries(ADV_ACH).map(([k, [n, d]]) => `<span class="ach${ADV.ach[k] ? ' got' : ''}" title="${d}"><svg class="emb" viewBox="0 0 512 512"><use href="#e-medal"/></svg> ${n}</span>`).join('');
   // the enemy
   const node = advNode(), target = advStage().rating, fp = advFoePowers(), np = fp.length, know = ADV.fx.spy || ADV.econ.includes('lens') || (node && node.t === 'boss');
-  const fx = [ADV.fx.bribe ? '<svg class="emb" viewBox="0 0 512 512"><use href="#e-coins"/></svg> bribed (−150)' : '', ADV.fx.smoke ? '<svg class="emb" viewBox="0 0 512 512"><use href="#e-smoke"/></svg> smoke bomb ready' : '', ADV.fx.curse ? '<svg class="emb" viewBox="0 0 512 512"><use href="#e-candle"/></svg> cursed: +1 power' : '', ADV.fx.inspired ? '<svg class="emb" viewBox="0 0 512 512"><use href="#e-violin"/></svg> inspired: next win pays double' : '', ADV.thorn ? '<svg class="emb" viewBox="0 0 512 512"><use href="#e-king"/></svg> thorned crown: +1 power, +30 gold a win' : ''].filter(Boolean).map(t => `<span class="fxb">${t}</span>`).join('');
+  const fx = [ADV.fx.bribe ? '<svg class="emb" viewBox="0 0 512 512"><use href="#e-coins"/></svg> bribed (−150)' : '', ADV.fx.smoke ? '<svg class="emb" viewBox="0 0 512 512"><use href="#e-smoke"/></svg> smoke bomb ready' : '', ADV.fx.curse ? `${EMB('candle')} cursed: +1 power${ADV.fx.curse > 1 ? ', for two fights' : ''}` : '', ADV.fx.calm ? `${EMB('violin')} distracted (−100)` : '', ADV.fx.dare ? `${EMB('swords')} the harder road: +100, pays double` : '', ADV.fx.vow ? `${EMB('tshield')} Shield for this battle` : '', advDefects() ? `${EMB('king')} one piece short; your ${POWERS[ADV.defector.k].name} starts on cooldown` : '', ADV.fx.inspired ? '<svg class="emb" viewBox="0 0 512 512"><use href="#e-violin"/></svg> inspired: next win pays double' : '', ADV.thorn ? '<svg class="emb" viewBox="0 0 512 512"><use href="#e-king"/></svg> thorned crown: +1 power, +30 gold a win' : ''].filter(Boolean).map(t => `<span class="fxb">${t}</span>`).join('');
   $('#advFoe').innerHTML = !node ? `<div class="mystery"><svg class="emb" viewBox="0 0 512 512"><use href="#e-map"/></svg></div><div><b>Choose your path</b><small>Open the <svg class="emb" viewBox="0 0 512 512"><use href="#e-map"/></svg> Map and pick your next stop. Fights, elites and the boss are battles; set up your army here before them.</small></div>`
     : !isBattle(node.t) ? `<div class="mystery">${EMB(NODE[node.t].ic)}</div><div><b>${NODE[node.t].name}</b><small>${NODE[node.t].tip}.</small></div>`
     : `${know ? `<img class="foe-pt" src="${portraitUrl(ch)}" alt="" style="--cbg:${ch.colors.bg}">` : '<div class="mystery">?</div>'}<div><b>${node.t === 'boss' ? `<svg class="emb" viewBox="0 0 512 512"><use href="#e-king"/></svg> ${ch.name}, boss of ${ACTS[ADV.act].name}` : know ? ch.name : node.t === 'elite' ? 'An elite challenger' : 'A mystery challenger'}</b> <span style="color:${ratingCol(target)}">~${target}</span>
@@ -9504,6 +9873,9 @@ function advResult(outcome) {
     if (ADV.econ.includes('clover')) lines.push(['Lucky Clover (double pay)', base]);
     if (ADV.thorn) lines.push(['Thorned Crown', 30]);
     if (ADV.fx.inspired) lines.push(['Inspired by a song (double pay)', base]);
+    if (ADV.fx.dare) lines.push(['The harder road (double pay)', base]);
+    for (const r of ADV.roster) if (r.grow) r.grow--;
+    if (ADV.chest) ADV.chest--;
     ADV.wins++;
     got.push(gainAch('firstblood'));
     if (mov <= 15) got.push(gainAch('blitz'));
@@ -9668,6 +10040,7 @@ Object.assign(DAILY, readSaved('chess2.daily', {}));
 const saveDaily = () => writeSaved('chess2.daily', DAILY);
 let dailyRun = false;   // true while the current game (and its rematches) is today's challenge
 function renderDaily() {
+  Battles.tile();
   const d = dailySpec(), ch = CHARS[d.foe], r = DAILY.results[d.n];
   const streak = DAILY.last >= d.n - 1 ? DAILY.streak : 0;
   $('#dailyTitle').innerHTML = `Daily #${d.n}${streak ? ` <span class="fire">${streak}<svg class="emb" viewBox="0 0 512 512"><use href="#e-flame"/></svg></span>` : ''}`;
@@ -10023,18 +10396,19 @@ function applyScene() {
 
 function startGame(rematch) {
   const puz = Puzzles.take();
-  if (puz) { netStart = null; hotStart = null; dailyRun = false; }
-  G.puzzle = puz;
+  const drill = Battles.take();   // a battle from Puzzle mode
+  if (puz || drill) { netStart = null; hotStart = null; dailyRun = false; }
+  G.puzzle = puz; G.drill = drill;
   const net = netStart; netStart = null;   // an online match: set up by Net.begin()
   let hot = net ? null : hotStart; hotStart = null;   // v5.4 Pass & Play with powers
-  if (!puz && !net && !hot && !dailyRun && S.mode === '2p' && S.hotFmt && S.hotFmt !== 'none') {
+  if (!puz && !drill && !net && !hot && !dailyRun && S.mode === '2p' && S.hotFmt && S.hotFmt !== 'none') {
     if (S.hotFmt === 'draft') { $('#menu').classList.remove('on'); Hot.draft(sp => { hotStart = sp; startGame(rematch); }); return; }
     hot = Hot.spec();
   }
   if (!net && G.net) Net.leave();
   G.net = net ? { mark: 0, remoteEnd: false, drawSent: -1, cfg: net.cfg, quick: !!net.quick } : null;
   if (net) dailyRun = false;
-  const special = !!(puz || net || hot || dailyRun);   // these set up their own match instead of the menu's
+  const special = !!(puz || drill || net || hot || dailyRun);   // these set up their own match instead of the menu's
   const daily = dailyRun;   // the daily challenge overrides the menu's mode, opponent, side, powers and clock
   if (!special && S.mode === 'bot' && S.variant === 'campaign' && !CAMP.over && !CAMP.kit.length) CAMP.rewardDue = true;   // a roguelike run never starts empty-handed
   if (!special && S.mode === 'bot' && S.variant === 'campaign' && CAMP.rewardDue && !CAMP.over) { offerReward(() => startGame(rematch)); return; }
@@ -10045,9 +10419,9 @@ function startGame(rematch) {
   G.adventure = !special && G.mode === 'bot' && S.variant === 'adventure';
   if (G.campaign && CAMP.over) resetCampaign();
   G.daily = daily ? dailySpec() : null;
-  G.charId = puz ? 'mo' : net ? 'net' : hot ? 'hot' : G.campaign ? CAMPAIGN[CAMP.stage] : G.adventure ? advStage().id : G.daily ? G.daily.foe : S.char;
-  G.ratingOverride = G.adventure ? advStage().rating : 0;
-  if (puz) G.player = WHITE;
+  G.charId = puz ? 'mo' : drill ? drill.foe : net ? 'net' : hot ? 'hot' : G.campaign ? CAMPAIGN[CAMP.stage] : G.adventure ? advStage().id : G.daily ? G.daily.foe : S.char;
+  G.ratingOverride = G.adventure ? advStage().rating : drill ? drill.foeRating : 0;
+  if (puz || drill) G.player = WHITE;
   else if (net) G.player = net.color;
   else if (hot) G.player = WHITE;
   else if (G.adventure) G.player = WHITE;
@@ -10056,12 +10430,13 @@ function startGame(rematch) {
     if (S.side === 'random' || G.campaign) G.player = rematch && !G.campaign ? G.player ^ 1 : (!TRO.games || Math.random() < 0.5 ? WHITE : BLACK);   // the very first game is played as White
     else G.player = S.side === 'w' ? WHITE : BLACK;
   } else G.player = WHITE;
-  G.variant = puz ? 'powers' : hot ? 'powers' : net ? (net.powersOn ? 'powers' : 'classic') : G.daily ? 'powers' : G.mode === 'bot' ? S.variant : 'classic';
+  G.variant = puz || drill ? 'powers' : hot ? 'powers' : net ? (net.powersOn ? 'powers' : 'classic') : G.daily ? 'powers' : G.mode === 'bot' ? S.variant : 'classic';
   // powers: Powers mode = your chosen power(s) + the opponent's signature; Campaign = your kit (+ theirs from stage 3)
   if (puz) { G.myPowers = [puz.power]; G.botPowers = []; }
+  else if (drill) { G.myPowers = drill.mine.slice(); G.botPowers = drill.theirs.slice(); }
   else if (net) { G.myPowers = net.mine.slice(); G.botPowers = net.theirs.slice(); }
   else if (hot) { G.myPowers = hot.w.slice(); G.botPowers = hot.b.slice(); }
-  else if (G.adventure) { G.myPowers = ADV.hustle ? [] : ADV.powers.slice(); G.botPowers = ADV.hustle ? [] : advBotPowers(); }   // part of the run, whatever the menu says
+  else if (G.adventure) { G.myPowers = ADV.hustle ? [] : ADV.powers.concat(ADV.fx.vow && !ADV.powers.includes('shield') ? 'shield' : []); G.botPowers = ADV.hustle ? [] : advBotPowers(); }   // part of the run, whatever the menu says
   else if (G.campaign) { G.myPowers = CAMP.kit.slice(); G.botPowers = S.botPowers === 'on' ? campBotPowers(CAMP.stage) : []; }
   else if (G.daily) { G.myPowers = G.daily.powers.slice(); const ch = CHARS[G.charId]; G.botPowers = ch.power ? [ch.power] : []; }
   else if (G.variant === 'powers') { G.myPowers = myPowerSet(); const ch = CHARS[G.charId];
@@ -10074,11 +10449,12 @@ function startGame(rematch) {
   relics[G.player] = G.myPowers.filter(isRelic); relics[G.player ^ 1] = G.botPowers.filter(isRelic);
   const rules = G.powersOn ? { kingCapture: true, relics, plain: G.mode === 'bot' && !G.net && !G.hot ? G.player ^ 1 : -1 } : {};   // plain: this side's powers do what their text says and nothing more (combos are the player's to find)
   const back = G.adventure && advSavedBattle();
-  G.startFen = puz ? puz.fen : back ? back.fen : G.adventure ? advBattleFen() : E.START_FEN; G.pos = new E.Position(G.startFen, rules); if (back) G.pos.cast(back.spell); G.hist = []; G.pages = []; turnPage(); G.legal = G.pos.legal();
+  G.startFen = puz ? puz.fen : drill ? drill.fen : back ? back.fen : G.adventure ? advBattleFen() : E.START_FEN; G.pos = new E.Position(G.startFen, rules); if (back) G.pos.cast(back.spell); G.hist = []; G.pages = []; turnPage(); G.legal = G.pos.legal();
   G.view = null; G.viewPos = null; G.over = false; G.result = null; G.thinking = false; G.premoves = []; G.hint = null;
   G.arrows = []; G.marks.clear(); G.openingName = ''; clearSelection(); hideToast(); banner('');
   G.cd = {}; G.botCd = {}; for (const k of G.myPowers) G.cd[k] = 0; for (const k of G.botPowers) G.botCd[k] = 0;
   if (G.adventure) for (const k of G.botPowers) if (rarityOf(k) === 'legendary') G.botCd[k] = 10;   // nobody opens with the strongest powers there are
+  if (G.adventure && !ADV.hustle && advDefects()) G.cd[ADV.defector.k] = Math.min(10, POWERS[ADV.defector.k].cd);   // they were warned about it
   if (back) { Object.assign(G.cd, back.cd); Object.assign(G.botCd, back.botCd); toast('Back to your battle, right where you left it', 2600); }
   prevCd = {}; G.arm = null; G.double = 0; G.haste = false; G.usedThisTurn = null; G.usedNow = []; G.freeDone = false; G.botMood = null;
   G.advMoves0 = back ? back.moves : 0; G.advLost0 = !!(back && back.lost); G.advCaps0 = back && back.caps;
@@ -10088,7 +10464,7 @@ function startGame(rematch) {
   document.body.classList.toggle('campaign', G.campaign || G.adventure);
   closePromo();
   if (net) { const c = net.cfg; G.clockOn = c.base > 0; G.inc = G.clockOn ? c.inc * 1000 : 0; G.baseMin = c.base; G.clocks = G.clockOn ? [c.base * 60000, c.base * 60000] : [0, 0]; }
-  else if (S.base === 'none' || G.daily || puz) { G.clockOn = false; G.inc = 0; G.clocks = [0, 0]; }   // the daily is played without a clock
+  else if (S.base === 'none' || G.daily || puz || drill) { G.clockOn = false; G.inc = 0; G.clocks = [0, 0]; }   // the daily is played without a clock
   else {
     const mn = S.base === 'custom' ? S.cMin : +S.base;
     G.clockOn = true; G.inc = (+S.inc || 0) * 1000; G.baseMin = mn; G.clocks = [mn * 60000, mn * 60000];
@@ -10099,7 +10475,7 @@ function startGame(rematch) {
   Sound.play('start'); Music.start(G.mode === 'bot' ? (isGod() ? 'machine' : G.adventure && !(advNode() && advNode().t === 'boss') ? advBattleSong() : G.adventure && G.charId !== 'leafy' ? 'boss' : CHAR_THEME[G.charId] || null) : null);   // Adventure: each act has its own music
   const sid = G.searchId;
   chatReset();
-  const intro = G.mode === 'bot' && S.intro !== 'off' && !G.net && !puz ? showVs() : 0;
+  const intro = G.mode === 'bot' && S.intro !== 'off' && !G.net && !puz && !drill ? showVs() : 0;
   if (puz) setTimeout(() => { if (sid === G.searchId && G.puzzle) Puzzles.intro(); }, 500);
   if (G.net) toast(`Online match vs <b>${esc(CHARS.net.name)}</b>. You play ${G.player === WHITE ? 'White' : 'Black'}${G.myPowers.length ? '' : ' · no powers'}`, 3200);
   if (!puz && G.powersOn && (G.myPowers || []).some(k => !isRelic(k)) && !S.tipPowers) {   // first powers game: show how powers work, once
@@ -10109,8 +10485,8 @@ function startGame(rematch) {
   document.body.classList.toggle('boss-fight', isBoss());
   guard('arena', () => Arena.set(G.mode === 'bot' && !G.net && !G.hot ? G.charId : null, isGod()));
   if (G.adventure) document.body.dataset.act = ADV.act; else delete document.body.dataset.act;
-  if (!puz) Stats.game(G.net ? 'pvp' : G.hot ? 'friend' : G.daily ? 'daily' : G.adventure ? 'adventure' : G.campaign ? 'campaign' : G.mode === '2p' ? 'friend' : isPowers() ? 'powers' : 'classic');
-  if (G.mode === 'bot' && !G.net && !puz) Coach.game();   // first power game on this device: the guide
+  if (!puz) Stats.game(drill ? 'battles' : G.net ? 'pvp' : G.hot ? 'friend' : G.daily ? 'daily' : G.adventure ? 'adventure' : G.campaign ? 'campaign' : G.mode === '2p' ? 'friend' : isPowers() ? 'powers' : 'classic');
+  if (G.mode === 'bot' && !G.net && !puz && !drill) Coach.game();   // first power game on this device: the guide
   if (G.mode === 'bot' && !puz && !(intro && isBoss())) setTimeout(() => { if (sid === G.searchId && !G.hist.length) Chat.say('greet'); }, intro ? intro + 200 : 650);
   if (G.mode === 'bot' && G.pos.turn !== G.player) setTimeout(() => {
     if (sid !== G.searchId || G.over || G.mode !== 'bot' || G.pos.turn === G.player || G.hist.length) return;
@@ -10463,6 +10839,7 @@ const Profile = (() => {
     { id: 'rex', name: 'Pewter Rex', url: () => pic('rex'), need: () => TRO.wins >= 25, hint: 'Win 25 games' },
     { id: 'dragon', name: 'Longship Dragon', url: () => pic('dragon'), need: () => ascMax() >= 2, hint: 'Unlock Ascension 2' },
     { id: 'kraken', name: 'Kraken', url: () => pic('kraken'), need: () => ascMax() >= 4, hint: 'Unlock Ascension 4' },
+    ...[['blades', 'Crossed Blades', 'Easy'], ['teapot', 'Teapot', 'Medium'], ['bear', 'Old Bear', 'Hard'], ['crown', 'The Crown', 'Brutal']].map(([id, name, set], n) => ({ id, name, url: () => pic(id), need: () => Battles.setDone(n), hint: `Win all five ${set} battles in Puzzle mode` })),
     { id: 'goldknight', name: 'Golden Knight', url: () => pic('goldknight'), need: () => tro('camp'), hint: 'Win the Campaign' },
   ];
   // every rival's portrait: beat them to earn it
@@ -11001,7 +11378,7 @@ if (/[?&]daily\b/.test(location.search)) {
   setTimeout(() => { Sound.init(); dailyRun = true; $('#menu').classList.remove('on'); startGame(false); }, 300);
 } else if (S.seen !== VERSION) setTimeout(showNews, 350);
 // console helper for testing: __chess.loadFen('<fen>')
-window.__chess = { POWERS_: POWERS, isRelic, runBotActions, powerTargetsFor, boardAt, forSearch, Totem, KITS, advKit, Hustle, BOSS_POOL, advBoss, MapArt, advSavedBattle, advMakeFoeArmy, advFreeCapture, EVENTS, advEvent, advDebt, Arena, Unmask, Stats, Dev, advShowMap: () => advShowMap(), advMakeMap: (a, asc) => advMakeMap(a, asc), ASCENSIONS, ascUnlocked, Profile: () => Profile, advFoePowers: () => advFoePowers(), advStage: () => advStage(), setAdv: o => Object.assign(ADV, o), drawWeighted, rarityOf, RARITY, offerReward, renderPieces, renderMarks, renderCards, renderMoves, renderControls, renderPowerBar, renderAll, makeStockfish, SFBot, TRO: () => TRO, evalTrophies, renderTrophies, Net, PVP_POOL, audioStates: () => AUDIO_CTXS.map(c => c.state), openHelp, dailySpec, askYesNo, openFeedback, feedbackInfo, Brain, Talk, VOICES, G, S, E, Sound, SF, Music, Chat, endGame, ADV: () => ADV, Coach, openCamp, advResult, requestEval, commit, startGame, displayBoard, armPower, usePower, powerTargets, CAMP: () => CAMP, POWERS, CHARS,
+window.__chess = { POWERS_: POWERS, isRelic, runBotActions, powerTargetsFor, boardAt, forSearch, Totem, KITS, advKit, Hustle, BOSS_POOL, advBoss, MapArt, Chalk, Duel, get Battles() { return Battles; }, advDue, advSavedBattle, advMakeFoeArmy, advFreeCapture, EVENTS, advEvent, advDebt, Arena, Unmask, Stats, Dev, advShowMap: () => advShowMap(), advMakeMap: (a, asc) => advMakeMap(a, asc), ASCENSIONS, ascUnlocked, Profile: () => Profile, advFoePowers: () => advFoePowers(), advStage: () => advStage(), setAdv: o => Object.assign(ADV, o), drawWeighted, rarityOf, RARITY, offerReward, renderPieces, renderMarks, renderCards, renderMoves, renderControls, renderPowerBar, renderAll, makeStockfish, SFBot, TRO: () => TRO, evalTrophies, renderTrophies, Net, PVP_POOL, audioStates: () => AUDIO_CTXS.map(c => c.state), openHelp, dailySpec, askYesNo, openFeedback, feedbackInfo, Brain, Talk, VOICES, G, S, E, Sound, SF, Music, Chat, endGame, ADV: () => ADV, Coach, openCamp, advResult, requestEval, commit, startGame, displayBoard, armPower, usePower, powerTargets, CAMP: () => CAMP, POWERS, CHARS,
   pieceEls: () => pieceEls, loadFen(fen) {
   G.searchId++; G.acting = false; G.pos = new E.Position(fen, G.pos.rules); G.startFen = fen; G.hist = []; G.pages = []; turnPage(); G.legal = G.pos.legal(); G.over = false;
   G.view = null; G.premoves = []; G.openingName = ''; G.eval = null; G.evalHist = []; clearSelection(); replaceAllPieces(); renderAll({ instant: true }); requestEval();
@@ -11145,7 +11522,7 @@ const Combos = (() => {
 })();
 if (window.__chess) window.__chess.Combos = Combos;
 
-// v5.7.2 Power Puzzles: five hand-made positions, each one won in two moves only with its power
+// v5.7.2 Power Puzzles: fifteen positions, each one won in two moves only with its power
 let puzzleStart = null;
 const Puzzles = (() => {
   const LIST = [
@@ -11159,11 +11536,31 @@ const Puzzles = (() => {
       tip: 'Swap trades the places of two of your pieces.', hint: 'Your bishop already stands on the back rank. Your rook does not.' },
     { power: 'boom', title: 'Demolition', fen: 'r6k/6pp/5N2/8/8/8/1Q6/6RK w - - 0 1',
       tip: 'Detonate blows up one of your pieces and everything next to it.', hint: 'Their king hides behind two pawns. Your knight stands right beside them.' },
+    { power: 'rocket', title: 'Clear for Takeoff', fen: 'rn4bk/pp4pp/8/6P1/8/1P6/PB3P1P/3R2K1 w - - 0 1',
+      tip: 'Rocket sends one of your pawns flying two squares ahead: it takes the first enemy it meets with it, but never the king.', hint: 'Your bishop on b2 has a lovely long view. One pawn beside their king spoils it.' },
+    { power: 'gust', title: 'Open the Window', fen: 'r4kr1/p3bpp1/4p2p/8/2P5/B7/P4PPP/3R2K1 w - - 0 1',
+      tip: 'Gust blows an enemy piece up to two squares back towards its own side.', hint: 'Your bishop is already looking at their king. Someone is standing in the way.' },
+    { power: 'magnet', title: 'Come Closer', fen: '3Rn1k1/p4ppp/1p6/8/8/1P6/P3rPPP/6K1 w - - 0 1',
+      tip: 'Magnet pulls an enemy piece one square towards you, but not a pawn or the king.', hint: 'Taking on e8 would cost you the rook. What if that square were simply empty?' },
+    { power: 'double', title: 'Hop, Hop', fen: '1r4rk/5ppp/p7/4P3/6N1/8/5PPP/6K1 w - - 0 1',
+      tip: 'Double Move lets one piece move twice in a row, but it cannot take the king.', hint: 'Their king has boxed itself in. Which of your pieces likes a crowded corner?' },
+    { power: 'royal', title: 'Do It Yourself', fen: '6rk/pp4p1/2p3b1/8/7K/1P6/P1P5/7R w - - 0 1',
+      tip: 'Royal Leap lets your king jump like a knight, and take a pawn, knight or bishop where it lands.', hint: 'Your king is blocking your own rook, and their bishop is ready to step in front too.' },
+    { power: 'blink', title: 'Wrong Colour, Right Square', fen: '1rk5/1p6/1Pp5/2B1p3/p4p1p/3R1P2/P4K1P/8 w - - 0 1',
+      tip: 'Blink moves one of your pieces to an empty square up to two squares away.', hint: 'Their king has nowhere left to step. Today your bishop does not have to stay on its own colour.' },
+    { power: 'demote', title: 'Stuck in the Corner', fen: 'k6r/2K3p1/1P4P1/4p3/4P3/8/8/8 w - - 0 1',
+      tip: 'Demote turns a rook into a bishop, a bishop into a knight, or a knight into a pawn.', hint: 'Their king has no safe step. Only one of their other pieces can still move.' },
+    { power: 'snipe', title: 'Long Shot', fen: 'kb5r/pb3ppp/8/8/8/6P1/P4PBP/3R2K1 w - - 0 1',
+      tip: 'Snipe takes an enemy knight or bishop that one of your pieces attacks, and nobody has to move.', hint: 'If your bishop goes all the way to b7, their king takes it. It can do its job from home.' },
+    { power: 'convert', title: 'Change of Heart', fen: '2R5/6pk/6pp/7P/8/8/5PPP/6K1 w - - 0 1',
+      tip: 'Convert makes an enemy pawn switch sides and become yours.', hint: 'Their king feels safe behind its pawns. One of them stands close enough to turn on it.' },
+    { power: 'confuse', title: 'Musical Chairs', fen: 'br5k/p1p2Q2/P1P5/8/8/8/5PPP/6K1 w - - 0 1',
+      tip: 'Confuse makes two enemy pieces swap places, but not the king.', hint: 'Their king has no safe step. See what happens when nothing else can move either.' },
   ];
   const KEY = 'chess2.puzzles';
   const solved = readSaved(KEY, {}), save = () => writeSaved(KEY, solved);
   const count = () => LIST.filter(z => solved[z.power]).length;
-  function start(i) { Sound.init(); puzzleStart = i; $('#menu').classList.remove('on'); startGame(false); }
+  function start(i) { Sound.init(); puzzleStart = i; $('#menu').classList.remove('on'); $('#pzOv')?.classList.remove('on'); startGame(false); }
   // the puzzle start() asked for, handed to startGame once
   function take() { const i = puzzleStart; puzzleStart = null; return i === null ? null : { i, turns: 0, ...LIST[i] }; }
   function intro() {
@@ -11173,11 +11570,12 @@ const Puzzles = (() => {
   }
   // after your turn: does every reply still lose the king? (the same rule the puzzles were checked with)
   function wins(pos) {
-    const reps = pos.legal(); if (!reps.length) return true;
-    return reps.every(r => { pos.make(r); const t = pos.legal().some(m => m.captured && (m.captured & 7) === K); pos.unmake(); return t; });
+    const reps = pos.legal(), takesKing = m => m.captured && (m.captured & 7) === K; if (!reps.length) return true;
+    if (reps.some(takesKing)) return false;   // they get there first
+    return reps.every(r => { pos.make(r); const t = pos.legal().some(takesKing); pos.unmake(); return t; });
   }
   function check() {   // called when the turn passes to Black; false = the puzzle failed and restarts
-    const z = G.puzzle; z.turns = G.pos.full;   // the puzzle starts on move 1 with White to play, so this counts your turns (undo-safe)
+    const z = G.puzzle; z.turns = G.pos.full - G.hist.filter(h => h.move.power === 'pass').length;   // White starts on move 1, so this counts your turns (undo-safe); a double move is one
     if (z.turns === 1 && wins(G.pos.clone())) return true;
     fail(); return false;
   }
@@ -11195,11 +11593,11 @@ const Puzzles = (() => {
     const ov = document.createElement('div'); ov.className = 'pz-done';
     ov.innerHTML = `<div class="pz-card"><div class="pz-ic" style="--pc:${POWERS[z.power].color}"><svg><use href="#${POWERS[z.power].icon}"/></svg></div>
       <h3>Puzzle solved!</h3><p>${z.title}${first ? '' : ' (again)'} · ${count()} of ${LIST.length} solved</p>
-      <div class="pz-btns">${nx >= 0 ? '<button type="button" class="tbtn pz-next">Next puzzle</button>' : ''}<button type="button" class="tbtn ghost pz-menu">${nx >= 0 ? 'Menu' : 'All done!'}</button></div></div>`;
+      <div class="pz-btns">${nx >= 0 ? '<button type="button" class="tbtn pz-next">Next puzzle</button>' : ''}<button type="button" class="tbtn ghost pz-menu">${nx >= 0 ? 'All puzzles' : 'All done!'}</button></div></div>`;
     document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add('on'));
     const close = () => { ov.classList.remove('on'); setTimeout(() => ov.remove(), 300); };
     const nb = ov.querySelector('.pz-next'); if (nb) nb.onclick = () => { close(); start(nx); };
-    ov.querySelector('.pz-menu').onclick = () => { close(); G.puzzle = null; openMenu(); };
+    ov.querySelector('.pz-menu').onclick = () => { close(); G.puzzle = null; Battles.open('quick'); };
     if (count() === LIST.length && first) setTimeout(() => toast('<b>Every power puzzle solved.</b> You know your powers now!', 4000), 900);
   }
   function renderMenu() {
