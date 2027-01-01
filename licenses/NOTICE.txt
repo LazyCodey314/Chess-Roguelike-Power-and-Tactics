@@ -15,12 +15,13 @@ Piece sets (via Lichess, https://github.com/lichess-org/lila/tree/master/public/
     Carved Wood and Brass & Iron from Celtic (MIT); Sea Glass and Jade & Ruby from Spatial (MIT);
     Marble and Rose & Wine from Papercut (CC BY 4.0, changed: new colours, light and texture); Amethyst from Merida (GPLv2+)
 
-Music: Makai-symphony, MUSIC4VIDEO (credited in the game's menu).
-  HoliznaCC0 - "City In The Rearview", "Puppy Love", "Sleep", "Dancing"; CleytonKauffman - "Buy Something!". TAD - "Vampire's Piano" (rearranged). Published on OpenGameArt under CC0 1.0, cut into loops for this game.
-  Komiku (Loyalty Freak Music) - "I'm on a boat !", "Quiet Saturday", "A maze that smells fruits", "Shoe shop", "Road 4 Fight", "Frozen Jungle", "Chill Out Theme"; IndieDevs - "Dark Forest Waltz"; jomusic - "Forgotten Shrine in the Forest". Published on OpenGameArt under CC0 1.0, cut into loops for this game.
+Music: every song is published on OpenGameArt under CC0 1.0 and was cut into a loop for this game.
+  RandomMind - "Medieval: The Bard's Tale", "Medieval: The Old Tower Inn", "Medieval: Victory Theme"; MintoDog - "Jazzy Battle Theme", "Great Labyrinth"; Umplix - "Battle! (Rocky Cliffs)";
+  Eldritch Grim - "Call to Battle", "Death to the King"; skrjablin - "A Clockwork"; nene - "Beautiful Forest"; Tozan - "Mysterious Sparrow Lake"; HaelDB - "Creepy Forest"; SpringySpringo - "Bossa Shop Theme";
+  Trex0n - "A Small Fire Will Do"; itsKiwiVT_ - "Pondering Possible Puzzle Permutations"; Chester01 - "Epic Combat"; nightm4re - "Viking March"; iamoneabe - "King Crumble"; G_P - "Boss_Koto";
+  Emma_MA - "Determined Pursuit"; northivanastan - "Death Waltz"; SkyleTheFrench - "An Untold Legend"; HoliznaCC0 - "City In The Rearview", "Puppy Love", "Sleep", "Dancing".
 
 Sound effects: Kenney (kenney.nl), SFX Kit by Wyzowl, and recordings shared on OpenGameArt and Freesound, all CC0 1.0.
-  "Unlock game notification" - Mixkit, Mixkit Sound Effects Free License (https://mixkit.co/license/#sfxFree).
 
 Online PvP: PeerJS 1.5.5 - Michelle Bu, Eric Zhang and contributors, MIT (see PeerJS-MIT.txt).
 

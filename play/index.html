@@ -2642,7 +2642,7 @@ body { --bfull: var(--board); }
 
     <button class="play" id="bPlay">Play</button>
     <div class="menu-credits"><details><summary>Credits and licences</summary>Engine: Stockfish 10 (GPLv3, stockfish.js by Nathan Rugg) · Pieces via Lichess: Cburnett (GPLv2+), Merida (GPLv2+), Celtic and Spatial by Maurizio Monge (MIT), RhosGFX (CC0), Papercut by Nikolay Anzarov (CC BY 4.0),
-      Chessnut (Apache 2.0), Fantasy (MIT) · Icons: game-icons.net by Lorc, Delapouite, Skoll and others (CC BY 3.0) · Music: Makai-symphony, MUSIC4VIDEO, HoliznaCC0, CleytonKauffman, TAD, Komiku, IndieDevs, jomusic · Sounds: Kenney, Wyzowl, Mixkit and OpenGameArt artists <br><br></details><a href="#" id="creditsVer"></a> · <a href="#" id="creditsFb">Send feedback</a><span id="installWrap" hidden> · <a href="#" id="creditsInstall">Install on Android</a></span></div>
+      Chessnut (Apache 2.0), Fantasy (MIT) · Icons: game-icons.net by Lorc, Delapouite, Skoll and others (CC BY 3.0) · Music: RandomMind, MintoDog, HoliznaCC0, skrjablin, nene, Tozan, HaelDB, SpringySpringo, Trex0n, itsKiwiVT_, Umplix, Chester01, nightm4re, Eldritch Grim, iamoneabe, G_P, Emma_MA, northivanastan, SkyleTheFrench · Sounds: Kenney, Wyzowl, Freesound and OpenGameArt artists <br><br></details><a href="#" id="creditsVer"></a> · <a href="#" id="creditsFb">Send feedback</a><span id="installWrap" hidden> · <a href="#" id="creditsInstall">Install on Android</a></span></div>
   </div>
 </div>
 
@@ -4853,65 +4853,103 @@ const TALK = {
 </script>
 <script>// Recorded sound effects: where each one sits in audio/sfx.mp3, as [start, length, gain] per take. Built by the audio script; do not edit by hand.
 const SFX = {
-  'move': [[0.2, 0.158, 1.1636], [0.4177, 0.197, 1.2122], [0.6742, 0.179, 1.0063], [0.9135, 0.193, 1.2071], [1.1662, 0.214, 1.2862]],
-  'move-opp': [[1.4404, 0.175, 1.1135], [1.6756, 0.226, 1.1445], [1.9617, 0.199, 0.9561], [2.2209, 0.219, 1.114], [2.5003, 0.238, 1.2691]],
-  'capture': [[2.7983, 0.225, 1.0859], [3.0837, 0.384, 0.9927], [3.5275, 0.412, 0.7553], [3.9999, 0.393, 1.0752]],
-  'castle': [[4.4532, 0.349, 1.15]],
-  'check': [[4.8619, 0.618, 1.3719], [5.5399, 0.287, 1.3823]],
-  'promote': [[5.8868, 1.081, 0.7349]],
-  'premove': [[7.028, 0.091, 0.0451]],
-  'illegal': [[7.179, 0.3, 0.2545]],
-  'ui': [[7.539, 0.01, 0.1861], [7.6095, 0.014, 0.1953]],
-  'blip': [[7.6835, 0.027, 0.8809]],
-  'tick': [[7.7704, 0.125, 0.0294]],
-  'flick': [[7.955, 0.097, 0.3791], [8.1117, 0.496, 0.3896]],
-  'unflick': [[8.6677, 0.377, 0.0813]],
-  'paper': [[9.1051, 0.527, 0.1659]],
-  'step': [[9.6924, 0.66, 0.204], [10.412, 0.592, 0.1851]],
-  'notify': [[11.0636, 0.323, 0.2195]],
-  'ready': [[11.4461, 0.776, 0.2144]],
-  'unlock': [[12.2816, 0.965, 0.2167]],
-  'start': [[13.3066, 1.565, 0.3294]],
-  'end': [[14.9315, 0.709, 0.8491]],
-  'solved': [[15.7002, 0.615, 0.4378]],
-  'fanfare': [[16.3754, 0.474, 0.4525]],
-  'vet': [[16.9092, 0.528, 0.5356]],
-  'combo': [[17.497, 1.113, 2.2644]],
-  'slowmo': [[18.6698, 0.805, 0.7658]],
-  'finale': [[19.5349, 1.935, 1.8656]],
-  'crack': [[21.53, 0.594, 0.8773]],
-  'vs': [[22.1838, 1.809, 1.2008]],
-  'bossboom': [[24.0531, 1.879, 3.8292]],
-  'power': [[25.9922, 0.633, 1.7292]],
-  'sac': [[26.6856, 1.034, 1.2428]],
-  'shield': [[27.7796, 0.881, 1.182]],
-  'swap': [[28.7208, 0.497, 1.0297]],
-  'double': [[29.2773, 0.529, 0.5614]],
-  'haste': [[29.8666, 0.184, 0.9092]],
-  'freeze': [[30.111, 1.077, 0.3343]],
-  'leap': [[31.2478, 0.454, 0.8706]],
-  'boom': [[31.762, 1.938, 6.9499]],
-  'reinf': [[33.7601, 0.193, 1.2553]],
-  'transform': [[34.0128, 0.769, 0.2452]],
-  'blink': [[34.8419, 0.571, 0.3561]],
-  'ascend': [[35.4728, 1.446, 0.3689]],
-  'magnet': [[36.9792, 0.867, 0.6879]],
-  'royal': [[37.906, 0.531, 0.7648]],
-  'escape': [[38.4968, 0.287, 0.565]],
-  'rally': [[38.8441, 0.866, 0.4999]],
-  'smite': [[39.7702, 1.879, 2.7638]],
-  'demote': [[41.709, 0.86, 0.3066]],
-  'recall': [[42.6285, 0.658, 0.5871]],
-  'rocket': [[43.3462, 0.819, 0.6]],
-  'shove': [[44.2256, 0.615, 0.584]],
-  'split': [[44.9002, 0.199, 1.6476]],
-  'snipe': [[45.1587, 0.588, 1.3551]],
-  'convert': [[45.8072, 1.287, 0.2511]],
-  'firewall': [[47.1539, 1.44, 3.5595]],
-  'confuse': [[48.6542, 1.068, 0.633]],
-  'whirl': [[49.782, 0.564, 0.2412]],
-  'quake': [[50.4064, 1.392, 2.8366]],
-  'gust': [[51.8582, 0.886, 0.3096]]
+  'move': [[0.2, 0.218, 0.9921], [0.4783, 0.221, 1.0203], [0.7595, 0.228, 1.0158], [1.0473, 0.22, 1.1034], [1.3273, 0.221, 1.0053]],
+  'move-opp': [[1.6081, 0.254, 0.915], [1.9222, 0.253, 0.9452], [2.2356, 0.253, 0.9392], [2.549, 0.251, 1.0357], [2.8603, 0.253, 0.9309]],
+  'capture': [[3.1729, 0.384, 0.9436], [3.6167, 0.297, 1.0322], [3.9739, 0.412, 0.7179], [4.4463, 0.393, 1.022]],
+  'castle': [[4.8996, 0.349, 1.0893]],
+  'check': [[5.3084, 0.763, 0.7663], [6.1314, 0.768, 0.7391]],
+  'promote': [[6.9589, 1.47, 0.7114]],
+  'train': [[8.4888, 0.88, 0.411]],
+  'premove': [[9.4293, 0.061, 0.107], [9.5504, 0.075, 0.0935]],
+  'illegal': [[9.6859, 0.269, 0.146]],
+  'danger': [[10.0152, 0.927, 0.5654]],
+  'ui': [[11.0019, 0.048, 0.1369], [11.1098, 0.05, 0.1328]],
+  'blip': [[11.2193, 0.027, 0.8461]],
+  'flick': [[11.3063, 0.343, 0.5442], [11.7089, 0.246, 0.4044]],
+  'unflick': [[12.0151, 0.377, 0.0793]],
+  'notify': [[12.4526, 0.323, 0.2086]],
+  'tick': [[12.8351, 0.123, 0.0377]],
+  'ready': [[13.0186, 0.382, 0.3288]],
+  'vet': [[13.4607, 0.528, 0.5297]],
+  'solved': [[14.0485, 0.58, 0.4352]],
+  'fanfare': [[14.6888, 0.474, 0.4288]],
+  'swing': [[15.2226, 0.902, 0.4705]],
+  'step': [[16.1845, 0.106, 0.1945], [16.3508, 0.129, 0.1764], [16.5398, 0.125, 0.1909], [16.7251, 0.102, 0.2008], [16.8874, 0.103, 0.1888]],
+  'step-leaves': [[17.0505, 0.153, 0.1325], [17.2633, 0.157, 0.0833], [17.4799, 0.157, 0.086], [17.6967, 0.158, 0.1658], [17.9145, 0.148, 0.1239]],
+  'arrive': [[18.1225, 0.14, 0.7663]],
+  'paper': [[18.3229, 0.507, 0.2268]],
+  'fire': [[18.8898, 7.49, 0.4486]],
+  'coin': [[26.44, 0.293, 0.6404], [26.7928, 0.289, 0.6619], [27.1415, 0.283, 0.6306]],
+  'buy': [[27.4849, 0.622, 1.3038]],
+  'luck': [[28.167, 1.4, 0.843]],
+  'good': [[29.6275, 0.687, 0.2425]],
+  'bad': [[30.3741, 0.525, 1.4741]],
+  'trophy': [[30.9596, 0.631, 0.4448]],
+  'start': [[31.6508, 1.274, 0.2972]],
+  'end': [[32.9847, 0.709, 0.8046]],
+  'loss': [[33.7534, 0.766, 0.8045]],
+  'draw': [[34.5793, 1.159, 0.8006]],
+  'combo': [[35.7983, 0.695, 2.8604]],
+  'finale': [[36.5534, 2.433, 1.8466]],
+  'crack': [[39.0465, 0.594, 0.8236]],
+  'phoenix': [[39.7002, 1.584, 1.7575]],
+  'vs': [[41.3442, 2.051, 1.6074]],
+  'vs-elite': [[43.4556, 2.147, 0.6536]],
+  'bossboom': [[45.6624, 2.389, 2.8488]],
+  'unmask': [[48.1111, 2.084, 3.3231]],
+  'power': [[50.2547, 0.633, 1.6189]],
+  'sac': [[50.9481, 1.174, 1.7584]],
+  'shield': [[52.1818, 0.506, 1.6628]],
+  'swap': [[52.7483, 0.429, 0.8884]],
+  'double': [[53.2376, 0.335, 0.8346]],
+  'haste': [[53.6329, 0.854, 0.7308]],
+  'freeze': [[54.5467, 1.283, 0.4957]],
+  'leap': [[55.8897, 0.663, 0.3283]],
+  'boom': [[56.6128, 1.476, 4.0519]],
+  'reinf': [[58.1489, 0.829, 0.7366]],
+  'transform': [[59.0383, 1.026, 0.228]],
+  'blink': [[60.1247, 0.465, 0.6056]],
+  'ascend': [[60.6495, 1.276, 0.4172]],
+  'magnet': [[61.9859, 0.344, 0.7852]],
+  'royal': [[62.39, 0.46, 0.5991]],
+  'escape': [[62.9096, 0.306, 0.9315]],
+  'rally': [[63.2761, 0.995, 0.3057]],
+  'smite': [[64.3312, 1.557, 1.762]],
+  'demote': [[65.9485, 0.543, 0.3275]],
+  'recall': [[66.5512, 0.479, 0.4519]],
+  'rocket': [[67.0902, 1.382, 0.3863]],
+  'rocket-miss': [[68.5318, 0.72, 0.4368]],
+  'shove': [[69.3116, 0.383, 0.8027]],
+  'split': [[69.755, 0.238, 2.4931]],
+  'snipe': [[70.0535, 0.522, 0.9327]],
+  'convert': [[70.6355, 1.092, 0.2851]],
+  'firewall': [[71.7873, 1.171, 3.0488]],
+  'confuse': [[73.0188, 0.891, 0.5965]],
+  'whirl': [[73.9696, 0.866, 0.231]],
+  'quake': [[74.8957, 1.184, 2.5663]],
+  'gust': [[76.1401, 0.935, 0.2408]],
+  'ev-hustler': [[77.1353, 0.96, 1.4525]],
+  'ev-pawn': [[78.1557, 1.21, 0.852]],
+  'ev-vendor': [[79.4257, 1.263, 0.6561]],
+  'ev-cursed': [[80.7484, 1.784, 0.2636]],
+  'ev-fountain': [[82.592, 2.379, 1.4268]],
+  'ev-coach': [[85.0313, 1.128, 0.3976]],
+  'ev-thief': [[86.2197, 1.175, 0.9293]],
+  'ev-carver': [[87.4552, 0.998, 1.0471]],
+  'ev-busk': [[88.5136, 0.885, 0.403]],
+  'ev-bargain': [[89.4586, 1.766, 0.3751]],
+  'ev-crown': [[91.2846, 1.404, 0.7844]],
+  'ev-wounded': [[92.749, 0.904, 0.4595]],
+  'ev-master': [[93.7135, 1.772, 0.5297]],
+  'ev-toll': [[95.5457, 1.128, 0.6459]],
+  'ev-mirror': [[96.7334, 1.317, 0.4296]],
+  'ev-storm': [[98.1103, 1.878, 0.3647]],
+  'ev-chalk': [[100.0482, 1.662, 1.0286]],
+  'ev-duel': [[101.7701, 1.477, 1.0061]],
+  'ev-deserter': [[103.3076, 1.583, 1.16]],
+  'ev-chest': [[104.9506, 1.426, 0.9805]],
+  'ev-gates': [[106.4367, 1.771, 0.3246]],
+  'ev-mourner': [[108.2674, 1.434, 0.8547]]
 };
 </script>
 <script>// runs something decorative (sound, effect, popup): if it breaks, the game carries on and the console says what broke
@@ -5161,8 +5199,19 @@ const Coach = (() => {
 const TYPE_CH = ' PNBRQK';
 
 // ---------- version + changelog ----------
-const VERSION = '7.0.0';
+const VERSION = '7.1.0';
 const CHANGELOG = [
+  { v: '7.1.0', date: '1 Jan 2027', title: 'Hear the Park', items: [
+    'New music everywhere: 22 songs. The menu, puzzles, each act\'s map, the merchant, the campfire, events, fights and elites all have their own',
+    'The boss fight is two songs now. The second takes over at move 25, or earlier if you have worn the boss down',
+    'A lost run and a champion each get their own song',
+    'Nearly every sound effect is new, powers included',
+    'Sounds land when the picture does: a piece knocks as it arrives, sparks fly with the capture, and the last blow hits on the impact',
+    'All 22 events open with a sound of their own',
+    'Check has a new warning. You also hear your heart when you are in check and losing badly',
+    'The campfire crackles, coins clink and the dice rattle before a risky choice pays off',
+    'The opening drums wait until the board is in front of you',
+  ] },
   { v: '7.0.0', date: '1 Jan 2027', title: 'Puzzle Mode', items: [
     'Puzzle mode is new, on the main menu. 20 battles that start in the middle of a fight: you get a strange position and a few powers, and you have to win it',
     'Easy, Medium, Hard and Brutal, five of each, and you can play them in any order. No lives, no gold, try as often as you like',
@@ -5632,7 +5681,6 @@ const saveSettings = () => writeSaved('chess2.settings', S);
 
 // board themes: [light, dark, material of the frame, painted board (a picture in play/boards)]
 // Ogg Opus plays almost everywhere; older Safari and iPhones get the AAC copies
-const OGG_OK = (() => { try { return new Audio().canPlayType('audio/ogg; codecs="opus"') !== ''; } catch (e) { return false; } })();
 
 const THEMES = {
   parkstone: ['#d9d6ce', '#8b877e', 'stone'], plaza: ['#e6e5e1', '#5e6368', 'stone'], riverside: ['#e8d3a8', '#a06f42', 'wood'],
@@ -5907,13 +5955,13 @@ const Sound = (() => {
     } catch (e) { console.warn('[recorded sounds]', e); }
     fetching = false;
   }
-  function recorded(name) {
+  function recorded(name, wait) {
     const takes = SFX[name]; if (!bank || !takes || S.sfx === 'classic') return false;
     let i = Math.floor(Math.random() * takes.length); if (takes.length > 1 && i === lastTake[name]) i = (i + 1) % takes.length;
     lastTake[name] = i;
     const [at, len, gain] = takes[i], s = ctx.createBufferSource(), g = ctx.createGain();
     s.buffer = bank; s.playbackRate.value = takes.length > 1 ? jit(0.025) : 1; g.gain.value = gain;
-    s.connect(g); send(g); s.start(ctx.currentTime + 0.002, bankAt + at, len);
+    s.connect(g); send(g); s.start(ctx.currentTime + 0.002 + wait / 1000, bankAt + at, len);
     return true;
   }
   function init(custom) {
@@ -5982,12 +6030,25 @@ const Sound = (() => {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
     o.connect(g); send(g); o.start(t); o.stop(t + len + 0.02);
   }
-  function play(name) {
-    if (ctx && S.sound === 'on' && !recorded(name)) synth(name);
+  // wait: how long until the picture it belongs to, in ms
+  function play(name, wait = 0) {
+    if (!ctx || S.sound !== 'on' || recorded(name, wait)) return;
+    if (wait) setTimeout(() => synth(name), wait); else synth(name);
   }
+  // a sound that goes on until the returned function is called (the campfire)
+  function hum(name) {
+    if (!ctx || !bank || S.sound !== 'on' || S.sfx === 'classic') return () => {};
+    const [at, len, gain] = SFX[name][0], s = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime;
+    s.buffer = bank; s.loop = true; s.loopStart = bankAt + at + 0.1; s.loopEnd = bankAt + at + len - 0.2;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 0.8); s.connect(g); send(g); s.start(t, s.loopStart);
+    return () => { const e = ctx.currentTime; g.gain.cancelScheduledValues(e); g.gain.setValueAtTime(g.gain.value, e); g.gain.linearRampToValueAtTime(0, e + 0.6); s.stop(e + 0.65); };
+  }
+  // the Classic set is older than some sounds: these borrow the nearest one it has
+  const CLASSIC = { train: 'promote', 'step-leaves': 'step', arrive: 'reinf', coin: 'tick', buy: 'reinf', luck: 'blip', good: 'unlock', bad: 'crack', trophy: 'unlock', loss: 'end', draw: 'end', phoenix: 'solved', 'vs-elite': 'vs', unmask: 'bossboom', 'rocket-miss': 'whirl', swing: 'ready' };
+  const classic = name => CLASSIC[name] || (name.startsWith('ev-') ? 'notify' : name);
   function synth(name) {
     const t = ctx.currentTime + 0.004;
-    switch (name) {
+    switch (classic(name)) {
       case 'move': place(t, 1, 1); pop(t, 520 * jit(), 210, 0.05, 0.35); break;
       case 'move-opp': place(t, 0.9, 0.9); pop(t, 470 * jit(), 190, 0.05, 0.3); break;
       case 'capture': {     // sharp contact click + a bright, punchy pop + the piece landing
@@ -6012,10 +6073,6 @@ const Sound = (() => {
       case 'solved': [523, 659, 784, 1047].forEach((f, i) => chime(t + i * 0.085, f, 0.7, 0.13)); chime(t + 0.34, 1568, 1.1, 0.08); mode(t, 131, 0.5, 0.3); break;   // a puzzle solved: a bright rising bell
       case 'combo': mode(t, 55, 0.6, 0.9); mode(t, 110, 0.35, 0.45); tick(t, 1800, 0.25, 0.45, 'bandpass', 0.6);
         [523, 659, 784, 1047, 1319].forEach((f, i) => chime(t + 0.05 + i * 0.05, f, 0.55, 0.13)); chime(t + 0.32, 2093, 0.8, 0.08); break;
-      case 'slowmo': { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.9);
-        const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(1400, t); f.frequency.exponentialRampToValueAtTime(180, t + 0.9);
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.95);
-        o.connect(f); f.connect(g); send(g); o.start(t); o.stop(t + 1); break; }
       case 'finale': mode(t, 38, 1.4, 1.2); mode(t, 62, 0.9, 0.8); mode(t, 96, 0.5, 0.5); tick(t, 5200, 0.05, 1, 'highpass', 0.6); tick(t, 700, 0.6, 0.9, 'lowpass', 0.5);
         pop(t, 900, 60, 0.6, 0.9); tick(t + 0.08, 300, 1.1, 0.5, 'lowpass', 0.4); break;
       case 'sac': mode(t, 70, 0.45, 0.9); mode(t, 140, 0.25, 0.4); tick(t, 900, 0.18, 0.7, 'lowpass', 0.5); pop(t + 0.02, 400, 90, 0.3, 0.6); break;
@@ -6146,7 +6203,7 @@ const Sound = (() => {
     init(off); play(name); const buf = await off.startRendering();
     [ctx, out, noise] = saved; return Array.from(buf.getChannelData(0));
   }
-  return { init, play, setVolume, render, voice, loadBank, get real() { return !!bank && S.sfx !== 'classic'; } };
+  return { init, play, hum, setVolume, render, voice, loadBank, get real() { return !!bank && S.sfx !== 'classic'; } };
 })();
 
 // ---------- game state ----------
@@ -6254,7 +6311,7 @@ function requestEval() {
       const s = povColor() === WHITE ? 1 : -1, clamp = v => Math.max(-1200, Math.min(1200, v));
       const d = clamp(evalCp(info) * s) - clamp(before.cp * s);
       const mover = ply > 0 && G.hist[ply - 1] ? G.hist[ply - 1].mover : -1;
-      if (d >= 250) { G.stung[ply] = 1; Music.stinger('good'); if (mover !== G.player) Chat.say('botBlunder', {}, 0.8); }
+      if (d >= 250) { G.stung[ply] = 1; Sound.play('swing'); if (mover !== G.player) Chat.say('botBlunder', {}, 0.8); }
       else if (d <= -250) { G.stung[ply] = 1; if (mover === G.player) Chat.say('playerBlunder', {}, 0.8); }
     }
     // the bot comments when the game tips clearly one way
@@ -6324,14 +6381,41 @@ function stepEvalBar(now) {
   else { EB.raf = 0; EB.pct = EB.tPct; EB.cp = EB.tCp; fill.style.height = EB.pct + '%'; }
 }
 
-// ---------- music: beat-cut loops that follow the (hidden) evaluation ----------
-// Loops are decoded with Web Audio and repeat gaplessly; mood changes wait for the next bar line, then crossfade.
+// ---------- music: one song for each place and each kind of fight ----------
+// Every song in audio/: how long its loop is, its bars, and the lead-in before the loop starts. once: it plays one time and ends.
+const SONGS = {
+  bard: {loopSec: 53.14381, barSec: 2.21433, beatsPerBar: 4, pre: 0.15},   // the main menu
+  clockwork: {loopSec: 36.33739, barSec: 2.59553, beatsPerBar: 4, pre: 0.15},   // puzzles
+  green: {loopSec: 47.68163, barSec: 1.4024, beatsPerBar: 4, pre: 0.15},   // map, act 1
+  autumn: {loopSec: 28.21921, barSec: 2.01566, beatsPerBar: 4, pre: 0.15},   // map, act 2
+  creep: {loopSec: 70.40977, barSec: 1.76024, beatsPerBar: 4, pre: 0.15},   // map, act 3
+  bossa: {loopSec: 66.97515, barSec: 2.09297, beatsPerBar: 4, pre: 0.15},   // the merchant
+  ember: {loopSec: 47.97735, barSec: 1.99906, beatsPerBar: 4, pre: 0.15},   // the campfire
+  ponder: {loopSec: 32.01213, barSec: 1.60061, beatsPerBar: 4, pre: 0.15},   // events
+  jazz: {loopSec: 44.30755, barSec: 2.76922, beatsPerBar: 4, pre: 0.15},   // fights, act 1
+  rocky: {loopSec: 56.36524, barSec: 1.76141, beatsPerBar: 4, pre: 0.15},   // fights, act 2
+  labyrinth: {loopSec: 35.9761, barSec: 1.499, beatsPerBar: 4, pre: 0.15},   // fights, act 3
+  epic: {loopSec: 63.39204, barSec: 1.86447, beatsPerBar: 4, pre: 0.15},   // elite, act 1
+  viking: {loopSec: 27.42855, barSec: 3.42857, beatsPerBar: 4, pre: 0.15},   // elite, act 2
+  call: {loopSec: 41.50814, barSec: 1.72951, beatsPerBar: 4, pre: 0.15},   // elite, act 3
+  koto: {loopSec: 59.07694, barSec: 1.84615, beatsPerBar: 4, pre: 0.15},   // the boss
+  pursuit: {loopSec: 36.0, barSec: 1.5, beatsPerBar: 4, pre: 0.15},   // the boss, late
+  deathwaltz: {loopSec: 43.19991, barSec: 2.39999, beatsPerBar: 4, pre: 0.15},   // Leafy
+  inn: {loopSec: 41.6185, barSec: 1.38728, beatsPerBar: 4, pre: 0.15},   // a game against someone with no song
+  crumble: {loopSec: 48.0, barSec: 2.0, beatsPerBar: 4, pre: 0.15},   // the same, when you are losing
+  feast: {loopSec: 20.61041, barSec: 1.71753, beatsPerBar: 4, pre: 0.15},   // a win
+  fallen: {loopSec: 26.21866, barSec: 2, beatsPerBar: 4, pre: 0, once: 1},   // a lost run
+  legend: {loopSec: 120.72, barSec: 2, beatsPerBar: 4, pre: 0, once: 1},   // the champion
+  garden: {loopSec: 48.0, barSec: 3.0, beatsPerBar: 4, pre: 0.15, level: 0.759},   // an opponent's own song
+  market: {loopSec: 48.0, barSec: 2.0, beatsPerBar: 4, pre: 0.15, level: 1.396},   // an opponent's own song
+  noir: {loopSec: 48.0, barSec: 2.0, beatsPerBar: 4, pre: 0.15, level: 0.871},   // an opponent's own song, and the hustler
+  dusk: {loopSec: 48.48478, barSec: 2.42424, beatsPerBar: 4, pre: 0.15, level: 1.413},   // an opponent's own song
+};
+
+// Songs are decoded with Web Audio and repeat without a gap; a change of song waits for the next bar line, then crossfades.
 const Music = (() => {
-  const META = {"boatk": {"loopSec": 48.00576, "barSec": 2.00024, "beatsPerBar": 4, "pre": 0.15}, "chill": {"loopSec": 32.86986, "barSec": 2.05437, "beatsPerBar": 4, "pre": 0.15}, "quiet": {"loopSec": 41.12771, "barSec": 3.42731, "beatsPerBar": 4, "pre": 0.15}, "jungle": {"loopSec": 34.98372, "barSec": 2.18648, "beatsPerBar": 4, "pre": 0.15}, "shrine": {"loopSec": 36.15077, "barSec": 3.01256, "beatsPerBar": 4, "pre": 0.15}, "maze": {"loopSec": 32.00995, "barSec": 2.6675, "beatsPerBar": 4, "pre": 0.15}, "waltz": {"loopSec": 38.39426, "barSec": 2.39964, "beatsPerBar": 4, "pre": 0.15}, "shoe": {"loopSec": 39.99998, "barSec": 2.0, "beatsPerBar": 4, "pre": 0.15}, "road": {"loopSec": 48.27374, "barSec": 2.01141, "beatsPerBar": 4, "pre": 0.15}, "battle1": {"loopSec": 24.0, "barSec": 2.0, "beatsPerBar": 4}, "battle2": {"loopSec": 44.3084375, "barSec": 1.846185, "beatsPerBar": 4}, "winning": {"loopSec": 24.000541666666667, "barSec": 1.500034, "beatsPerBar": 3}, "battle1b": {"loopSec": 40.0, "barSec": 2.0, "beatsPerBar": 4}, "stinger-good": {"durationSec": 2.6}, "stinger-win": {"durationSec": 3.4}, "night-calm": {"loopSec": 26.18181818181818, "barSec": 2.1818181818181817, "beatsPerBar": 4}, "night-tense": {"loopSec": 26.18181818181818, "barSec": 2.1818181818181817, "beatsPerBar": 4}, "machine-calm": {"loopSec": 29.09090909090909, "barSec": 1.8181818181818181, "beatsPerBar": 4}, "machine-tense": {"loopSec": 29.09090909090909, "barSec": 1.8181818181818181, "beatsPerBar": 4}, "boss-calm": {"loopSec": 26.666666666666668, "barSec": 3.3333333333333335, "beatsPerBar": 4}, "boss-tense": {"loopSec": 26.666666666666668, "barSec": 3.3333333333333335, "beatsPerBar": 4}, "boss-intro": {"durationSec": 4.0}, "garden-intro": {"durationSec": 2.2}, "cafe": {"loopSec": 46.82927, "barSec": 2.92683, "beatsPerBar": 4, "pre": 0.15}, "garden": {"loopSec": 48.0, "barSec": 3.0, "beatsPerBar": 4, "pre": 0.15}, "market": {"loopSec": 48.0, "barSec": 2.0, "beatsPerBar": 4, "pre": 0.15}, "noir": {"loopSec": 48.0, "barSec": 2.0, "beatsPerBar": 4, "pre": 0.15}, "dusk": {"loopSec": 48.48478, "barSec": 2.42424, "beatsPerBar": 4, "pre": 0.15}, "rose": {"loopSec": 49.70834, "barSec": 1.65694, "beatsPerBar": 4, "pre": 0.15}};
-  let ctx = null, master = null, bufs = {}, loading = null, mood = null, cur = null, wanted = false, swId = 0, lastReq = null;
-  const LEVEL = {"boatk": 1.35, "chill": 1.35, "quiet": 1.35, "jungle": 1.35, "shrine": 1.35, "maze": 1.35, "waltz": 1.35, "shoe": 1.35, "road": 1.35, "cafe": 0.741, "battle1": 1.712, "battle1b": 1.875, "battle2": 1.756, "boss-calm": 1.212, "boss-intro": 1.206, "boss-tense": 1.056, "garden-intro": 1.29, "machine-calm": 1.197, "machine-tense": 1.034, "night-calm": 1.209, "night-tense": 1.047, "stinger-good": 1.881, "stinger-win": 1.62, "winning": 1.489, "garden": 0.759, "market": 1.396, "noir": 0.871, "dusk": 1.413, "rose": 1.245};
-  let battleIdx = Math.floor(Math.random() * 2), lastSwitch = 0, pendingMood = null;
-  const BATTLE = OGG_OK ? ['battle1', 'battle1b'] : ['battle1'];
+  let ctx = null, master = null, bufs = {}, mood = null, cur = null, wanted = false, swId = 0, lastReq = null;
+  let lastSwitch = 0, pendingMood = null, theme = null;   // theme: the song of this place or opponent; it plays through, whoever is ahead
   const vol = () => S.music === 'on' ? Math.pow(S.musicVol / 100, 1.3) : 0;
   function ensure() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
@@ -6340,134 +6424,90 @@ const Music = (() => {
     try { const glue = ctx.createDynamicsCompressor(); glue.threshold.value = -14; glue.knee.value = 8; glue.ratio.value = 3; glue.attack.value = 0.01; glue.release.value = 0.25;
       const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.08;
       master.connect(glue); glue.connect(lim); lim.connect(ctx.destination); } catch (e) { master.connect(ctx.destination); }
-    // decode on demand (each loop is ~10 MB once decoded): the fallback battle loop + stingers now, themes when an opponent needs them
-    loading = Promise.all(['battle1', 'winning', 'stinger-win', 'stinger-good'].map(load));
   }
-  const pend = {};
+  // songs are fetched and decoded when they are needed. A decoded song is about 14 MB, so only the last few are kept
+  const pend = {}, KEEP = 4;
   function load(k) {
-    if (bufs[k] || !META[k]) return Promise.resolve(bufs[k]);
+    if (bufs[k]) { const b = bufs[k]; delete bufs[k]; bufs[k] = b; return Promise.resolve(b); }   // used again: back to the young end of the line
     if (pend[k]) return pend[k];
-    if (!ctx) return Promise.resolve(null);
-    const el = document.getElementById('mus-' + k);   // the single-file build carries the music inline; the website build fetches it on demand
+    if (!ctx || !SONGS[k]) return Promise.resolve(null);
     return pend[k] = (async () => { try {
-      let buf;
-      if (el) buf = Uint8Array.from(atob(el.textContent.trim()), c => c.charCodeAt(0)).buffer;
-      else { const r = await fetch(`audio/${k}.${META[k].pre ? 'mp3' : OGG_OK ? 'ogg' : 'm4a'}`); if (!r.ok) throw new Error(r.status); buf = await r.arrayBuffer(); }
-      bufs[k] = await ctx.decodeAudioData(buf);
-    } catch (e) { delete pend[k]; } return bufs[k]; })();
+      const r = await fetch(`audio/${k}.mp3`); if (!r.ok) throw new Error(r.status);
+      const b = await ctx.decodeAudioData(await r.arrayBuffer()), old = Object.keys(bufs).filter(x => !cur || x !== cur.key);
+      while (old.length >= KEEP) delete bufs[old.shift()];
+      bufs[k] = b;
+    } catch (e) { console.warn('[music]', k, e); } delete pend[k]; return bufs[k]; })();
   }
-  // normal play rotates three sections of the dragon theme; behind on the board → the driving minotaur theme (no sad music)
-  // each opponent brings their own theme (calm while the game is level, tense when you are behind); the old battle loops are the fallback
-  let theme = null, bossX = 0;   // bossX: how far the boss theme has built up (0 calm → 1 full); it only ever rises
-  const plainKey = m => m === 'battle' ? BATTLE[battleIdx % BATTLE.length] : m === 'losing' ? (OGG_OK ? 'battle2' : BATTLE[0]) : m;   // without an opponent's theme
-  const keyFor = m => {
-    if (theme && META[theme]) return theme;   // a whole song: it plays through, whoever is ahead
-    if (theme && m === 'battle' && META[theme + '-calm']) return theme + '-calm';
-    if (theme && m === 'losing' && META[theme + '-tense']) return theme + '-tense';
-    if (theme === 'boss' && m === 'winning' && META['boss-tense']) return 'boss-tense';   // no relief against the boss
-    if (m === 'menu') return 'cafe';
-    return plainKey(m);
-  };
+  const keyFor = m => theme || { menu: 'bard', battle: 'inn', losing: 'crumble', winning: 'feast' }[m];
   function nextBar(c) {
-    const m = META[c.key], t = ctx.currentTime - c.t0;
+    const m = SONGS[c.key], t = ctx.currentTime - c.t0;
     return c.t0 + Math.ceil((t + 0.1) / m.barSec) * m.barSec;
   }
-  function loopOf(key, b) {
-    const src = ctx.createBufferSource(), pre = META[key].pre || 0;   // songs carry a little lead-in before the loop
-    src.buffer = b; src.loop = true; src.loopStart = pre; src.loopEnd = Math.min(pre + META[key].loopSec, b.duration);
+  function source(key, b) {
+    const src = ctx.createBufferSource(), { pre, loopSec, once } = SONGS[key];   // songs carry a little lead-in before the loop
+    src.buffer = b; src.loop = !once; src.loopStart = pre; src.loopEnd = Math.min(pre + loopSec, b.duration);
     return { src, pre };
-  }
-  function leave(o, at, fade) { o.g.gain.setValueAtTime(o.g.gain.value, at); o.g.gain.linearRampToValueAtTime(0, at + fade); o.src.stop(at + fade + 0.05); }
-  // the boss: the tense version plays in sync underneath and is faded in as the game goes on
-  function bossLayer(b, calm, dest, at) {
-    const { src } = loopOf('boss-tense', b), g = ctx.createGain(), lv = ctx.createGain();
-    lv.gain.value = LEVEL['boss-tense'] || 1; g.gain.value = bossX; calm.gain.value = 1 - 0.75 * bossX;
-    src.connect(lv); lv.connect(g); g.connect(dest); src.start(at);
-    return { src, g };
   }
   async function switchTo(m) {
     lastReq = m;
     if (!wanted || S.music !== 'on') { mood = m; return; }
-    ensure(); if (!ctx) return; const my = ++swId;   // a newer request (say, Play pressed while the café loop renders) wins
-    if (m !== 'menu') await loading;
-    let key = keyFor(m);
-    if (cur && cur.key === key && key === theme) { mood = m; pendingMood = null; return; }   // the song is already playing
-    let b = await load(key);
-    const layered = key === 'boss-calm' && await load('boss-tense');
-    if (!b && m !== 'menu') { key = plainKey(m); b = await load(key); }
+    ensure(); if (!ctx) return; const my = ++swId;   // a newer request (say, Play pressed while the menu song loads) wins
+    const key = keyFor(m);
+    if (cur && cur.key === key) { mood = m; pendingMood = null; return; }   // the song is already playing
+    const b = await load(key);
     if (!b || my !== swId || !wanted || S.music !== 'on') return;
-    if (theme && !META[theme]) { load(theme + '-tense'); load(theme + '-calm'); }   // warm up the other half of this opponent's theme
     const at = cur ? nextBar(cur) : ctx.currentTime + 0.06;
-    const beat = cur ? META[cur.key].barSec / (META[cur.key].beatsPerBar || 4) : 0.5;
-    const { src, pre } = loopOf(key, b);
-    const g = ctx.createGain(), cg = ctx.createGain(), lv = ctx.createGain(); lv.gain.value = LEVEL[key] || 1; src.connect(lv); lv.connect(cg); cg.connect(g); g.connect(master);
-    const layer = layered ? bossLayer(layered, cg, g, at) : null;
-    const fade = cur ? Math.max(0.35, beat) : 1.6;
+    const beat = cur ? SONGS[cur.key].barSec / SONGS[cur.key].beatsPerBar : 0.5;
+    const { src, pre } = source(key, b);
+    const g = ctx.createGain(), lv = ctx.createGain(); lv.gain.value = SONGS[key].level || 1.35; src.connect(lv); lv.connect(g); g.connect(master);
+    const fade = cur ? Math.max(0.35, beat) : SONGS[key].once || m === 'winning' ? 0.05 : 1.6;
     g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(1, at + fade);
     src.start(at, pre);
-    if (cur) leave(cur, at, fade);
-    cur = { src: layer ? { stop: t => { src.stop(t); layer.src.stop(t); } } : src, g, cg, layer, key, t0: at }; mood = m; lastSwitch = performance.now(); pendingMood = null;
-  }
-  function bossLevel() {   // builds with the length of the game, full intensity by about move 25, then stays there
-    if (!cur || !cur.layer || !ctx) return;
-    const ply = G.hist ? G.hist.length : 0, x = Math.min(1, Math.max(bossX, (ply - 6) / 44));
-    if (x - bossX < 0.02 && x < 1) return;
-    if (x === bossX) return; bossX = x;
-    const t = ctx.currentTime; cur.layer.g.gain.setTargetAtTime(x, t, 2); cur.cg.gain.setTargetAtTime(1 - 0.75 * x, t, 2);
+    if (cur) { const o = cur; o.g.gain.setValueAtTime(o.g.gain.value, at); o.g.gain.linearRampToValueAtTime(0, at + fade); o.src.stop(at + fade + 0.05); }
+    cur = { src, g, key, t0: at }; mood = m; lastSwitch = performance.now(); pendingMood = null;
   }
   function want(m) {
     if (m === mood && cur) { pendingMood = null; return; }
     if (performance.now() - lastSwitch < 6000 && cur) { pendingMood = m; return; }
     switchTo(m);
   }
+  // the boss fight is two songs: the second takes over at move 25, or as soon as the boss is down to five pieces. There is no way back
+  const bossLate = () => G.pos.full >= 25 || G.pos.full >= 10 && G.pos.b.filter(p => p && (p >> 3) !== G.player).length <= 5;
   setInterval(() => {
-    if (!cur || !wanted) return;
-    if (theme === 'boss') { if (!G.over) bossLevel(); }
-    else if (pendingMood && performance.now() - lastSwitch >= 6000 && !G.over) switchTo(pendingMood);
-    // keep the battle music fresh: alternate the two battle loops every few repeats
-    else if (mood === 'battle' && !theme && ctx && ctx.currentTime - cur.t0 > META[cur.key].loopSec * 3 - 1) { battleIdx++; switchTo('battle'); }
+    if (!cur || !wanted || G.over) return;
+    if (theme === 'koto' && bossLate()) { theme = 'pursuit'; switchTo('battle'); }
+    else if (pendingMood && performance.now() - lastSwitch >= 6000) switchTo(pendingMood);
   }, 1000);
   function fadeOut(sec) {
     if (!cur || !ctx) return;
     const o = cur, t = ctx.currentTime; cur = null;
     o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.linearRampToValueAtTime(0, t + sec); o.src.stop(t + sec + 0.1);
   }
-  function stinger(name) {
-    if (!ctx || S.music !== 'on') return;
-    const b = bufs['stinger-' + name] || bufs[name]; if (!b) { if (ctx) load(META['stinger-' + name] ? 'stinger-' + name : name).then(x => x && stinger(name)); return; }
-    const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = b; g.gain.value = 0.95 * (LEVEL['stinger-' + name] || LEVEL[name] || 1);
-    src.connect(g); g.connect(master); const t = ctx.currentTime + 0.02; src.start(t);
-    if (cur) { const cg = cur.g.gain; cg.cancelScheduledValues(t); cg.setValueAtTime(cg.value, t); cg.linearRampToValueAtTime(0.35, t + 0.15); cg.linearRampToValueAtTime(1, t + b.duration + 0.4); }
-  }
   return {
     get key() { return cur && cur.key; },
-    get boss() { return cur && cur.layer ? Math.round(bossX * 100) / 100 : null; },
-    // the café loop, only while the main menu is open
+    // the menu song, only while the main menu is open
     menu() { if (S.menuMusic === 'off') return; theme = null; wanted = true; pendingMood = null; ensure(); if (!cur || mood !== 'menu') switchTo('menu'); },
-    // leaving the menu: the café fades out (a game starting hands over to the battle music by itself)
+    // leaving the menu: its song fades out (a game starting hands over to the battle music by itself)
     stopMenu() { if (lastReq !== 'menu') return; swId++; wanted = false; lastReq = null; pendingMood = null;
       if (!cur || !ctx || mood !== 'menu') { mood = null; return; }
       mood = null; fadeOut(1.2); },
     // a silence for a dramatic scene; resume() brings the same music back
     pause() { swId++; fadeOut(0.6); },
     resume() { if (!cur && wanted) switchTo(mood || 'battle'); },
-    start(t) { const changed = (t || null) !== theme; theme = t || null; bossX = 0; wanted = true; pendingMood = null; ensure();
-      if (!changed && cur && cur.layer && ctx) { cur.layer.g.gain.setTargetAtTime(0, ctx.currentTime, 1.5); cur.cg.gain.setTargetAtTime(1, ctx.currentTime, 1.5); }   // rematch: same track, back to calm
-      if (!cur || mood !== 'battle' || changed) switchTo('battle'); },
-    // +2 or better → winning, −2 or worse → losing, otherwise battle (with a little hysteresis)
+    start(song) { theme = song || null; wanted = true; pendingMood = null; ensure(); switchTo('battle'); if (song === 'koto') load('pursuit'); },
+    // an opponent without a song: +2 or better → winning, −2 or worse → losing, otherwise battle (with a little hysteresis)
     onEval(cp) {
-      if (G.over || !wanted) return;
-      if (theme === 'boss') return bossLevel();   // the boss fight is one track: no switching between winning and losing music
+      if (G.over || !wanted || theme) return;
       let m = mood === 'winning' ? (cp >= 150 ? 'winning' : 'battle') : mood === 'losing' ? (cp <= -150 ? 'losing' : 'battle') : 'battle';
       if (cp >= 200) m = 'winning'; else if (cp <= -200) m = 'losing';
       want(m);
     },
-    stinger,
-    gameOver(outcome) {
-      if (outcome === 'win') { stinger('win'); theme = null; wanted = true; switchTo('winning'); return; }   // v5.4.2: victory music keeps playing, bosses included
-      // a loss or draw: the music simply fades away, nothing sad
-      pendingMood = null; wanted = false;
-      fadeOut(3);
+    // the music leaves room for the last blow; a win brings the victory song in right after it
+    gameOver(outcome, blow) {
+      pendingMood = null; const my = ++swId; fadeOut(blow ? 0.5 : outcome === 'win' ? 0.3 : 3);
+      if (outcome !== 'win') { wanted = false; return; }
+      theme = null; wanted = true; mood = lastReq = 'winning'; load('feast');
+      setTimeout(() => { if (my === swId && G.over) switchTo('winning'); }, blow + 250);
     },
     setVolume() {
       if (S.music !== 'on') { if (cur) { const o = cur; o.g.gain.setTargetAtTime(0, ctx.currentTime, 0.15); o.src.stop(ctx.currentTime + 0.8); cur = null; } return; }
@@ -6751,7 +6791,7 @@ const PFX = (() => {
     raf = 0; if (!cv) return;
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
     ctx.setTransform(geo.dpr, 0, 0, geo.dpr, 0, 0); ctx.clearRect(0, 0, geo.w, geo.h);
-    for (const f of fxs) if (f.t0 === null) f.t0 = now + Math.min(f.delay, 120);   // an effect starts when first drawn, so a busy frame never eats its bright start
+    for (const f of fxs) if (f.t0 === null) f.t0 = now + f.delay;   // an effect starts when first drawn, so a busy frame never eats its bright start
     fxs = fxs.filter(f => now < f.t0 + f.dur);
     for (const f of fxs.filter(f => f.under).concat(fxs.filter(f => !f.under))) { const u = (now - f.t0) / f.dur; if (u < 0) continue; ctx.save(); f.draw(u, now - f.t0, dt); ctx.restore(); }
     if (fxs.length) raf = requestAnimationFrame(tick); else { ctx.clearRect(0, 0, geo.w, geo.h); last = 0; cv.style.visibility = 'hidden'; }   // v5.1: an idle canvas is hidden (some phones painted it black for a moment)
@@ -7295,9 +7335,26 @@ promoEl.addEventListener('pointerdown', e => {
   e.stopPropagation(); promoEl.classList.remove('on'); G.promoPending = null; clearSelection(); renderAll();
 });
 
-function moveSound(m, pos) {
-  if (m.power) return null;
-  if (pos.inCheck()) return 'check';
+// Pieces slide fast and settle slowly: on the eye a move has arrived halfway through its slide. A dropped piece is there already
+const glide = (m, dropSq) => dropSq === m.to ? 0 : ANIM_MS[S.anim] * 0.5;
+// what a landing move does: its sound, the sparks if it took something (taken: which piece), and the warning if it gives check
+function landed(m, pos, wait, taken = 0) {
+  if (m.power) return;
+  const land = ms => landing(m, pos, ms, taken);
+  // a slide starts when the browser has drawn its first frame, which takes a slow phone a while: go by the slide's own clock
+  const slide = wait && !document.hidden && pcLayer.getAnimations && pcLayer.getAnimations({ subtree: true }).find(a => a.transitionProperty === 'transform');
+  if (!slide) { land(0); return; }
+  let heard = false; const once = ms => { if (!heard) { heard = true; land(ms); } };
+  slide.ready.then(() => once(Math.max(0, slide.startTime + wait - performance.now())), () => once(0)); setTimeout(() => once(0), 250);   // never silent for long, however slow the phone
+}
+function landing(m, pos, wait, taken) {
+  Sound.play(moveSound(m), wait);
+  if (taken) setTimeout(() => PFX.capture(m.to, (taken & 7) >= 4), wait);
+  if (!pos.inCheck()) return;
+  Sound.play('check', wait + 40);
+  if (G.mode === 'bot' && !G.over && pos.turn === G.player && povCp() <= -400) Sound.play('danger', wait + 800);
+}
+function moveSound(m) {
   if (m.promo) return 'promote';
   if (m.flags & (E.F_CASTLE_K | E.F_CASTLE_Q)) return 'castle';
   if (m.captured) return 'capture';
@@ -7382,7 +7439,7 @@ const isShielded = (q, attacker) => G.pos.b[q] >> 3 !== attacker && G.pos.sh[q] 
 function powerFx(m, who) {
   const k = m.power;
   if (k === 'pass') return;
-  Sound.play(k);
+  Sound.play(k === 'rocket' && G.pos.rocketPath(m.a).hit < 0 ? 'rocket-miss' : k);
   PFX.play(m, who);
 }
 function usePower(kind, a, b = -1) {
@@ -7461,7 +7518,6 @@ function commit(m, dropSq = -1, o = {}) {
   G.pos.make(m);
   if (m.combo) guard('combo', () => Combos.fire(m, mover));
   if ((m.combo === 'bulwark' || m.combo === 'ram') && blown) blown.self = 0;   // the bomber survived
-  if (!m.power && before) { const big = (before & 7) >= 4; setTimeout(() => PFX.capture(m.to, big), Math.max(40, ANIM_MS[S.anim] * 0.85)); }
   G.hist.push({ move: m, san, uci: G.pos.uci(m), snap, sacked, sackedBy: mover, mover, blown });
   if (isPlayer && m.power && m.power !== 'pass') { G.usedThisTurn = m.power; (G.usedNow = G.usedNow || []).push(m.power); }
   // Sacrifice recharges the sacrificer's other powers by the value of the piece given up
@@ -7486,7 +7542,6 @@ function commit(m, dropSq = -1, o = {}) {
   G.view = null; G.viewPos = null; G.hint = null; G.arrows = []; G.marks.clear();
   clearSelection(); hideToast();
   if (passed && !G.haste) selectSq(G.dblSq);   // Double Move: the same piece is picked up for its second step
-  const snd = moveSound(m, G.pos); if (snd) Sound.play(snd);
   if (m.power && m.power !== 'pass') App.buzz(28); else if (before) App.buzz((before & 7) >= 4 ? 22 : 12);
   renderAll({ dropSq });
   if (m.power === 'leap' || m.power === 'reinf') { const c = pieceEls.find(c => c.s === (m.power === 'leap' ? m.b : m.a)); if (c) { c.el.classList.add(m.power === 'leap' ? 'hop' : 'born'); setTimeout(() => c.el.classList.remove('hop'), 450); } }
@@ -7498,9 +7553,20 @@ function commit(m, dropSq = -1, o = {}) {
     else if (G.pos.inCheck() && !isPowers()) Chat.say(mover === G.player ? 'playerCheck' : 'botCheck', { square: sq }, 0.4);
   }
   const st = G.pos.status(G.legal);
+  if (!st.over || st.result === '1/2-1/2' || S.anim === 'off') landed(m, G.pos, glide(m, dropSq), before);   // the winning move lands in slow motion, with its own sound
   if (st.over) { G.finMove = { m, drop: dropSq === m.to }; endGame(st.result, st.reason); return; }
   requestEval();
   if (!o.noFollow) afterCommit();
+}
+// how a game sounds when it is over. blow: how long the slow-motion finish takes; 0 when there is none
+function endSound(outcome, blow) {
+  if (outcome === 'win') { if (!blow) Sound.play('end'); } else Sound.play(outcome, blow + (outcome === 'loss' ? 120 : 0));   // the king falls as the word DEFEAT lands
+}
+// a loss: the feather that saves the run burns, or the run is over and its song plays once
+function afterLoss(blow) {
+  if (G.adventure && ADV.saved === 'phoenix') Sound.play('phoenix', blow + 1100);
+  if (!(G.adventure ? ADV.over || ADV.lives <= 0 : G.campaign && CAMP.over)) return;
+  const id = G.gameId; setTimeout(() => guard('run over song', () => { if (G.over && G.gameId === id) Music.start('fallen'); }), blow + 1100);
 }
 function afterCommit() {
   if (G.over) return;
@@ -7801,7 +7867,7 @@ const VOICES = {
 // which musical aura each opponent brings
 const CHAR_THEME = { bao: 'garden', pidge: 'garden', jen: 'garden', timmy: 'garden', hank: 'market', mei: 'market', bo: 'market', mo: 'market',
   sal: 'noir', ines: 'noir', okafor: 'noir', kai: 'noir', marco: 'dusk', vex: 'dusk', ana: 'dusk', ray: 'dusk',
-  knightfall: 'night', statue: 'night', owl: 'night', machine: 'machine', keeper: 'boss', leafy: 'rose' };
+  knightfall: 'labyrinth', statue: 'labyrinth', owl: 'labyrinth', machine: 'pursuit', keeper: 'koto', leafy: 'deathwaltz' };
 const VOICE_MOOD = { greet: 'talk', think: 'think', botCapture: 'smug', botLosesPiece: 'hurt', botSac: 'smug', botCheck: 'smug', playerCheck: 'hurt', playerBlunder: 'surprise',
   botBlunder: 'hurt', botWinning: 'smug', botLosing: 'lose', botPower: 'power', playerPower: 'surprise', botWin: 'win', botLose: 'lose', draw: 'talk' };
 const Chat = (() => {
@@ -7898,11 +7964,9 @@ function endGame(result, reason) {
   }
   G.endTitle = title;
   if (G.puzzle) { SF.stop(); renderAll(); const fz = result === '1-0' ? Finale.play(G.finMove, 'win') : 0; G.finMove = null; setTimeout(() => Puzzles.end(result), fz || 300); return; }
-  if (G.drill) { const how = result === '1/2-1/2' ? 'draw' : result === '1-0' ? 'win' : 'loss', wait = how === 'draw' ? 0 : Finale.play(G.finMove, how); SF.stop(); renderAll(); G.finMove = null; Sound.play('end'); setTimeout(() => Battles.end(how), wait + 500); return; }
-  Sound.play('end');
+  if (G.drill) { const how = result === '1/2-1/2' ? 'draw' : result === '1-0' ? 'win' : 'loss', wait = how === 'draw' ? 0 : Finale.play(G.finMove, how); SF.stop(); renderAll(); G.finMove = null; endSound(how, wait); Music.gameOver(how, wait); setTimeout(() => Battles.end(how), wait + 500); return; }
   SF.stop(); renderAll(); renderEvalBar();
   const pov = povColor(), outcome = result === '1/2-1/2' ? 'draw' : ((result === '1-0') === (pov === WHITE) ? 'win' : 'loss');
-  Music.gameOver(outcome);
   if (G.mode === 'bot' && !G.hot) setTimeout(() => Chat.say(outcome === 'win' ? 'botLose' : outcome === 'loss' ? 'botWin' : 'draw'), 350);
   if (G.mode === 'bot' && !G.hot) { const ch = botChar(), ev = outcome === 'win' ? 'botLose' : outcome === 'loss' ? 'botWin' : 'draw', ls = ch.lines[ev] || [''];
     $('#endFoe').innerHTML = `<img src="${portraitUrl(ch)}" style="--cbg:${ch.colors.bg}" alt=""><div><b>${isGod() ? 'The Machine God' : ch.name}</b><q>${ls[Math.floor(Math.random() * ls.length)]}</q></div>`;
@@ -7910,6 +7974,7 @@ function endGame(result, reason) {
   $('.end').classList.toggle('won', outcome === 'win'); $('.end').classList.toggle('lost', outcome === 'loss');
   // v5.7: the final capture plays in slow motion, then a boom, then the result
   const fin = result === '1/2-1/2' ? 0 : Finale.play(G.finMove, outcome); G.finMove = null;
+  endSound(G.hot && outcome !== 'draw' ? 'win' : outcome, fin); Music.gameOver(outcome, fin);
   App.buzz(outcome === 'loss' && !G.hot ? 90 : 45);
   const slamOn = S.anim !== 'off', gid0 = G.gameId;
   setTimeout(() => guard('win banner', () => { if (G.over && G.gameId === gid0) Juice.slam(G.hot ? (result === '1/2-1/2' ? 'draw' : 'win') : outcome, G.hot && result !== '1/2-1/2' ? title.toUpperCase() + '!' : null, reason ? String(reason).replace(/^by /, '') : ''); }), 120 + fin);
@@ -7920,10 +7985,11 @@ function endGame(result, reason) {
   $('#eNew').textContent = G.net && G.net.quick ? 'Next opponent' : 'New game';
   if (G.campaign) campaignResult(outcome);
   if (G.daily) dailyResult(outcome);
-  if (G.adventure) advResult(outcome);
+  const medal = G.adventure && advResult(outcome);
+  if (outcome === 'loss') afterLoss(fin);
   const fresh = G.hot ? [] : evalTrophies(outcome, reason); if (!G.hot) guard('profile unlocks', () => Profile.check());
   $('#endTroph').innerHTML = fresh.map(t => `<div class="tro-pop"><i>${EMB(t.ic)}</i><span><small>Trophy unlocked</small><b>${t.name}</b></span></div>`).join('');
-  if (fresh.length) setTimeout(() => Sound.play('unlock'), 900);
+  if (fresh.length || medal) Sound.play('trophy', fin + 900);
   $('#endTitle').textContent = title; $('#endReason').textContent = RESULT_TEXT[reason] || reason; $('#endIcon').innerHTML = icon;
   const showStats = () => {
     const st = gameStats(), es = $('#endStats');
@@ -8101,8 +8167,8 @@ function gotoView(i) {
   if (i === null) G.viewPos = null;
   else G.viewPos = boardAt(i + 1);
   const idx = i === null ? G.hist.length - 1 : i;
-  if (idx >= 0) Sound.play(moveSound(G.hist[idx].move, shownPos()));
   renderAll();
+  if (idx >= 0) landed(G.hist[idx].move, shownPos(), glide(G.hist[idx].move, -1));
 }
 $('#moves').addEventListener('click', e => { const t = e.target.closest('.mv[data-i]'); if (t) gotoView(+t.dataset.i); });
 const curIdx = () => G.view === null ? G.hist.length - 1 : G.view;
@@ -8699,7 +8765,7 @@ const Totem = (() => {
     return `<button type="button" class="tt${k === chosen() ? ' on' : ''}" data-totem="${k}" ${shut ? 'disabled' : ''}>${sheetPic('totems', k)}<b>${TOTEMS[k][0]}</b>${shut ? `<small>${lookHow('totem', k)}</small>` : ''}</button>`; }).join('')}</div>`).join('');
   function wire(box) {
     box.addEventListener('click', e => { const b = e.target.closest('[data-totem]'); if (!b || b.disabled) return;
-      S.totem = b.dataset.totem; saveSettings(); Sound.init(); Sound.play('reinf'); box.querySelectorAll('.tt').forEach(t => t.classList.toggle('on', t === b));
+      S.totem = b.dataset.totem; saveSettings(); Sound.init(); Sound.play('arrive'); box.querySelectorAll('.tt').forEach(t => t.classList.toggle('on', t === b));
       if (!ADV.started || ADV.over || ADV.setup === 'totem') return;
       const name = TOTEMS[S.totem][0];      // a run is going: it keeps its totem, unless it never got to pick one
       if (ADV.totemOwn) { if (ADV.totem !== S.totem) toast(`This run stays with the ${TOTEMS[mine()][0]}. The ${name} joins your next one`, 2600); return; }
@@ -8726,9 +8792,9 @@ const Totem = (() => {
         body.setAttribute('transform', `translate(0 ${(-up * 8).toFixed(1)}) rotate(${(lean * up).toFixed(1)})`);
         const [x0, y0] = at(Math.max(0, k - 0.03)), [x1, y1] = at(Math.min(1, k + 0.03)); pic.setAttribute('viewBox', view(heading(x1 - x0, y1 - y0)));
         if (light) { light.setAttribute('cx', x.toFixed(1)); light.setAttribute('cy', (y - 14).toFixed(1)); }
-        if (Math.floor(h) > landed) { landed = Math.floor(h); guard('footstep', () => Sound.play('step')); if (landed < hops) puff(el, x, y); }
+        if (Math.floor(h) > landed) { landed = Math.floor(h); if (landed < hops) { guard('footstep', () => Sound.play(ADV.act === 1 ? 'step-leaves' : 'step')); puff(el, x, y); } }
         if (sc) sc.scrollTop = top0 - rise * k;
-        if (k < 1) requestAnimationFrame(frame); else { node.classList.add('reached'); guard('arrival', () => Sound.play('reinf')); App.buzz(18); setTimeout(res, still ? 0 : 110); }
+        if (k < 1) requestAnimationFrame(frame); else { node.classList.add('reached'); guard('arrival', () => Sound.play('arrive')); App.buzz(18); setTimeout(res, still ? 0 : 110); }
       };
       requestAnimationFrame(frame);
     });
@@ -9050,8 +9116,15 @@ const Duel = (() => {
 
 // this run's boss for an act (the last act always belongs to the Groundskeeper, and to whoever is under the hat)
 const advBoss = (a = ADV.act) => ADV.leafyFight && a >= 2 ? 'leafy' : (ADV.bosses && CHARS[ADV.bosses[a]] ? ADV.bosses[a] : ACTS[a].boss);
-const ADV_MUSIC = { map: ['boatk', 'jungle', 'shrine'], stop: { shop: 'shoe' }, fight: [['garden', 'chill', 'market'], ['dusk', 'quiet', 'noir'], ['night', 'maze', 'waltz']], elite: 'road' };   // what plays where
-const advBattleSong = () => ADV.hustle ? 'noir' : advNode() && advNode().t === 'elite' ? ADV_MUSIC.elite : ADV_MUSIC.fight[ADV.act][ADV.battles % 3];
+const ADV_MUSIC = { map: ['green', 'autumn', 'creep'], stop: { shop: 'bossa', rest: 'ember', event: 'ponder' }, fight: ['jazz', 'rocky', 'labyrinth'], elite: ['epic', 'viking', 'call'] };   // what plays where, act by act
+// the song a game starts with (null: the opponent has none, and the music follows the score)
+function gameSong() {
+  if (G.puzzle || G.drill) return 'clockwork';
+  if (G.mode !== 'bot') return null;
+  if (!G.adventure || G.charId === 'leafy') return CHAR_THEME[G.charId] || null;
+  return advNode() && advNode().t === 'boss' ? 'koto' : advBattleSong();
+}
+const advBattleSong = () => ADV.hustle ? 'noir' : (advNode() && advNode().t === 'elite' ? ADV_MUSIC.elite : ADV_MUSIC.fight)[ADV.act];
 const ACTS = [
   { name: 'The Duck Pond', icon: 'duck', boss: 'mo', blurb: 'Lily pads, breadcrumbs and lunch-break hustlers by the water.' },
   { name: 'The Old Gardens', icon: 'rose', boss: 'ray', blurb: 'Rose hedges and mossy stone tables where the regulars play for keeps.' },
@@ -9209,7 +9282,7 @@ function advModal(o) {
   return new Promise(res => {
     ov.innerHTML = `<div class="adv-ev ${o.cls || ''}"><div class="ev-ic">${EMB(o.icon || 'question', 'emb big')}</div><div class="ev-kicker">${o.kicker || ''}</div><h3>${o.title}</h3><p>${o.text}</p>${o.body || ''}
       <div class="ev-choices">${o.choices.map((c, i) => `<button class="ev-c${c.primary ? ' primary' : ''}${c.cls ? ' ' + c.cls : ''}" data-i="${i}" ${c.disabled ? 'disabled' : ''}><b>${c.label}</b>${c.sub ? `<small>${c.sub}</small>` : ''}</button>`).join('')}</div></div>`;
-    ov.classList.add('on'); Sound.play('notify');
+    ov.classList.add('on'); if (o.sound !== null) Sound.play(o.sound || 'notify');
     ov.style.pointerEvents = 'none'; setTimeout(() => { ov.style.pointerEvents = ''; }, 260);   // the second half of a double click is not a choice
     if (o.onBody) o.onBody(ov);
     ov.querySelectorAll('.ev-c').forEach(b => b.onclick = () => { ov.classList.remove('on'); res(+b.dataset.i); });
@@ -9335,19 +9408,19 @@ function advChanges(a, b) {
 // a held breath before a roll of the dice
 function advSuspense(icon, says = 'Fate decides') {
   const ov = $('#advEvOv'); ov.innerHTML = `<div class="adv-ev luck${icon === 'chest' ? ' shake' : ''}"><div class="ev-ic">${EMB(icon, 'emb big')}</div><div class="ev-kicker">${says}</div></div>`; ov.classList.add('on');
-  [0, 170, 350, 545, 760, 1000].forEach(t => setTimeout(() => guard('suspense', () => Sound.play('blip')), t));
-  return new Promise(res => setTimeout(() => { ov.classList.remove('on'); res(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 1350));
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches; if (!still) guard('suspense', () => Sound.play('luck'));   // the dice stop as the card turns
+  return new Promise(res => setTimeout(() => { ov.classList.remove('on'); res(); }, still ? 300 : 1350));
 }
 async function advOutcome([icon, title, text, mood = 'good'], tags) {
-  guard('event result', () => { Sound.play(mood === 'bad' ? 'capture' : 'unlock'); if (mood === 'bad') setTimeout(() => Sound.play('crack'), 90); App.buzz(mood === 'bad' ? 60 : 24); });
-  await advModal({ icon, cls: 'outcome ' + mood, title, text, body: tags ? `<div class="chgs">${tags}</div>` : '', choices: [{ label: 'Continue', primary: true }] });
+  App.buzz(mood === 'bad' ? 60 : 24);
+  await advModal({ sound: mood === 'bad' ? 'bad' : 'good', icon, cls: 'outcome ' + mood, title, text, body: tags ? `<div class="chgs">${tags}</div>` : '', choices: [{ label: 'Continue', primary: true }] });
 }
 async function advEvent() {
   if (ADV.hustle) { Hustle.play(); return 'match'; }
   if (ADV.evDone === advSpot()) return;   // the page was closed on the result card: it has already happened
   if (ADV.chalk) { const { before } = ADV.chalk; return advEventOver(await Chalk.run(), before); }   // the page was closed in front of the board
   const ev = advSeeded('ev' + advSpot(), () => { const seen = ADV.evSeen || (ADV.evSeen = []), ok = EVENTS.filter(e => !e.fits || e.fits()), fresh = ok.filter(e => !seen.includes(e.id)), e = pick1(fresh.length ? fresh : ok.filter(e => e.id !== ADV.lastEv)); ADV.lastEv = e.id; seen.push(e.id); if (e.pre) e.pre(); return e; });
-  const ch = ev.choices(), i = await advModal({ icon: ev.icon, kicker: `${ACTS[ADV.act].name} · event`, title: ev.title, text: ev.text, choices: ch, body: ev.body ? ev.body() : '', onBody: ev.onBody });
+  const ch = ev.choices(), i = await advModal({ sound: 'ev-' + ev.id, icon: ev.icon, kicker: `${ACTS[ADV.act].name} · event`, title: ev.title, text: ev.text, choices: ch, body: ev.body ? ev.body() : '', onBody: ev.onBody });
   const before = advSnap(); if (ch[i].luck) await advSuspense(ev.icon);
   let r = advSeeded('luck' + advSpot() + i, ch[i].go); if (r === 'match') return r;
   if (r === 'chalk') { saveAdv(); r = await Chalk.run(); }
@@ -9377,12 +9450,13 @@ async function advDebt() {
   await advOutcome(['knight', 'A debt repaid', 'He is waiting by the gate, armour mended. "I never forgot the bread."', 'good'], advChanges(before, advSnap()));
 }
 async function advRest() {
-  const i = await advModal({ icon: 'campfire', kicker: `${ACTS[ADV.act].name} · campfire`, title: 'A quiet bench', text: 'You find a calm spot by a campfire. Choose how to spend the evening.',
+  const quiet = Sound.hum('fire'), i = await advModal({ sound: null, icon: 'campfire', kicker: `${ACTS[ADV.act].name} · campfire`, title: 'A quiet bench', text: 'You find a calm spot by a campfire. Choose how to spend the evening.',
     choices: [{ label: 'Sharpen a pawn', sub: ADV.roster.some(r => r.t === 'P') ? 'one of your pawns becomes a bishop' : 'you have no pawn', disabled: !ADV.roster.some(r => r.t === 'P'), primary: true },
       { label: 'Drill your army', sub: '+1 piece on the board for the rest of the run' }, { label: 'Odd jobs', sub: `+${advAsc() >= 1 ? 34 : 45} gold` }] });
+  quiet();
   if (i === 0) { const r = ADV.roster.find(x => x.t === 'P'); r.t = 'B'; if (r.sq >= 8 && r.sq < 16) { const q = freeSquareFor('B', advTaken()); r.sq = q; } }
   else if (i === 1) ADV.train = (ADV.train || 0) + 1; else addGold(advAsc() >= 1 ? 34 : 45);
-  Sound.play(i === 2 ? 'ready' : 'promote'); saveAdv();
+  if (i < 2) Sound.play('train'); saveAdv();
 }
 const PROMO = [['P', 'N', 35], ['N', 'R', 60], ['B', 'R', 60], ['R', 'Q', 110]];   // merchant training: piece → stronger piece, price
 const trainPrice = f => { const pr = PROMO.find(x => x[0] === f); return disc(pr[2] + ADV_STEP[pr[1]] * advCount(pr[1])); };
@@ -9406,13 +9480,13 @@ async function advShop() {
     <div class="ev-sub">Powers, relic and items</div>${stock.filter(o => o[0] !== 'k').map(card).join('')}</div>`;
   const wire = ov => { ov.querySelectorAll('[data-promo]').forEach(b => b.onclick = () => { const f = b.dataset.promo, pr = PROMO.find(x => x[0] === f), c = trainPrice(f); if (advCount(pr[1]) >= ADV_CAP[pr[1]]) return;
       const r = ADV.roster.find(x => x.t === f); if (!r || ADV.gold < c) return; ADV.gold -= c; r.t = pr[1]; if (pr[1] !== 'P' && r.sq >= 8 && r.sq < 16 && f === 'P') { r.sq = -1; const q = freeSquareFor(pr[1], advTaken()); r.sq = q; }
-      Sound.play('promote'); saveAdv(); ov.querySelector('.ev-shop').outerHTML = body(); wire(ov); });
+      Sound.play('train'); saveAdv(); ov.querySelector('.ev-shop').outerHTML = body(); wire(ov); });
     ov.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const o = b.dataset.o, c = price(o); if (ADV.gold < c || sold.has(o) || full(o)) return;
     const [t, k] = o.split(':'); if (t === 'i' && k !== 'crate' && ADV.items.length >= ADV_ITEM_MAX) { toast('Your bag holds 3 items', 1500); return; }
     ADV.gold -= c;
-    if (t === 'i' && k === 'crate') { markSold(o); const n = advCrate(); toast(`${n} pawn${n === 1 ? '' : 's'} joined your army`, 1800); Sound.play('reinf'); saveAdv(); ov.querySelector('.ev-shop').outerHTML = body(); wire(ov); return; }   // the crate opens on the spot
-    if (t === 'k') { const room = advAddPiece(k, c); Sound.play('reinf'); if (!room) toast(`Deploy limit reached: the ${PIECE_NAME[ADV_TYPE[k]]} waits on your bench`, 2000); }
-    else { markSold(o); if (t === 'p') ADV.powers.push(k); else if (t === 'e') ADV.econ.push(k); else ADV.items.push(k); Sound.play('flick'); setTimeout(() => Sound.play('unlock'), 90); }
+    if (t === 'i' && k === 'crate') { markSold(o); const n = advCrate(); toast(`${n} pawn${n === 1 ? '' : 's'} joined your army`, 1800); Sound.play('buy'); saveAdv(); ov.querySelector('.ev-shop').outerHTML = body(); wire(ov); return; }   // the crate opens on the spot
+    if (t === 'k') { const room = advAddPiece(k, c); Sound.play('buy'); if (!room) toast(`Deploy limit reached: the ${PIECE_NAME[ADV_TYPE[k]]} waits on your bench`, 2000); }
+    else { markSold(o); if (t === 'p') ADV.powers.push(k); else if (t === 'e') ADV.econ.push(k); else ADV.items.push(k); Sound.play('buy'); }
     saveAdv(); ov.querySelector('.ev-shop').outerHTML = body(); wire(ov); }); };
   await advModal({ icon: 'scales', cls: 'wide', kicker: `${ACTS[ADV.act].name} · merchant`, title: 'The travelling merchant', text: 'Pieces, training, powers and relics. Spend wisely: the next merchant may be a long way off.',
     body: body(), onBody: wire, choices: [{ label: 'Leave the shop', primary: true }] });
@@ -9438,8 +9512,9 @@ async function advEnterNode() {
   await advRunNode(n);
 }
 async function advRunNode(n) {
+  Music.start(ADV_MUSIC.stop[n.t] || ADV_MUSIC.map[ADV.act]);
   if (n.t === 'event') { if (await advEvent() === 'match') return; } else if (n.t === 'rest') await advRest(); else if (n.t === 'shop') await advShop(); else if (n.t === 'treasure') await advTreasure();
-  advAdvance(); renderCamp(); advShowMap();
+  advAdvance(); renderCamp(); advShowMap(); Music.start(ADV_MUSIC.map[ADV.act]);
 }
 // the compact bar in the camp: where you are, what's next, and the button that opens the map
 function renderMap() {
@@ -9465,7 +9540,7 @@ function advShowMap() {
       const same = ADV.next === j && ADV.foe; ADV.next = j; if (isBattle(n.t) && !same) advPickFoe(); saveAdv();
       ov.dataset.busy = '1'; try { await Totem.walk(ov, g, edge); } finally { delete ov.dataset.busy; }
       if (isBattle(n.t)) { ov.classList.remove('on'); renderCamp(); toast(n.t === 'boss' ? `${CHARS[advBoss()].name} awaits. Set up your army!` : n.t === 'elite' ? 'An elite! Set up your army, then fight' : 'A fight! Set up your army, then fight', 2200); setTimeout(() => Coach.camp(), 450); return; }
-      ov.dataset.busy = '1'; paint(); Music.start(ADV_MUSIC.stop[n.t] || ADV_MUSIC.map[ADV.act]); try { await advRunNode(n); } finally { delete ov.dataset.busy; }
+      ov.dataset.busy = '1'; paint(); try { await advRunNode(n); } finally { delete ov.dataset.busy; }
     }); }
   const paint = () => {
     const act = ACTS[ADV.act], intro = ADV.newAct;
@@ -9525,7 +9600,7 @@ async function advPickGear(title, text, relics) {
     relics ? drawWeighted(Object.keys(ECON).filter(k => !ADV.econ.includes(k)), 1, () => 1).map(k => 'e:' + k) : []]);
   const opts = pw.concat(rl); if (!opts.length) return;
   const i = await advGearChoice(opts, { kicker: `${ACTS[ADV.spoilsAct != null ? ADV.spoilsAct : ADV.act].name} · reward`, title, text }, [{ label: 'Skip', sub: '+20 gold instead' }]);
-  if (i < opts.length) { const [t, k] = opts[i].split(':'); (t === 'p' ? ADV.powers : ADV.econ).push(k); Sound.play('unlock'); } else addGold(20);
+  if (i < opts.length) { const [t, k] = opts[i].split(':'); (t === 'p' ? ADV.powers : ADV.econ).push(k); Sound.play('good'); } else addGold(20);
   saveAdv();
 }
 async function advTreasure() {
@@ -9575,7 +9650,7 @@ async function advSetup() {
   }
   const starters = advSeeded('starter', () => shuffle(Object.keys(ADV_COST).filter(k => ['common', 'rare'].includes(rarityOf(k)) && !isRelic(k) && k !== 'split')).slice(0, 3));
   ADV.powers.push(starters[await advGearChoice(starters.map(k => 'p:' + k), { icon: 'lightning', kicker: 'A new run · 3 of 3', title: 'Your first power', text: 'A button under the board in every battle. Choose the one that suits you, then pick your path into the park.' })]);
-  ADV.setup = 0; Sound.play('unlock'); saveAdv(); renderCamp();
+  ADV.setup = 0; Sound.play('good'); saveAdv(); renderCamp();
 }
 
 // run badges (their own names, so they never clash with the Trophies of the same idea)
@@ -9659,7 +9734,6 @@ const rerollCost = () => 10 + ADV.rerolls * 5;
 function gainAch(id) {
   if (ADV.ach[id]) return null;
   ADV.ach[id] = 1;
-  setTimeout(() => Sound.play('fanfare'), 900);
   return id;
 }
 let advSel = -1;
@@ -9759,7 +9833,7 @@ function renderCamp() {
 function advBuyPiece(t) {
   const c = advPrice(t); if (ADV.gold < c || ADV.roster.length >= 15) return;
   ADV.gold -= c; const room = ADV.roster.filter(r => r.sq >= 0).length < advDeployMax(), q = room ? freeSquareFor(t, advTaken()) : -1;
-  ADV.roster.push({ t, sq: q, paid: c }); Sound.play('reinf'); if (!room) toast(`Deploy limit reached (${advDeployMax()}): the new ${PIECE_NAME[ADV_TYPE[t]]} waits on the bench`, 2200);
+  ADV.roster.push({ t, sq: q, paid: c }); Sound.play('buy'); if (!room) toast(`Deploy limit reached (${advDeployMax()}): the new ${PIECE_NAME[ADV_TYPE[t]]} waits on the bench`, 2200);
   saveAdv(); renderCamp();
 }
 $('#shopPieces').addEventListener('click', e => { const b = e.target.closest('[data-buy]'); if (b && !b.disabled) { Sound.init(); advBuyPiece(b.dataset.buy); } });
@@ -9768,7 +9842,7 @@ $('#advOffers').addEventListener('click', e => {
   const [kind, k] = b.dataset.offer.split(':'), cost = kind === 'p' ? ADV_COST[k] : ECON[k].cost;
   if (ADV.gold < cost) return;
   ADV.gold -= cost; (kind === 'p' ? ADV.powers : ADV.econ).push(k); ADV.offers = ADV.offers.filter(o => o !== b.dataset.offer);
-  Sound.init(); Sound.play('flick'); setTimeout(() => Sound.play('unlock'), 90); saveAdv(); renderCamp();
+  Sound.init(); Sound.play('buy'); saveAdv(); renderCamp();
 });
 $('#advReroll').onclick = () => { if (ADV.gold < rerollCost()) return; ADV.gold -= rerollCost(); ADV.rerolls++; rollOffers(); Sound.init(); Sound.play('swap'); saveAdv(); renderCamp(); };
 $('#advBoard').addEventListener('click', e => {
@@ -9914,10 +9988,11 @@ function advResult(outcome) {
   const depth = ADV.champion ? 99 : ADV.act * 10 + ADV.layer, newBest = ADV.over && (!best || depth > best.depth);
   if (newBest) { writeSaved('chess2.advBest', { depth, act: ADV.act, layer: ADV.layer, wins: ADV.wins, champion: !!ADV.champion }); head += ' <b class="newbest"><svg class="emb" viewBox="0 0 512 512"><use href="#e-medal"/></svg> New best run!</b>'; }
   if (ADV.over && !ADV.champion) { $('#endCamp').innerHTML = `${head}<div class="rw-lines"><div><span>Acts cleared</span><b>${ADV.act}</b></div><div><span>Battles won</span><b>${ADV.wins}</b></div><div><span>Army</span><b>${ADV.roster.length + 1} pieces</b></div><div><span>Gold earned</span><b>${ADV.earned}</b></div></div>`;
-    $('#endCamp').classList.add('on'); $('#eRematch').textContent = 'Back to the menu'; return; }
+    $('#endCamp').classList.add('on'); $('#eRematch').textContent = 'Back to the menu'; return got.some(Boolean); }
   $('#endCamp').innerHTML = `${head}<div class="rw-lines">${lines.map(([n, v]) => `<div${v < 0 ? ' class="neg"' : ''}><span>${n}</span><b>${v < 0 ? '−' + -v : '+' + v}</b></div>`).join('')}<div class="tot"><span>Gold</span><b><svg><use href="#i-coin"/></svg>${ADV.gold}</b></div></div>`;
   $('#endCamp').classList.add('on');
   $('#eRematch').textContent = ADV.over ? (ADV.champion ? 'Menu' : 'New run ›') : outcome === 'win' ? 'Claim your spoils ›' : 'Back to camp';
+  return got.some(Boolean);   // earned something new
 }
 function renderAdvPanel() {
   const n = advNode(), act = ACTS[ADV.act];
@@ -10472,10 +10547,11 @@ function startGame(rematch) {
   G.lastSec = [99, 99]; G.lastTick = performance.now();
   applyTheme(); buildSquares(); replaceAllPieces();
   renderAll({ instant: true }); renderEvalBar(); requestEval();
-  Sound.play('start'); Music.start(G.mode === 'bot' ? (isGod() ? 'machine' : G.adventure && !(advNode() && advNode().t === 'boss') ? advBattleSong() : G.adventure && G.charId !== 'leafy' ? 'boss' : CHAR_THEME[G.charId] || null) : null);   // Adventure: each act has its own music
+  Music.start(gameSong());
   const sid = G.searchId;
   chatReset();
   const intro = G.mode === 'bot' && S.intro !== 'off' && !G.net && !puz && !drill ? showVs() : 0;
+  if (intro) afterVs = () => Sound.play('start'); else Sound.play('start');   // the drums open the board, so they wait until the card is gone
   if (puz) setTimeout(() => { if (sid === G.searchId && G.puzzle) Puzzles.intro(); }, 500);
   if (G.net) toast(`Online match vs <b>${esc(CHARS.net.name)}</b>. You play ${G.player === WHITE ? 'White' : 'Black'}${G.myPowers.length ? '' : ' · no powers'}`, 3200);
   if (!puz && G.powersOn && (G.myPowers || []).some(k => !isRelic(k)) && !S.tipPowers) {   // first powers game: show how powers work, once
@@ -10530,8 +10606,8 @@ const Unmask = (() => {
     const T = (ms, f) => setTimeout(f, ms);
     Music.pause();
     T(700, () => { ov.classList.add('crack'); guard('mask crack', () => Sound.play('crack')); });
-    T(1300, () => { ov.classList.add('crack2'); document.body.classList.add('shaking'); guard('mask crack', () => Sound.play('capture')); });
-    T(2000, () => { document.body.classList.remove('shaking'); ov.classList.add('split'); guard('mask split', () => { Sound.play('bossboom'); Music.stinger('garden-intro'); }); App.buzz(120); });
+    T(1300, () => { ov.classList.add('crack2'); document.body.classList.add('shaking'); guard('mask crack', () => Sound.play('crack')); });
+    T(2000, () => { document.body.classList.remove('shaking'); ov.classList.add('split'); guard('mask split', () => { Sound.play('unmask'); }); App.buzz(120); });
     T(2600, () => ov.classList.add('reveal'));
     let closed = false;
     const close = () => { if (closed) return; closed = true; Music.resume(); ov.classList.add('off'); setTimeout(() => { ov.remove(); done(); }, 450); };
@@ -10559,7 +10635,7 @@ const Champion = (() => {
         <button type="button" class="ch-go">Continue</button></div>`;
     document.body.appendChild(ov);
     requestAnimationFrame(() => ov.classList.add('on'));
-    guard('champion fanfare', () => Sound.play('fanfare')); setTimeout(() => guard('champion fanfare', () => Sound.play('fanfare')), 1900); App.buzz(140);
+    guard('champion fanfare', () => { Sound.play('fanfare'); Music.start('legend'); }); App.buzz(140);
     let closed = false;
     const close = () => { if (closed) return; closed = true; ov.classList.add('off'); setTimeout(() => { ov.remove(); done(); }, 450); };
     ov.querySelector('.ch-go').onclick = close;
@@ -10630,7 +10706,8 @@ dock: () => motes(16),
 })();
 
 // ---------- the match intro: you vs them ----------
-let vsTimer = null;
+let vsTimer = null, afterVs = null;   // afterVs: what happens once the card has closed
+const vsClosed = () => { clearTimeout(vsTimer); const f = afterVs; afterVs = null; if (f) f(); };
 const isBoss = () => G.mode === 'bot' && (G.charId === 'keeper' || G.charId === 'leafy' || isGod() || (G.campaign && ['mo', 'ray'].includes(G.charId)) || (G.adventure && !!advNode() && advNode().t === 'boss'));
 // the final boss gets a cutscene instead of the plain card
 function showBoss() {
@@ -10644,12 +10721,12 @@ function showBoss() {
     <div class="boss-name">${name}</div><div class="boss-title">${god ? 'Every power. No mercy.' : ch.title}</div>
     <div class="boss-gear">${powers}</div><div class="boss-line"></div><div class="vs-tap">${matchMedia('(pointer:coarse)').matches ? 'tap' : 'click'} to face them</div></div>`;
   ov.classList.add('on'); document.body.classList.add('shaking');
-  Sound.play('bossboom'); Music.stinger('boss-intro');
+  Sound.play('bossboom');
   setTimeout(() => document.body.classList.remove('shaking'), 900);
   // type the greeting out, letter by letter, in their voice
   const el = ov.querySelector('.boss-line'); let i = 0;
   setTimeout(() => { Sound.voice(VOICES[ch.id], line, 'smug'); chatAdd('them', line); const tick = setInterval(() => { el.textContent = '“' + line.slice(0, ++i) + (i >= line.length ? '”' : ''); if (i >= line.length) clearInterval(tick); }, 28); }, 1500);
-  const close = () => { ov.classList.remove('on', 'boss'); clearTimeout(vsTimer); };
+  const close = () => { ov.classList.remove('on', 'boss'); vsClosed(); };
   ov.onclick = close; clearTimeout(vsTimer); vsTimer = setTimeout(close, 5200);
   return 5200;
 }
@@ -10664,7 +10741,7 @@ function showVs() {
     ov.classList.remove('boss');
     ov.innerHTML = `<div class="vs" style="--cac:#3a2208;--cbg:#e9a23b"><div class="vs-mode">Pass &amp; Play · ${G.hot.fmt === 'mirror' ? 'mirror powers' : G.hot.fmt === 'draft' ? 'picked powers' : 'random powers'}</div><div class="vs-row">${side(WHITE, G.myPowers)}<div class="vs-mid">VS</div>${side(BLACK, G.botPowers)}</div><div class="vs-tap">White starts: tap to begin</div></div>`;
     ov.classList.add('on'); Sound.play('vs');
-    const close = () => { ov.classList.remove('on'); clearTimeout(vsTimer); }; ov.onclick = close; clearTimeout(vsTimer); vsTimer = setTimeout(close, 2600); return 2600;
+    const close = () => { ov.classList.remove('on'); vsClosed(); }; ov.onclick = close; clearTimeout(vsTimer); vsTimer = setTimeout(close, 2600); return 2600;
   }
   const mode = G.daily ? `Daily Challenge #${G.daily.n}` : G.adventure ? `Adventure · Act ${ADV.act + 1}` : G.campaign ? `Campaign · stage ${CAMP.stage + 1} of ${CAMPAIGN.length}` : isPowers() ? 'Powers' : 'Classic';
   ov.innerHTML = `<div class="vs" style="--cac:${ch.colors.accent};--cbg:${ch.colors.bg}">
@@ -10673,8 +10750,8 @@ function showVs() {
     <div class="vs-mid">VS</div>
     <div class="vs-side foe"><div class="vs-av"><img src="${portraitUrl(ch)}" alt=""></div><b>${god ? 'The Machine God' : ch.name}</b><small>${ch.title} · ${botLabel()[1]}</small><div class="vs-gear">${theirs}</div></div></div>
     <div class="vs-tap">${matchMedia('(pointer:coarse)').matches ? 'tap' : 'click'} to start</div></div>`;
-  framed(ov.querySelector('.vs-av.you'), Profile.frame()); ov.classList.add('on'); Sound.play('vs'); if (CHAR_THEME[ch.id] === 'garden') Music.stinger('garden-intro');
-  const close = () => { ov.classList.remove('on'); clearTimeout(vsTimer); };
+  framed(ov.querySelector('.vs-av.you'), Profile.frame()); ov.classList.add('on'); Sound.play(G.adventure && advNode() && advNode().t === 'elite' ? 'vs-elite' : 'vs');
+  const close = () => { ov.classList.remove('on'); vsClosed(); };
   ov.onclick = close; clearTimeout(vsTimer); vsTimer = setTimeout(close, 2300);
   return 2300;
 }
@@ -11662,7 +11739,7 @@ const Finale = (() => {
     const to = m.power ? [m.to, m.b, m.a].find(v => typeof v === 'number' && v >= 0) : m.to;
     if (typeof to !== 'number' || to < 0) return 0;
     wrap.classList.add('finale'); wrap.dataset.fin = outcome;
-    guard('slow motion sound', () => Sound.play('slowmo'));
+    guard('final blow sound', () => Sound.play('finale', SLOW - 550));   // its hit comes 550 ms in, on the impact below
     const vig = document.createElement('div'); vig.className = 'fin-vig'; document.body.appendChild(vig);
     requestAnimationFrame(() => vig.classList.add('on'));
     // the attacker slides in, slowly, gathering speed at the end
@@ -11682,7 +11759,7 @@ const Finale = (() => {
       const b = document.createElement('div'); b.className = 'piece fin-boom'; at(b, hit, 0); pcLayer.appendChild(b); setTimeout(() => b.remove(), 1100);
       const f = document.createElement('div'); f.className = 'fin-flash ' + outcome; document.body.appendChild(f); setTimeout(() => f.remove(), 700);
       wrap.classList.remove('quake2'); void wrap.offsetWidth; wrap.classList.add('quake2'); setTimeout(() => wrap.classList.remove('quake2'), 600);
-      guard('final blow sound', () => Sound.play('finale')); App.buzz(90);
+      App.buzz(90);
       vig.classList.remove('on'); setTimeout(() => vig.remove(), 600);
       setTimeout(() => { wrap.classList.remove('finale'); delete wrap.dataset.fin; }, 500);
     }, SLOW);
@@ -11717,7 +11794,7 @@ const Juice = (() => {
       const d = 420 + i * 45 + Math.random() * 80;
       c.animate([{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 0 }, { transform: `translate(-50%,-50%) translate(${(Math.random() - .5) * 60}px, -40px) scale(1.15)`, opacity: 1, offset: .3 },
         { transform: `translate(-50%,-50%) translate(${tx - sx}px, ${ty - sy}px) scale(.7)`, opacity: 1 }], { duration: d, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'forwards' });
-      setTimeout(() => { c.remove(); guard('coin sound', () => Sound.play('tick')); }, d);
+      setTimeout(() => { c.remove(); guard('coin sound', () => Sound.play('coin')); }, d);
     }
     setTimeout(() => { dest.classList.remove('bump'); void dest.offsetWidth; dest.classList.add('bump'); }, 520);
   }

@@ -61,6 +61,7 @@ Chess Roguelike installs like an app: its own icon, full screen, no browser bar,
 This is a playtest and every message is read. Press the **feedback** button beside the board in the game, or [open an issue](https://github.com/LazyCodey314/Chess-Roguelike-Power-and-Tactics/issues/new/choose) (bug report or idea).
 
 ## What's new
+- **7.1.0**: new music and sound: 22 songs, one for every place and kind of fight, a two-song boss fight, a sound for each event, and every sound timed to its animation.
 - **7.0.0**: Puzzle mode: 20 pre-made battles to win with powers, in four difficulties, with stars, new icons and a new board. Ten new quick puzzles.
 - **6.3.0**: Six new events, 22 in all: a chess puzzle with a stake, a duel, a deserter, a locked chest, two gates and a mourner. Eleven old events rewritten.
 - **6.2.0**: Every power measured again over 200 battles: rarities and prices now follow strength. New Rocket and Phalanx, a better Savings Jar, gentler Act 3 fights.
@@ -110,4 +111,4 @@ This is a playtest and every message is read. Press the **feedback** button besi
 ## Credits
 - Engine: Stockfish compiled to WebAssembly (stockfish.js by Nathan Rugg), GPLv3. See [`licenses/`](licenses/NOTICE.txt).
 - Pieces via Lichess: Cburnett (GPLv2+), Merida (GPLv2+), Chessnut (Apache 2.0), Fantasy, Celtic and Spatial by Maurizio Monge (MIT), RhosGFX (CC0), Papercut by Nikolay Anzarov (CC BY 4.0). The painted sets are made from these; see the notice.
-- Music: Makai-symphony, MUSIC4VIDEO.
+- Music: RandomMind, MintoDog, Umplix, HoliznaCC0 and others, all CC0 (licenses/NOTICE.txt).
