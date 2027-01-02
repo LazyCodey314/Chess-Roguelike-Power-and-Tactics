@@ -1,0 +1,40 @@
+{
+ "name": "Update itch.io",
+ "on": {
+  "workflow_dispatch": {},
+  "workflow_run": {
+   "workflows": [
+    "Deploy Chess II"
+   ],
+   "types": [
+    "completed"
+   ]
+  }
+ },
+ "permissions": {
+  "contents": "read"
+ },
+ "concurrency": "itch",
+ "jobs": {
+  "push": {
+   "if": "github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'",
+   "runs-on": "ubuntu-latest",
+   "steps": [
+    {
+     "uses": "actions/checkout@v4",
+     "with": {
+      "ref": "main"
+     }
+    },
+    {
+     "name": "Send the game to itch.io",
+     "env": {
+      "BUTLER_API_KEY": "${{ secrets.BUTLER_API_KEY }}",
+      "ITCH_GAME": "lazycody314/chess-ii:html5"
+     },
+     "run": "set -euo pipefail\nif [ -z \"$BUTLER_API_KEY\" ]; then echo \"::warning::No itch.io key yet. Add the repository secret BUTLER_API_KEY, then run this again.\"; exit 0; fi\ntest -f play/index.html\nversion=$(python3 -c \"import json; print(json.load(open('play/version.json'))['version'])\")\ncurl -fsSL -o /tmp/butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default\nunzip -oq /tmp/butler.zip -d /tmp/butler\nchmod +x /tmp/butler/butler\n/tmp/butler/butler push play \"$ITCH_GAME\" --userversion \"$version\"\n/tmp/butler/butler status \"$ITCH_GAME\""
+    }
+   ]
+  }
+ }
+}
