@@ -165,7 +165,7 @@ svg use { fill: currentColor; }
 .btn svg { width: 20px; height: 20px; }
 .btn.warn { background: #b33430; } .btn.warn:hover { background: #c43b37; }
 .btn.claim { background: #2f5d8a; animation: glow 1.4s infinite; }
-@keyframes glow { 50% { box-shadow: 0 0 0 3px rgba(80,150,220,.35); } }
+@keyframes glow { 50% { filter: brightness(1.25); } }
 .newgame { margin: 0 10px 10px; height: 48px; border: none; border-radius: 7px; background: var(--green); color: #fff; font-weight: 800;
   font-size: 17px; cursor: pointer; box-shadow: 0 4px 0 var(--green-d); transition: background .1s; }
 .newgame:hover { background: var(--green-hi); }
@@ -413,12 +413,12 @@ body[data-scene="day"] .scene-img { background-image: url(scenes/park_day.webp);
 body[data-scene="off"] .scene { display: none; }
 .scene .vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 62% 70% at 50% 48%, rgba(16,16,15,.55), rgba(16,16,15,.12) 70%, rgba(8,8,8,.5)); }
 body[data-scene="day"] .scene .vignette { background: radial-gradient(ellipse 62% 70% at 50% 48%, rgba(20,22,20,.62), rgba(20,22,20,.25) 70%, rgba(8,10,8,.55)); }
-.dapple { position: absolute; inset: -15%; opacity: 0; mix-blend-mode: soft-light; transition: opacity 1s;
+.dapple { position: absolute; inset: -15%; opacity: 0; transition: opacity 1s;
   background: radial-gradient(circle at 18% 22%, rgba(255,226,160,.5), transparent 9%), radial-gradient(circle at 26% 34%, rgba(255,226,160,.38), transparent 6%),
     radial-gradient(circle at 80% 16%, rgba(255,226,160,.45), transparent 8%), radial-gradient(circle at 72% 30%, rgba(255,226,160,.3), transparent 5%),
     radial-gradient(circle at 12% 70%, rgba(255,226,160,.32), transparent 7%), radial-gradient(circle at 88% 64%, rgba(255,226,160,.36), transparent 8%),
     radial-gradient(circle at 60% 8%, rgba(255,226,160,.28), transparent 6%); }
-body.ambient .dapple { opacity: 1; animation: dapple 16s ease-in-out infinite alternate; }
+body.ambient .dapple { opacity: .22; animation: dapple 16s ease-in-out infinite alternate; }
 @keyframes dapple { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(1.2%, -.8%) scale(1.03); } 100% { transform: translate(-1%, .6%) scale(.99); } }
 .leaves { position: absolute; inset: 0; }
 .leaves i { position: absolute; top: -40px; width: 24px; height: 24px; background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M4 20C3 12 8 4 20 3c1 10-5 17-16 17z%22 fill=%22%239a8f4e%22/%3E%3Cpath d=%22M4 20C3 12 8 4 20 3C14 9 9 14 4 20z%22 fill=%22%237f7a40%22/%3E%3Cpath d=%22M4 20Q11 12 18 5%22 stroke=%22%235f5d32%22 stroke-width=%22.6%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") center / contain no-repeat;
@@ -560,7 +560,7 @@ body.ambient .dapple { opacity: 1; animation: dapple 16s ease-in-out infinite al
 .rung.won::after { content: ""; position: absolute; inset: 0; background: rgba(40,90,30,.35); }
 .rung.won i { position: absolute; right: 4px; top: 3px; z-index: 1; font-style: normal; font-weight: 900; color: #b7f07a; text-shadow: 0 1px 3px #000; }
 .rung.next { box-shadow: 0 0 0 3px #e0a526, 0 0 18px rgba(224,165,38,.55); animation: nextpulse 1.6s ease-in-out infinite; }
-@keyframes nextpulse { 50% { box-shadow: 0 0 0 3px #f3c254, 0 0 26px rgba(224,165,38,.8); } }
+@keyframes nextpulse { 50% { filter: brightness(1.2); } }
 .kit { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; color: var(--muted); }
 .kit > span { padding-top: 4px; font-weight: 700; flex: none; }
 .kit > div { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -768,7 +768,7 @@ body { background: var(--bg); }
 #voiceTest .vt { display: flex; align-items: center; gap: 5px; font-size: 12px; }
 #voiceTest .vt img { width: 20px; height: 20px; border-radius: 50%; }
 .hl .danger { background: radial-gradient(circle, rgba(255,60,40,.0) 40%, rgba(255,60,40,.55) 75%); box-shadow: inset 0 0 0 3px rgba(255,70,50,.85); animation: dangerpulse 1s ease-in-out infinite; z-index: 2; }
-@keyframes dangerpulse { 50% { box-shadow: inset 0 0 0 5px rgba(255,90,60,1); } }
+@keyframes dangerpulse { 50% { opacity: .62; } }
 .hl .danger::after { content: "!"; position: absolute; left: 4%; top: 2%; font-weight: 900; color: #fff; background: #e0402c; width: 1.3em; height: 1.3em; border-radius: 50%;
   display: grid; place-items: center; font-size: max(10px, calc(var(--board) / 50)); }
 .hl .kill { box-shadow: inset 0 0 0 3px #ffd36b; background: radial-gradient(circle, rgba(255,211,107,.0) 45%, rgba(255,211,107,.45) 80%); animation: dangerpulse 1.2s ease-in-out infinite; }
@@ -1154,11 +1154,11 @@ section[data-tab="sound"] .menu-cols.one { max-width: none; }
 .rw.rar-epic,.pcard.rar-epic,.offer.rar-epic,.pw.rar-epic{box-shadow:inset 0 0 0 1.5px #b47cf0aa}
 .rar-legendary{position:relative;box-shadow:inset 0 0 0 2px #f2c14e,0 0 16px rgba(242,193,78,.35)!important;overflow:hidden}
 .rar-legendary::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:linear-gradient(115deg,transparent 35%,rgba(255,228,150,.28) 48%,rgba(255,255,255,.12) 52%,transparent 64%);background-size:260% 100%;animation:goldsheen 3.4s linear infinite}
+  background:linear-gradient(115deg,transparent 35%,rgba(255,228,150,.28) 48%,rgba(255,255,255,.12) 52%,transparent 64%);animation:goldsheen 3.4s linear infinite}
 .rar-legendary h5,.rar-legendary .pn,.rar-legendary .ot b{color:#f6d47a}
 .pw.rar-legendary.cool::after{animation:none;background-size:auto}
 .pw.rar-legendary:disabled:not(.cool)::after{animation:none;opacity:0}
-@keyframes goldsheen{from{background-position:130% 0}to{background-position:-130% 0}}
+@keyframes goldsheen{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){.rar-legendary::after{animation:none}}
 .rw{position:relative}
 .pw.armed.rar-epic,.pw.armed.rar-legendary{box-shadow:inset 0 0 0 2.5px var(--pc),0 0 16px rgba(242,193,78,.35)!important}
@@ -1261,7 +1261,8 @@ section[data-tab="sound"] .menu-cols.one { max-width: none; }
 .pw { background: #223027; box-shadow: inset 0 0 0 1.5px #3c5243; }
 .pw .pn { color: #f1f5ef; }
 .pw.go { background: linear-gradient(180deg, color-mix(in srgb, var(--pc) 42%, #18231c), color-mix(in srgb, var(--pc) 16%, #18231c));
-  box-shadow: inset 0 0 0 2px var(--pc), 0 0 16px color-mix(in srgb, var(--pc) 60%, transparent); animation: pwbreathe 2.4s ease-in-out infinite; }
+  box-shadow: inset 0 0 0 2px var(--pc), 0 0 16px color-mix(in srgb, var(--pc) 40%, transparent); }
+.pw.go:not(.rar-legendary, .armed)::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 20px color-mix(in srgb, var(--pc) 75%, transparent); animation: pwbreathe 2.4s ease-in-out infinite; }
 .pw.go .ic { box-shadow: 0 0 0 2px rgba(255,255,255,.85), 0 0 12px var(--pc); }
 .pw.go::before { content: 'READY'; position: absolute; top: 4px; left: 5px; font-size: 8.5px; font-weight: 900; letter-spacing: .08em; line-height: 13px;
   padding: 0 4px; border-radius: 4px; background: var(--pc); color: #0c120e; text-shadow: none; }
@@ -1272,9 +1273,8 @@ section[data-tab="sound"] .menu-cols.one { max-width: none; }
 .pw.cool .ic { filter: grayscale(1) brightness(.45) !important; }
 .pw:disabled:not(.cool):not(.passive) { opacity: .7; }
 .pw.armed { animation: none; background: color-mix(in srgb, var(--pc) 30%, #1b261f); box-shadow: inset 0 0 0 3px #fff, 0 0 22px var(--pc) !important; }
-@keyframes pwbreathe { 0%, 100% { box-shadow: inset 0 0 0 2px var(--pc), 0 0 8px color-mix(in srgb, var(--pc) 40%, transparent); }
-  50% { box-shadow: inset 0 0 0 2px var(--pc), 0 0 20px color-mix(in srgb, var(--pc) 75%, transparent); } }
-@media (prefers-reduced-motion: reduce) { .pw.go { animation: none; } }
+@keyframes pwbreathe { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pw.go::after { animation: none !important; } }
 @media (max-width: 700px) { .powerbar { margin: 6px 6px 2px; padding: 6px 6px 7px; } .pw-head { margin-bottom: 4px; font-size: 9.5px; } .pw.go::before { font-size: 7.5px; top: 2px; left: 3px; padding: 0 3px; line-height: 11px; } }
 
 /* ---------- v4.17: the first-time coach ---------- */
@@ -1333,11 +1333,11 @@ html:not(.dev) [data-dev] { display: none !important; }
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg stroke='%23ffffff' stroke-width='2.2' fill='none' stroke-linecap='round' opacity='.9'%3E%3Cpath d='M0 18 L16 12 L24 0M0 40 L10 30 L30 26 L38 8 L44 0M100 78 L86 84 L78 100M100 60 L88 66 L70 70 L64 88 L58 100M12 30 L4 22M30 26 L26 16M86 84 L94 92M70 70 L76 80'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100%; }
 .over .frost::after { content: ""; position: absolute; top: -50%; left: -60%; width: 40%; height: 200%; transform: rotate(25deg);
   background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation: frostshine 2.8s ease-in-out infinite; }
-@keyframes frostshine { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+@keyframes frostshine { 0%, 55% { transform: rotate(25deg); } 100% { transform: translateX(475%) rotate(25deg); } }
 .over .dome { border-radius: 50%; transform: scale(.94);
   background: radial-gradient(circle at 34% 28%, rgba(255,255,255,.45) 0 9%, rgba(160,205,255,.1) 30%, rgba(80,150,255,.14) 62%, rgba(90,170,255,.45) 92%, rgba(90,170,255,0) 100%);
   box-shadow: 0 0 calc(var(--board) / 45) rgba(80,160,255,.85), inset 0 0 calc(var(--board) / 60) rgba(150,205,255,.8); animation: domepulse 1.8s ease-in-out infinite; }
-@keyframes domepulse { 50% { box-shadow: 0 0 calc(var(--board) / 30) rgba(80,160,255,1), inset 0 0 calc(var(--board) / 45) rgba(170,215,255,.95); } }
+@keyframes domepulse { 50% { opacity: .72; } }
 @media (prefers-reduced-motion: reduce) { .over .frost::after, .over .dome { animation: none; } .board-wrap.punch, .board-wrap.quake1, .board-wrap.quake2 { animation: none; } }
 .pfx-title { position: absolute; left: 0; right: 0; top: 30%; z-index: 31; pointer-events: none; text-align: center; opacity: 0; }
 .pfx-title b { display: block; font-weight: 900; font-style: italic; letter-spacing: .02em; line-height: 1; color: #fff;
@@ -2181,8 +2181,9 @@ body { --bfull: var(--board); }
 .map-sheet { position: relative; width: 100%; overflow: hidden; background: #4a4a2c; } .map-sheet.a2 { background: #1d231a; }
 .map-sheet::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 46px 8px rgba(10,6,2,.75), inset 0 0 0 1px rgba(0,0,0,.6); }
 .map-land { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .12s ease-out; } .map-land.on { opacity: 1; }
-.pmap { position: relative; display: block; width: 100%; height: 100%; }
-.pmap .pm-night, .pmap .pm-fog, .pmap .walker { pointer-events: none; }
+.pmap { position: absolute; inset: 0; display: block; width: 100%; height: 100%; } .pmap.roads, .pmap.you { pointer-events: none; } .pmap.you { will-change: transform; }
+.pm-night { position: absolute; left: -55%; top: -55%; width: 210%; height: 210%; pointer-events: none; will-change: transform; }
+.pmap .pm-fog, .pmap .walker { pointer-events: none; }
 .pmap .path { fill: none; stroke: #3b2614; stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: .1 9; opacity: .78; } .pmap.a2 .path { stroke: #e6cf9a; opacity: .5; }
 .pmap .path.walked { stroke: #b3241f; stroke-width: 3; stroke-dasharray: none; opacity: 1; } .pmap .cord-shade { fill: none; stroke: #000; stroke-width: 3.4; opacity: .35; transform: translate(1.5px, 2.5px); }
 .pmap .hit { fill: transparent; } .pmap .stop { transition: transform .16s ease-out; transform-box: fill-box; transform-origin: 50% 80%; }
@@ -2196,7 +2197,7 @@ body { --bfull: var(--board); }
 @keyframes pmblink { 0%, 86%, 100% { opacity: 0; } 8%, 40% { opacity: .9; } 43% { opacity: 0; } 46%, 80% { opacity: .9; } } @keyframes pmfog { to { transform: translateX(46px); } }
 .pmap .wk-dust { fill: #d9c08a; opacity: .55; transform-box: fill-box; transform-origin: center; animation: wkDust .7s ease-out forwards; } @keyframes wkDust { to { opacity: 0; transform: translate(var(--dx, 0), -7px) scale(1.9, 1.7); } }
 .prints { fill: rgba(44,28,12,.5); } .pmap.a2 .prints { fill: rgba(0,0,0,.6); }
-.map-sheet { transition: scale .6s ease-in-out; } .map-sheet.walking { scale: 1.09; }
+.map-sheet { transition: scale .6s ease-in-out; will-change: scale; } .map-sheet.walking { scale: 1.09; }
 .pm-lamp { fill: url(#pmGlow); opacity: 0; transition: opacity .7s; pointer-events: none; mix-blend-mode: screen; } .pm-lamp.near { opacity: 1; animation: lampUp 1.3s steps(7) infinite; } @keyframes lampUp { 50% { opacity: .8; } }
 .pm-birds { pointer-events: none; } .pm-birds g { animation: birdOff 1.9s cubic-bezier(.3,.1,.6,1) both; } .pm-birds path { fill: none; stroke: #1c1712; stroke-width: 2.2; stroke-linecap: round; transform-box: fill-box; transform-origin: 50% 100%; animation: birdFlap .2s linear infinite alternate; } .pmap.a2 .pm-birds path { stroke: #c9d2c4; }
 @keyframes birdOff { 0% { opacity: 0; } 8% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)); } } @keyframes birdFlap { to { transform: scaleY(-.7); } }
@@ -2451,6 +2452,10 @@ body.vic-still::after { content: ""; position: fixed; inset: 0; z-index: 125; po
 .mist { position: fixed; inset: 0; pointer-events: none; z-index: 5; } .mist i { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(255,250,236,.8), rgba(246,234,208,.34) 45%, transparent 70%); opacity: 0; animation: mistUp .85s ease-out both; }
 @keyframes mistUp { 0% { opacity: 0; transform: scale(.5); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), -58px) scale(1.7); } }
 @media (max-width: 600px) { #vsOv .boss-name { font-size: 6.2vw; letter-spacing: .05em; overflow-wrap: normal; } }
+/* what moves behind an open window stands still: nobody sees it, and the blur over it would be worked out again for every frame */
+body.covered :is(.leaves i, .dapple, #bFeedback2, .pw::after), body.in-menu :is(#bFeedback2, .pw::after), body.vic-still :is(.leaves i, .dapple), body.over-map .pmap :is(.halo, .pm-eyes, .pm-fog, .pm-lamp) { animation-play-state: paused !important; }
+/* long lists: what is not in view is not worked out */
+.cl { content-visibility: auto; contain-intrinsic-size: auto 210px; } .pf-t { content-visibility: auto; contain-intrinsic-size: auto 110px; }
 </style>
 </head>
 <body>
@@ -5316,8 +5321,16 @@ const Coach = (() => {
 const TYPE_CH = ' PNBRQK';
 
 // ---------- version + changelog ----------
-const VERSION = '7.2.1';
+const VERSION = '7.3.0';
 const CHANGELOG = [
+  { v: '7.3.0', date: '2 Jan 2027', title: 'Smooth Running', items: [
+    'The whole game runs lighter: the menu, the map, every battle and every event',
+    'The Adventure map opens without a pause, and your totem walks it smoothly on slower computers too',
+    'Event pictures adjust themselves to your device',
+    'Nothing moves behind an open window any more, so phones stay cooler and the battery lasts longer',
+    'Classic games stop thinking once the position is clear, instead of working all through your turn',
+    'The menu loads less before you can play, and your next visits start faster',
+  ] },
   { v: '7.2.1', date: '2 Jan 2027', title: 'Only One Is Yours', items: [
     'What you choose stays where it is and lights up, and everything else evaporates. For pieces, powers, relics and every choice in an event',
   ] },
@@ -6387,13 +6400,18 @@ function makeStockfish() {
 const SF = (() => {
   // Two analysers in relay: a new position starts at once on the idle one while the busy one stops.
   // (The WebAssembly build can take a second to react to "stop", which made the bar lag.)
-  const pool = [];
-  for (let i = 0; i < 2; i++) {
-    const w = makeStockfish(); if (!w) break;
-    const a = { w, busy: false, cur: null };
-    w.onmessage = e => onLine(a, String(e.data));
-    w.postMessage('uci'); w.postMessage('setoption name Hash value 32'); w.postMessage('isready');
-    pool.push(a);
+  // They start with the first Classic game, not with the page: the menu and the other modes never need them.
+  let pool = null;
+  function boot() {
+    if (pool) return pool; pool = [];
+    for (let i = 0; i < 2; i++) {
+      const w = makeStockfish(); if (!w) break;
+      const a = { w, busy: false, cur: null };
+      w.onmessage = e => onLine(a, String(e.data));
+      w.postMessage('uci'); w.postMessage('setoption name Hash value 32'); w.postMessage('isready');
+      pool.push(a);
+    }
+    return pool;
   }
   let queued = null;
   function onLine(a, line) {
@@ -6417,9 +6435,9 @@ const SF = (() => {
     a.w.postMessage(`position fen ${req.fen}${req.moves.length ? ' moves ' + req.moves.join(' ') : ''}`);
     a.w.postMessage(`go movetime ${req.ms}`);
   }
-  function cancelAll() { for (const a of pool) if (a.busy && a.cur && !a.cur.cancelled) { a.cur.cancelled = true; a.w.postMessage('stop'); } }
+  function cancelAll() { for (const a of pool || []) if (a.busy && a.cur && !a.cur.cancelled) { a.cur.cancelled = true; a.w.postMessage('stop'); } }
   function analyze(req) {
-    if (!pool.length) return false;
+    if (!boot().length) return false;
     cancelAll();
     const idle = pool.find(a => !a.busy);
     if (idle) start(idle, req); else queued = req;
@@ -6427,7 +6445,7 @@ const SF = (() => {
   }
   // one-off analysis (used to fill gaps for the accuracy report); runs after the live analysis
   function stop() { queued = null; cancelAll(); }
-  return { analyze, stop, ok: () => pool.length > 0 };
+  return { analyze, stop, ok: () => boot().length > 0 };
 })();
 
 // evaluation in centipawns from White's view (mates as ±(100000 - n))
@@ -6465,7 +6483,8 @@ function requestEval() {
       else if (Math.abs(botCp) < 150) G.botMood = null;
     }
   };
-  if (!isPowers() && SF.analyze({ key, fen: G.startFen, moves: G.hist.map(h => h.uci), turn: G.pos.turn, ms: 8000,
+  if (!isPowers() && SF.analyze({ key, fen: G.startFen, moves: G.hist.map(h => h.uci), turn: G.pos.turn, ms: 6000, maxDepth: S.evalBar === 'on' ? 20 : 14,   // deep enough for the bar or a hint; then the processor rests
+     
       onInfo: info => { if (accept(info) && (info.depth >= 8 || info.mate !== null)) take(info); } })) return;
   // own engine: a quick look, then a deeper one (on its own worker, restarted if a stale search is still running)
   const run = (time, depth) => askEval({ rating: 2000, time }, res => {
@@ -8729,11 +8748,12 @@ function buildLooks() {
   const tag = (kind, k) => !LOOK_LOCK[kind][k] ? '' : lookLocked(kind, k) ? ` disabled title="${lookHow(kind, k)} to use this"` : ` title="Earned: ${lookHow(kind, k)}"`;
   const badge = (kind, k) => { const g = LOOK_LOCK[kind][k]; return g ? `<i class="look-lock${lookLocked(kind, k) ? '' : ' won'}">${lookLocked(kind, k) ? '<svg class="emb" viewBox="0 0 512 512"><use href="#e-lock"/></svg>' : '★'}${typeof g === 'number' ? ' A' + g : ''}</i>` : ''; };
   const opt = (kind, k, pic, name) => `<button class="opt${LOOK_LOCK[kind][k] ? ' look-reward' : ''}" data-v="${k}"${tag(kind, k)}>${pic}${name}${badge(kind, k)}${LOOK_LOCK[kind][k] && lookLocked(kind, k) && typeof LOOK_LOCK[kind][k] !== 'number' ? `<small class="how">${lookHow(kind, k)}</small>` : ''}</button>`;
-  $('[data-key=pieces]').innerHTML = Object.entries(PIECE_SETS).map(([k, n]) => opt('pieces', k, `<span class="pp"><img src="pieces/${k}/wN.svg" alt=""><img src="pieces/${k}/bQ.svg" alt=""></span>`, n)).join('');
+  const fill = (box, html) => { if (box.made !== html) { box.innerHTML = html; box.made = html; } };   // built again only when something was unlocked or changed
+  fill($('[data-key=pieces]'), Object.entries(PIECE_SETS).map(([k, n]) => opt('pieces', k, `<span class="pp"><img src="pieces/${k}/wN.svg" alt=""><img src="pieces/${k}/bQ.svg" alt=""></span>`, n)).join(''));
   const painted = Object.keys(THEMES).filter(k => THEMES[k][3]);
   const swatch = (k, [l, d, tex, pic]) => pic ? `<span class="swatch pic" style="background-position-x:${(painted.indexOf(k) / (painted.length - 1) * 100).toFixed(3)}%"></span>` : `<span class="swatch${tex ? ' tex-' + tex : ''}" style="--sl:${l};--sd:${d}">${'<i></i>'.repeat(8)}</span>`;
   const boards = ks => ks.map(k => opt('theme', k, swatch(k, THEMES[k]), THEME_NAMES[k])).join('');
-  $('[data-key=theme]').innerHTML = `<h6>Painted</h6>${boards(painted)}<h6>Plain</h6>${boards(Object.keys(THEMES).filter(k => !THEMES[k][3]))}<button class="opt" data-v="random"><span class="swatch random"></span>Random</button>`;
+  fill($('[data-key=theme]'), `<h6>Painted</h6>${boards(painted)}<h6>Plain</h6>${boards(Object.keys(THEMES).filter(k => !THEMES[k][3]))}<button class="opt" data-v="random"><span class="swatch random"></span>Random</button>`);
   $('#totemPick').innerHTML = Totem.picker();
 }
 function buildMenu() {
@@ -8756,7 +8776,6 @@ function buildMenu() {
     S.myPower = Object.keys(POWERS).filter(x => set.has(x)).join(',');
     saveSettings(); syncMenu();
   });
-  buildLooks();
   // v4.12: rarest first when rarity is on; on phones each card is a slim row that opens on tap
   const RANK = { legendary: 0, epic: 1, rare: 2, common: 3 };
   const pkeys = Object.keys(POWERS); if (rarityOn()) pkeys.sort((a, b) => RANK[rarityOf(a)] - RANK[rarityOf(b)]);
@@ -8894,6 +8913,12 @@ function openMenu(settingsOnly) {
   { const m = $('#menu .menu'); if (m) m.scrollTop = 0; const mo = $('#menu'); if (mo) mo.scrollTop = 0; }   // always open at the top
   if (!settingsOnly) menuMusic();
 }
+// when the browser has nothing better to do
+const idle = fn => (window.requestIdleCallback || (f => setTimeout(f, 200)))(() => guard('idle work', fn), { timeout: 1500 });
+// which windows are open, so that what moves behind them can stand still (see .covered)
+{ const look = () => { const open = [...document.querySelectorAll('body > .overlay.on')]; document.body.classList.toggle('in-menu', open.some(o => o.id === 'menu')); document.body.classList.toggle('covered', open.some(o => o.id !== 'menu')); document.body.classList.toggle('over-map', open.some(o => o.id === 'advEvOv')); };
+  const each = new MutationObserver(look), watch = () => { document.querySelectorAll('body > .overlay:not([data-seen])').forEach(o => { o.dataset.seen = ''; each.observe(o, { attributeFilter: ['class'] }); }); look(); };
+  new MutationObserver(watch).observe(document.body, { childList: true }); watch(); }
 // café music in the menu, unless a game is under way behind it
 const gameLive = () => G && G.pos && !G.over && G.hist && G.hist.length > 0;
 function menuMusic() { if (S.menuMusic !== 'off' && !gameLive()) Music.menu(); }
@@ -8989,7 +9014,7 @@ const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Mat
 const MAP_SHEETS = {
   scenery: ['map/scenery.webp', 7, 176, ['oak1', 'oak2', 'maple', 'rosetree', 'pine1', 'pine2', 'pine3', 'deadtree', 'willow', 'bush', 'rosebush', 'rocks', 'rock1', 'stump', 'hedge', 'topiary', 'fountain', 'arbour', 'statue_', 'shack', 'lamp', 'mushrooms', 'grave', 'reeds', 'bench', 'dock', 'rowboat', 'duckw']],
   stops: ['map/stops.webp', 3, 220, ['fight', 'elite', 'event', 'shop', 'treasure', 'rest']],
-  totems: ['map/totems.webp', 5, 256, ['owl', 'raven', 'stag', 'dragon', 'bear', 'rune', 'moai', 'kraken', 'frog', 'cat', 'rex', 'duckling', 'teapot', 'boat', 'crownt', 'king', 'palequeen', 'blindbishop', 'jester', 'headsman', 'littleprince', 'wolf', 'foxt', 'hare', 'fisherman', 'maskdancer', 'kneelknight', 'weepangel', 'lion', 'tortoise', 'gargoyle', 'windup']],
+  totems: ['map/totems.webp', 5, 192, ['owl', 'raven', 'stag', 'dragon', 'bear', 'rune', 'moai', 'kraken', 'frog', 'cat', 'rex', 'duckling', 'teapot', 'boat', 'crownt', 'king', 'palequeen', 'blindbishop', 'jester', 'headsman', 'littleprince', 'wolf', 'foxt', 'hare', 'fisherman', 'maskdancer', 'kneelknight', 'weepangel', 'lion', 'tortoise', 'gargoyle', 'windup']],
 };
 const sheetCell = (sheet, name) => { const [, cols, cell, names] = MAP_SHEETS[sheet], i = names.indexOf(name); return [(i % cols) * cell, Math.floor(i / cols) * cell, cell]; };
 // one picture from a sheet as HTML (for buttons and legends)
@@ -9034,11 +9059,11 @@ const Totem = (() => {
   // hops along the path (or straight in from the gate), one footstep at a time, and lands on the stop
   function walk(ov, node, path) {
     const el = ov.querySelector('.walker'); if (!el) return Promise.resolve();
-    const body = el.querySelector('.wk-body'), pic = body.querySelector('svg'), light = ov.querySelector('#pmLight'), from = [+el.dataset.x, +el.dataset.y], to = node.getAttribute('transform').match(/-?[\d.]+/g).map(Number);
+    const body = el.querySelector('.wk-body'), pic = body.querySelector('svg'), night = ov.querySelector('.pm-night'), from = [+el.dataset.x, +el.dataset.y], to = node.getAttribute('transform').match(/-?[\d.]+/g).map(Number);
     const len = path ? path.getTotalLength() : Math.hypot(to[0] - from[0], to[1] - from[1]), sc = ov.querySelector('.map-scroll');
     const at = k => { if (path) { const p = path.getPointAtLength(len * k); return [p.x, p.y]; } return [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k]; };
     const hops = Math.max(3, Math.round(len / 27)), still = matchMedia('(prefers-reduced-motion: reduce)').matches || S.anim === 'none', ms = still ? 1 : Math.min(2600, hops * 215);
-    const sheet = ov.querySelector('.map-sheet'), svg = ov.querySelector('.pmap'), high = svg.viewBox.baseVal.height, wary = MapArt.life(svg);
+    const sheet = ov.querySelector('.map-sheet'), svg = ov.querySelector('.pmap.stops'), high = svg.viewBox.baseVal.height, wary = MapArt.life(svg);
     let seen = sc ? sc.scrollTop : 0; if (!still) sheet.classList.add('walking');
     return new Promise(res => {
       let t0 = null, landed = 0;
@@ -9047,8 +9072,8 @@ const Totem = (() => {
         el.setAttribute('transform', `translate(${x.toFixed(1)} ${(y + 6 * k).toFixed(1)})`);
         body.setAttribute('transform', `translate(0 ${(-up * 11).toFixed(1)}) rotate(${(lean * up).toFixed(1)})`);
         const [x0, y0] = at(Math.max(0, k - 0.03)), [x1, y1] = at(Math.min(1, k + 0.03)); pic.setAttribute('viewBox', view(heading(x1 - x0, y1 - y0)));
-        if (light) { light.setAttribute('cx', x.toFixed(1)); light.setAttribute('cy', (y - 14).toFixed(1)); }
-        if (Math.floor(h) > landed) { landed = Math.floor(h); if (landed < hops) { guard('footstep', () => Sound.play(ADV.act === 1 ? 'step-leaves' : 'step')); puff(el, x, y); step(svg, x0, y0, x1, y1, landed); wary(x, y); } }
+        MapArt.lantern(night, x, y);
+        if (Math.floor(h) > landed) { landed = Math.floor(h); if (landed < hops) { guard('footstep', () => Sound.play(ADV.act === 1 ? 'step-leaves' : 'step')); puff(el, x, y); step(ov, x0, y0, x1, y1, landed); wary(x, y); } }
         // the camera: it follows a little behind, and leans in while you walk
         if (sc) { const want = y / high * sc.scrollHeight - sc.clientHeight * 0.56; seen += (want - seen) * 0.09; sc.scrollTop = seen; }
         if (!still) sheet.style.transformOrigin = `${(x / svg.viewBox.baseVal.width * 100).toFixed(1)}% ${(y / high * 100).toFixed(1)}%`;
@@ -9061,7 +9086,7 @@ const Totem = (() => {
   function puff(el, x, y) { for (const [dx, r] of [[-7, 9], [7, 8], [0, 12]]) { const c = svgNode('ellipse', { class: 'wk-dust', cx: x + dx, cy: y + 5, rx: r, ry: r * 0.4, style: `--dx:${dx * 1.8}px` }); el.before(c); setTimeout(() => c.remove(), 720); } }
   // a footprint: left, right, left, across the way you are going
   const print = (x0, y0, x1, y1, i) => { const d = Math.hypot(x1 - x0, y1 - y0) || 1, side = i % 2 ? 4.5 : -4.5, x = x1 - (y1 - y0) / d * side, y = y1 + (x1 - x0) / d * side; return `translate(${x.toFixed(1)} ${(y + 4).toFixed(1)}) rotate(${(Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI).toFixed(0)})`; };
-  const step = (svg, x0, y0, x1, y1, i) => svg.querySelector('.prints').append(svgNode('ellipse', { rx: 4.2, ry: 2.3, transform: print(x0, y0, x1, y1, i) }));
+  const step = (ov, x0, y0, x1, y1, i) => ov.querySelector('.prints').append(svgNode('ellipse', { rx: 4.2, ry: 2.3, transform: print(x0, y0, x1, y1, i) }));
   // the prints on a road you have walked before
   const prints = q => { const at = t => [0, 1].map(i => (1 - t) ** 2 * q[i] + 2 * t * (1 - t) * q[i + 2] + t * t * q[i + 4]), n = Math.round(Math.hypot(q[4] - q[0], q[5] - q[1]) / 14); let out = '';
     for (let i = 2; i < n - 1; i++) out += `<ellipse rx="4.2" ry="2.3" transform="${print(...at((i - 0.5) / n), ...at(i / n), i)}"/>`; return out; };
@@ -9077,7 +9102,8 @@ const MapArt = (() => {
     { road: '#8a7550', edge: '#17140c', water: ['#2f4a48', '#152826'], shore: '#4a4230', dark: 0.86, night: '#050806', glow: '#ffc070' },
   ];
   const imgs = {};
-  const image = src => imgs[src] || (imgs[src] = new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('missing picture ' + src)); i.src = src; }));
+  const image = src => imgs[src] || (imgs[src] = new Promise((res, rej) => { const i = new Image(); i.onload = () => i.decode().catch(() => {}).then(() => res(i));   // unpacked in the background, not while it is being drawn
+    i.onerror = () => rej(new Error('missing picture ' + src)); i.src = src; }));
 
   // where everything goes; the same run always gives the same park
   function layout(map, act, seed, wide) {
@@ -9090,7 +9116,9 @@ const MapArt = (() => {
         roads.push({ r, n, m, q: [x1, y1, cx, cy, x2, y2] });
         for (let i = 0; i <= 14; i++) { const t = i / 14, u = 1 - t; samples.push([u * u * x1 + 2 * u * t * cx + t * t * x2, u * u * y1 + 2 * u * t * cy + t * t * y2]); } }); }));
     // how much open ground there is around a point
-    const room = (x, y) => { let d = 1e9; for (const [px, py] of samples) d = Math.min(d, Math.hypot(px - x, py - y) - 7); for (const [px, py] of stops) d = Math.min(d, Math.hypot(px - x, py - y) - 25);
+    const near = (list, x, y) => { let d = 1e12; for (let i = 0; i < list.length; i += 2) { const a = list[i] - x, b = list[i + 1] - y, q = a * a + b * b; if (q < d) d = q; } return Math.sqrt(d); };
+    const road = Float64Array.from(samples.flat()), halts = Float64Array.from(stops.flat());
+    const room = (x, y) => { let d = Math.min(near(road, x, y) - 7, near(halts, x, y) - 25);
       if (y < 84 && Math.abs(x - W / 2) < 150) d = Math.min(d, 0); return d; };
     const things = [], taken = [], places = [], lights = [];
     const clear = (x, y, s) => !taken.some(([tx, ty, tr]) => Math.hypot(tx - x, (ty - y) * 1.25) < tr + s);
@@ -9148,13 +9176,18 @@ const MapArt = (() => {
   // an act's landscape is worked out and painted once, then kept: opening the map costs nothing after that
   let kept = null;
   function plan(map, act, seed, wide) { const key = `${act}:${seed}:${wide}:${map.flat().map(n => n.c + n.t[0]).join('')}`; if (!kept || kept.key !== key) kept = { key, L: layout(map, act, seed, wide), art: null }; return kept.L; }
-  async function show(canvas, L) {
-    if (!kept || kept.L !== L) return paint(canvas, L);
-    if (!kept.art) { const art = document.createElement('canvas'); kept.art = paint(art, L).then(() => art); }
-    const { art } = kept, done = await art; canvas.width = done.width; canvas.height = done.height; canvas.getContext('2d').drawImage(done, 0, 0); canvas.classList.add('on');
-  }
+  // the painted canvas itself goes into the map (a copy of it would cost as much as painting it)
+  const art = L => { if (kept.art) return kept.art; const c = document.createElement('canvas'); c.className = 'map-land'; return kept.art = paint(c, L).then(() => c); };
+  async function show(canvas, L) { const c = await art(L); if (canvas.isConnected && kept.L === L) canvas.replaceWith(c); }
   // paint the map that will be needed next, while a battle or its last moment is still on screen
-  function warm() { const L = plan(ADV.map, ADV.act, ADV.seed, innerWidth > 760); if (!kept.art) show(document.createElement('canvas'), L); if (ADV.act < 2) image(`map/ground${ADV.act + 1}.webp`); }
+  function warm() { const L = plan(ADV.map, ADV.act, ADV.seed, innerWidth > 760); art(L); if (ADV.act < 2) image(`map/ground${ADV.act + 1}.webp`); }
+  // The dark with a hole of light in it, drawn once, very small, and stretched over the map. Carrying the lantern only slides it: nothing is drawn again
+  const DARK = 2.1;
+  function dusk(cv, L, r) {
+    const look = LOOK[L.act], k = 0.2, g = cv.getContext('2d'); cv.width = L.W * DARK * k; cv.height = L.H * DARK * k; const x = cv.width / 2, y = cv.height / 2, q = g.createRadialGradient(x, y, 0, x, y, r * k), tint = (hex, a) => hex + Math.round(a * 255).toString(16).padStart(2, '0');
+    q.addColorStop(0, tint(look.glow, 0.16)); q.addColorStop(0.22, tint(look.glow, 0.05)); q.addColorStop(0.45, tint(look.night, look.dark * 0.4)); q.addColorStop(1, tint(look.night, look.dark)); g.fillStyle = q; g.fillRect(0, 0, cv.width, cv.height);
+  }
+  const lantern = (cv, x, y) => { const { W, H } = kept.L; cv.style.transform = `translate(${((x / W - 0.5) / DARK * 100).toFixed(2)}%, ${(((y - 14) / H - 0.5) / DARK * 100).toFixed(2)}%)`; };
   // what lives along the road and notices you: birds leave the nearest trees, and lamps burn brighter as you pass
   function life(svg) {
     const L = kept.L, lamps = [...svg.querySelectorAll('.pm-lamp')], trees = L.things.filter(t => /oak|maple|willow|pine|rosetree|deadtree/.test(t.k)).map(t => ({ ...t, left: false })); let flights = 0;
@@ -9165,12 +9198,12 @@ const MapArt = (() => {
       g.innerHTML = [0, 1, 2, 3].map(i => `<g style="--x:${side * (90 + i * 34)}px;--y:${-120 - (i * 53 % 70)}px;animation-delay:${i * 70}ms"><path d="M-7 0 Q-3.5 -5 0 0 Q3.5 -5 7 0"/></g>`).join(''); svg.append(g); setTimeout(() => g.remove(), 2400);
     };
   }
-  return { LOOK, plan, paint, show, warm, life };
+  return { LOOK, plan, show, dusk, lantern, warm, life };
 })();
 
 // the map of the current act as HTML; MapArt.paint then fills its canvas
 function advMapView(wide) {
-  const map = ADV.map, A = ADV.act, act = ACTS[A], L = MapArt.plan(map, A, ADV.seed, wide), look = MapArt.LOOK[A], { W, H, at } = L, f = v => Math.round(v * 10) / 10;
+  const map = ADV.map, A = ADV.act, act = ACTS[A], L = MapArt.plan(map, A, ADV.seed, wide), { W, H, at } = L, f = v => Math.round(v * 10) / 10;
   const trail = new Set((ADV.trail || []).map(([r, c]) => r + ':' + c)), done = (r, c) => trail.has(r + ':' + c), boss = CHARS[advBoss()];
   const roads = L.roads.map(({ r, n, m, q }) => { const walked = done(r, n.c) && (done(r + 1, m.c) || (r + 1 === ADV.layer && ADV.next !== null && map[r + 1][ADV.next] === m)), d = `M${f(q[0])} ${f(q[1])} Q${f(q[2])} ${f(q[3])} ${f(q[4])} ${f(q[5])}`;
     return (walked ? `<path class="cord-shade" d="${d}"/>` : '') + `<path class="path${walked ? ' walked' : ''}" data-e="${r}:${n.c}:${m.c}" d="${d}"/>`; }).join('');
@@ -9186,11 +9219,12 @@ function advMapView(wide) {
   const facing = ahead.length ? Totem.heading(mid(0) - px, mid(1) - py) : 0;
   const extras = A === 2 ? Array.from({ length: 6 }, (_, i) => { const x = i % 2 ? W - 16 - R() * 60 : 16 + R() * 60, y = 120 + R() * (H - 220); return `<g class="pm-eyes" style="animation-delay:${f(R() * 5)}s"><ellipse cx="${f(x - 3)}" cy="${f(y)}" rx="1.8" ry="1.2"/><ellipse cx="${f(x + 3)}" cy="${f(y)}" rx="1.8" ry="1.2"/></g>`; }).join('')
     + Array.from({ length: 4 }, (_, i) => `<path class="pm-fog" d="M${f(-40 + R() * 120)} ${f(150 + i * (H - 230) / 3)} q60 -14 120 0 t120 0 t120 0 t120 0" style="animation-delay:${-i * 3}s"/>`).join('') : '';
-  return { L, html: `<div class="map-sheet a${A}" style="aspect-ratio:${W}/${H}"><canvas class="map-land"></canvas><svg class="pmap a${A}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of ${act.name}">
-    <defs><radialGradient id="pmLight" gradientUnits="userSpaceOnUse" cx="${f(px)}" cy="${f(py - 14)}" r="${wide ? 400 : 330}"><stop offset="0" stop-color="${look.glow}" stop-opacity=".16"/><stop offset=".22" stop-color="${look.glow}" stop-opacity=".05"/><stop offset=".45" stop-color="${look.night}" stop-opacity="${f(look.dark * 4) / 10}"/><stop offset="1" stop-color="${look.night}" stop-opacity="${look.dark}"/></radialGradient><radialGradient id="pmGlow"><stop offset="0" stop-color="#ffd88a" stop-opacity=".8"/><stop offset="1" stop-color="#ffb45a" stop-opacity="0"/></radialGradient></defs>
-    <g>${roads}</g><g class="prints">${steps}</g><rect class="pm-night" width="${W}" height="${H}" fill="url(#pmLight)"/>${lamps}${extras}<g>${stops}</g>
-    ${L.places.map(([x, y, t]) => `<text class="pm-place" x="${f(Math.max(14 + t.length * 4.3, Math.min(W - 14 - t.length * 4.3, x)))}" y="${f(y)}">${t}</text>`).join('')}
-    ${ADV.over ? '' : Totem.onMap([px, py], facing)}</svg></div>` };
+  // three sheets on top of each other, so that a walking totem redraws itself and not the whole map
+  const sheet = (name, inside, more = '') => `<svg class="pmap ${name} a${A}" viewBox="0 0 ${W} ${H}"${more}>${inside}</svg>`;
+  return { L, html: `<div class="map-sheet a${A}" style="aspect-ratio:${W}/${H}"><canvas class="map-land"></canvas>${sheet('roads', `<g>${roads}</g><g class="prints">${steps}</g>`)}<canvas class="pm-night" data-x="${f(px)}" data-y="${f(py)}"></canvas>
+    ${sheet('stops', `<defs><radialGradient id="pmGlow"><stop offset="0" stop-color="#ffd88a" stop-opacity=".8"/><stop offset="1" stop-color="#ffb45a" stop-opacity="0"/></radialGradient></defs>${lamps}${extras}<g>${stops}</g>
+    ${L.places.map(([x, y, t]) => `<text class="pm-place" x="${f(Math.max(14 + t.length * 4.3, Math.min(W - 14 - t.length * 4.3, x)))}" y="${f(y)}">${t}</text>`).join('')}`, ` role="img" aria-label="Map of ${act.name}"`)}
+    ${ADV.over ? '' : sheet('you', Totem.onMap([px, py], facing))}</div>` };
 }
 
 // Who may run an act, and the powers each opponent brings to an Adventure battle.
@@ -9600,8 +9634,18 @@ const EvArt = (() => {
   }
   const still = im => { if (im) box.replaceChildren(Object.assign(document.createElement('div'), { className: 'ev-flat', style: `background-image:url(${im.src})` })); };   // no WebGL: the picture alone
   const paint = (i, im) => { gl.activeTexture(gl.TEXTURE0 + i); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); };
+  // A slow machine gets a smaller picture, and a very slow one a still picture between two changes. 30 pictures a second are enough for drifting leaves; a change gets all of them
+  let size = 1, late = 0, last = 0, drawn = 0, since = 0;
+  function pace(t) {
+    const gap = t - last; last = t; if (gap > 900) return;   // it was not on show
+    if (!since) since = t; if (t - since < 700) return;   // the first moments are always uneven
+    late = Math.max(0, late + (gap > 110 ? 3 : gap > 40 ? 1 : -0.5)); if (late < 30 || size === 0) return;
+    late = 0; size = size === 1 ? 0.6 : 0; if (size) { const cv = gl.canvas; cv.width = 960 * size; cv.height = 400 * size; gl.viewport(0, 0, cv.width, cv.height); }
+  }
   function frame(t) {
     if (!box.isConnected || !gl || !now) { run = null; return; }
+    pace(t); const moving = now.done || now.tense || tense > .02; if (!moving && drawn && (size === 0 || t - drawn < 30)) { run = size === 0 ? null : requestAnimationFrame(frame); return; }
+    drawn = t;
     const quiet = calm(), m = now.t0 ? Math.min(1, (t - now.t0) / now.ms) : 1; if (now.t0 === 0) now.t0 = t;
     eye = eye.map((e, i) => e + (aim[i] - e) * .06); tense += ((now.tense ? 1 : 0) - tense) * .07;
     gl.uniform1f(loc.T, t / 1000 % 1000); gl.uniform1f(loc.mixv, m); gl.uniform1f(loc.turn, TURN.indexOf(now.turn)); gl.uniform1f(loc.air, AIR.indexOf(MOOD[now.id])); gl.uniform1f(loc.tense, quiet ? 0 : tense); gl.uniform1f(loc.still, quiet ? 0 : 1);
@@ -9615,10 +9659,10 @@ const EvArt = (() => {
     host.replaceChildren(box); if (now && now.id === id && now.state === state) { run ||= requestAnimationFrame(frame); return; }
     box.classList.remove('in'); const im = await load(id, state); if (!im || box.parentNode !== host) return;
     if (!gl) setup();
-    now = { id, state, b: im, t0: 1, ms: 1, turn: 'fade', tense: false }; if (gl) { paint(0, im); paint(1, im); run ||= requestAnimationFrame(frame); } else still(im);
+    now = { id, state, b: im, t0: 1, ms: 1, turn: 'fade', tense: false }; drawn = since = late = 0; if (gl) { paint(0, im); paint(1, im); run ||= requestAnimationFrame(frame); } else still(im);
     box.classList.add('in'); (ENDS[id] || []).forEach(s => load(id, s));
   }
-  const hold = on => { if (now) now.tense = on; };
+  const hold = on => { if (!now) return; now.tense = on; if (gl) run ||= requestAnimationFrame(frame); };
   // the scene becomes another one; resolves when it has, or at once on a click
   async function turn(state, how = 'fade', ms = 1250) {
     if (!now || now.state === state) return; const im = await load(now.id, state); if (!im) return;
@@ -9628,7 +9672,8 @@ const EvArt = (() => {
   }
   const WAYS = { fountain: 'ripple', storm: 'flash' }, way = (id, mood) => WAYS[id] || (mood === 'bad' ? 'dark' : 'burst');
   const leave = () => { now = null; box.remove(); };
-  return { has, load, mount, hold, turn, ending, way, leave, state: () => now && now.id + now.state };
+  const warm = () => { if (!gl && !calm()) setup(); };   // getting WebGL ready takes a moment: better before the first event than in it
+  return { has, load, warm, mount, hold, turn, ending, way, leave, state: () => now && now.id + now.state };
 })();
 
 // a card in the middle of the screen with a story and choices (events, rest, the merchant)
@@ -9968,6 +10013,7 @@ function advShowMap() {
       <div class="map-legend">${['fight', 'elite', 'event', 'shop', 'treasure', 'rest'].map(t => `<span>${sheetPic('stops', t)}${NODE[t].name}</span>`).join('')}</div>
       <div class="map-btns"><button type="button" id="mapMenu">Menu</button><button type="button" class="primary" id="mapArmy">${ADV.next !== null && advNode() ? 'To your army ›' : 'View your army'}</button></div></div></div>`;
     MapArt.show(ov.querySelector('.map-land'), view.L).catch(e => console.error('[map]', e));
+    { const dark = ov.querySelector('.pm-night'); MapArt.dusk(dark, view.L, wide ? 400 : 330); MapArt.lantern(dark, +dark.dataset.x, +dark.dataset.y); }
     if (intro) { ADV.newAct = false; saveAdv(); ov.querySelector('.map-wrap').classList.add('newact'); }
     // you stand low in the picture, with the road ahead above you
     const sc = ov.querySelector('.map-scroll'), cur = ov.querySelector('.walker') || ov.querySelector('.mnode.chosen');
@@ -10060,6 +10106,7 @@ async function advStart() {
 }
 // the two choices a run opens with; picked up again if the page was closed in between
 async function advSetup() {
+  idle(() => { MapArt.warm(); EvArt.warm(); });   // the map is painted while you choose
   if (ADV.setup === 'totem') { await Totem.choose(); ADV.setup = 1; saveAdv(); }
   if (ADV.setup === 1) {
     const opts = advSeeded('recruit', () => ['N', 'B', pick1(['R', 'N', 'B'])]).filter((k, i, a) => a.indexOf(k) === i);
@@ -10456,7 +10503,7 @@ function renderAdvPanel() {
     ${(() => { const b = readSaved('chess2.advBest', null);
       return b ? `<div class="adv-best"><svg class="emb" viewBox="0 0 512 512"><use href="#e-medal"/></svg> Best run: ${b.champion ? '<b>escaped the Deep Dark Woods!</b>' : `<b>Act ${b.act + 1}, stop ${b.layer + 1}</b> (${ACTS[b.act].name})`} · ${b.wins} win${b.wins === 1 ? '' : 's'}</div>` : ''; })()}
     <div class="asc-box"><div class="asc-head"><b><svg class="emb" viewBox="0 0 512 512"><use href="#e-upgrade"/></svg> Ascensions</b><span>${ascUnlocked() ? `${ascUnlocked()} of ${ASC_MAX} unlocked` : 'Finish a run to unlock Ascension 1'}${ADV.started && !ADV.over ? ` · this run: <b>A${ADV.asc || 0}</b>` : ''}</span></div>
-      <div class="asc-row">${ASCENSIONS.map((a, n) => `<span class="asc-chip${n <= ascUnlocked() ? ' open' : ''}${ADV.started && !ADV.over && n === (ADV.asc || 0) ? ' now' : ''}"${n ? ` style="--mat:url(banners/asc${n}.webp)"` : ''} title="${n <= ascUnlocked() ? a.desc : 'Locked: finish a run on Ascension ' + (n - 1)}"><i>${n <= ascUnlocked() ? EMB(a.ic) : '<svg class="emb"><use href="#i-lock"/></svg>'}</i>A${n}<small>${a.name}</small></span>`).join('')}</div></div>
+      <div class="asc-row">${ASCENSIONS.map((a, n) => `<span class="asc-chip${n <= ascUnlocked() ? ' open' : ''}${ADV.started && !ADV.over && n === (ADV.asc || 0) ? ' now' : ''}"${n ? ` style="--mat:url(banners/small/asc${n}.webp)"` : ''} title="${n <= ascUnlocked() ? a.desc : 'Locked: finish a run on Ascension ' + (n - 1)}"><i>${n <= ascUnlocked() ? EMB(a.ic) : '<svg class="emb"><use href="#i-lock"/></svg>'}</i>A${n}<small>${a.name}</small></span>`).join('')}</div></div>
     <button class="mini" id="advReset">Start a new run</button>`;
   $('#advReset').onclick = async () => { if (ADV.battles && !(await askYesNo('Abandon this run and start over?', 'Start over'))) return; ADV = ADV_NEW(); saveAdv(); Sound.play('blip'); syncMenu(); };
 }
@@ -11446,7 +11493,7 @@ const Profile = (() => {
     const pane = $('#profPane'); if (!pane) return; dot(false);
     const ni = ICONS.filter(open).length, nb = BANNERS.filter(open).length;
     const tile = (it, kind) => { const on = open(it), sel = kind === 'icon' ? icon().id === it.id : banner().id === it.id;
-      const art = kind === 'icon' ? `<img src="${it.id === 'custom' && !PROF.custom ? '' : it.url()}" alt="" ${it.id === 'custom' && !PROF.custom ? 'hidden' : ''}>${it.id === 'custom' && !PROF.custom ? '<span class="pf-up"><svg class="emb" viewBox="0 0 512 512"><use href="#e-upgrade"/></svg></span>' : ''}` : `<span class="pf-bn${it.frame ? ' framed' : ''}" style="background:${it.css};--frame:${it.frame || 'none'}"></span>`;
+      const art = kind === 'icon' ? `<img src="${it.id === 'custom' && !PROF.custom ? '' : it.url()}" alt="" ${it.id === 'custom' && !PROF.custom ? 'hidden' : ''}>${it.id === 'custom' && !PROF.custom ? '<span class="pf-up"><svg class="emb" viewBox="0 0 512 512"><use href="#e-upgrade"/></svg></span>' : ''}` : `<span class="pf-bn${it.frame ? ' framed' : ''}" style="background:${it.css.replace('banners/', 'banners/small/')};--frame:${it.frame || 'none'}"></span>`;
       return `<button type="button" class="pf-t ${kind}${on ? '' : ' locked'}${sel ? ' on' : ''}${it.rival ? ' rival' : ''}" data-k="${kind}" data-id="${it.id}" title="${on ? it.name : 'Locked: ' + it.hint}" ${it.bg ? `style="--rb:${it.bg}"` : ''}>
         ${art}${on ? '' : '<i class="pf-lock"><svg class="emb" viewBox="0 0 512 512"><use href="#e-lock"/></svg></i>'}<b>${it.name}</b>${it.sub ? `<em>${it.sub}</em>` : ''}${on ? '' : `<small>${it.hint}</small>`}</button>`; };
     pane.innerHTML = `<div class="pf-preview" style="--banner:${banner().css}"><span class="pf-ic${banner().frame ? ' framed' : ''}${banner().id === 'champion' ? ' alive' : ''}" style="--frame:${frame()}"><img src="${url()}" alt=""></span><div><b>You</b><small>${icon().name} · ${banner().name} banner</small></div>
@@ -11916,6 +11963,7 @@ $('#bPvp').onclick = () => { $('#menu').classList.remove('on'); Net.open(); };
 // ---------- boot ----------
 G.cd = {}; G.botCd = {}; G.myPowers = []; G.botPowers = []; G.variant = 'classic'; G.stung = {}; G.charId = S.char;
 buildMenu(); syncMenu(); applyScene();
+setTimeout(() => idle(buildLooks), 3000);   // the Board tab is put together while you look at the menu
 G.theme = S.theme === 'random' ? randomTheme() : THEMES[S.theme];
 applyTheme(); buildSquares(); replaceAllPieces(); renderAll({ instant: true }); renderEvalBar();
 // ?pvp opens the online lobby (from the website's "Challenge a friend" button)
