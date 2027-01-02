@@ -61,6 +61,7 @@ Chess Roguelike installs like an app: its own icon, full screen, no browser bar,
 This is a playtest and every message is read. Press the **feedback** button beside the board in the game, or [open an issue](https://github.com/LazyCodey314/Chess-Roguelike-Power-and-Tactics/issues/new/choose) (bug report or idea).
 
 ## What's new
+- **7.2.1**: the choice you make stays put and the others evaporate.
 - **7.2.0**: boss entrances, an orchestra for the boss fights that grows with the battle, a real victory scene, a 3D picture for every event, nine enemy formations, a longer map with footprints, 16 new totems, power demos and a reward for Ascension 5.
 - **7.1.0**: new music and sound: 22 songs, one for every place and kind of fight, a two-song boss fight, a sound for each event, and every sound timed to its animation.
 - **7.0.0**: Puzzle mode: 20 pre-made battles to win with powers, in four difficulties, with stars, new icons and a new board. Ten new quick puzzles.

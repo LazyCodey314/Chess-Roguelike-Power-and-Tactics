@@ -2409,7 +2409,7 @@ body.vic-still::after { content: ""; position: fixed; inset: 0; z-index: 125; po
 .adv-ev.art .ev-ic { display: none; } .adv-ev.art.again { animation: none; }
 .adv-ev.art.outcome .ev-ic { display: grid; width: 62px; height: 62px; margin: -46px auto 6px; font-size: 34px; } .adv-ev.art.outcome .ev-ic svg.evp { width: 36px; height: 36px; }
 .adv-ev.art.outcome.good::before { content: none; }
-.adv-ev.art.held .ev-c { opacity: .28; transition: opacity .25s; } .adv-ev.art.held .ev-c.picked { opacity: 1; }
+
 .adv-ev.art.bare { padding-bottom: 6px; }
 .adv-ev.art.again > :not(.ev-pic) { animation: fadeup .35s ease-out both; } .adv-ev.art.again .ev-ic { animation: evLand .5s cubic-bezier(.2,1.6,.4,1) both; }
 @media (max-width: 480px) { .adv-ev.art { padding-left: 14px; padding-right: 14px; } .ev-pic { margin: 0 -14px 12px; } }
@@ -2442,10 +2442,14 @@ body.vic-still::after { content: ""; position: fixed; inset: 0; z-index: 125; po
 .shop-sign { display: flex; align-items: center; gap: 12px; margin: 10px 0 0; padding: 8px 14px 8px 8px; border: 1px solid #4d3d22; border-radius: 11px; background: #18211a; } .shop-sign .spr { width: 52px; height: 52px; flex: none; filter: grayscale(.85) brightness(.75); } .shop-sign b { display: block; font-size: 14.5px; color: #e6dcc4; } .shop-sign small { font-size: 12.5px; color: var(--muted); }
 .shop-sign.open { border-color: #f2c86b; background: linear-gradient(100deg, #4b4023, #2c2a1a); } .shop-sign.open .spr { filter: none; } .shop-sign.open b { color: #ffe3a0; }
 
-/* a card taken, and the ones left behind */
-.adv-ev .taken { position: relative; z-index: 4; box-shadow: 0 0 0 3px #f2c14e, 0 14px 40px rgba(255,190,80,.7) !important; } .adv-ev .ash { position: relative; animation: toAsh .74s ease-in both; }
-@keyframes toAsh { 30% { filter: grayscale(1) brightness(.55); } 100% { filter: grayscale(1) brightness(.2) blur(3px); opacity: 0; transform: translateY(7px) scale(.97); } }
-.ash > i { position: absolute; width: 5px; height: 5px; border-radius: 1px; background: #2a2018; box-shadow: 0 0 5px rgba(255,120,40,.7); animation: ashFly .7s ease-out both; } @keyframes ashFly { from { opacity: 1; } to { opacity: 0; transform: translate(var(--x), -46px) rotate(200deg) scale(.3); } }
+/* one choice stays, the others evaporate */
+.adv-ev .kept { box-shadow: 0 0 0 2.5px #e9b646, 0 0 30px rgba(255,190,80,.75) !important; opacity: 1 !important; animation: keptGlow .9s ease-out both; }
+@keyframes keptGlow { 0% { filter: none; } 30% { filter: brightness(1.22); } 100% { filter: brightness(1.05); } }
+.adv-ev .gone { visibility: hidden; }
+.adv-ev .vapour { opacity: 1 !important; pointer-events: none; -webkit-mask: var(--vapour) var(--at) 0 / auto 1600% repeat-x; mask: var(--vapour) var(--at) 0 / auto 1600% repeat-x; animation: vapourGo .72s steps(15) var(--wait, 0ms) both, vapourFade .72s ease-in var(--wait, 0ms) both; }
+@keyframes vapourGo { to { -webkit-mask-position: var(--at) 100%; mask-position: var(--at) 100%; } } @keyframes vapourFade { 40% { filter: none; } 100% { filter: blur(2.5px) brightness(1.15); } }
+.mist { position: fixed; inset: 0; pointer-events: none; z-index: 5; } .mist i { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(255,250,236,.8), rgba(246,234,208,.34) 45%, transparent 70%); opacity: 0; animation: mistUp .85s ease-out both; }
+@keyframes mistUp { 0% { opacity: 0; transform: scale(.5); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), -58px) scale(1.7); } }
 @media (max-width: 600px) { #vsOv .boss-name { font-size: 6.2vw; letter-spacing: .05em; overflow-wrap: normal; } }
 </style>
 </head>
@@ -5312,8 +5316,11 @@ const Coach = (() => {
 const TYPE_CH = ' PNBRQK';
 
 // ---------- version + changelog ----------
-const VERSION = '7.2.0';
+const VERSION = '7.2.1';
 const CHANGELOG = [
+  { v: '7.2.1', date: '2 Jan 2027', title: 'Only One Is Yours', items: [
+    'What you choose stays where it is and lights up, and everything else evaporates. For pieces, powers, relics and every choice in an event',
+  ] },
   { v: '7.2.0', date: '2 Jan 2027', title: 'Grand Entrances', items: [
     'Bosses walk in properly: one rises out of the dark, one draws steel, the lamps go out for the Groundskeeper, and somebody brings a rose',
     'New boss music for a full orchestra. It starts small and grows as the battle does, with three songs for the bosses of act 1 and 2 and one each for the last two fights',
@@ -9625,6 +9632,33 @@ const EvArt = (() => {
 })();
 
 // a card in the middle of the screen with a story and choices (events, rest, the merchant)
+// ---------- one is yours, the others evaporate ----------
+// the holes a card goes through on its way to nothing: the same drifting noise, eaten further in each frame. Made once, on the first choice
+let advVapour = () => {
+  const W = 640, H = 44, N = 16, c = document.createElement('canvas'), R = rng(7), grid = Array.from({ length: 40 * 24 }, R); c.width = W; c.height = H * N;
+  const at = (x, y) => grid[(y % 24) * 40 + x % 40], mix = (a, b, t) => a + (b - a) * t * t * (3 - 2 * t);
+  const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y); return mix(mix(at(i, j), at(i + 1, j), x - i), mix(at(i, j + 1), at(i + 1, j + 1), x - i), y - j); };
+  const g = c.getContext('2d'), d = g.createImageData(W, H * N);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const v = 0.5 * noise(x / 16, y / 11) + 0.3 * noise(x * 3 / 16, y / 5) + 0.2 * (y / H);
+    for (let f = 0; f < N; f++) d.data[((f * H + y) * W + x) * 4 + 3] = 255 * Math.max(0, Math.min(1, (1 - v - (f / (N - 1)) * 1.25 + 0.25) / 0.22));
+  }
+  g.putImageData(d, 0, 0); const url = `url(${c.toDataURL()})`; advVapour = () => url; return url;
+};
+// what you chose stays where it is and lights up; everything else you could have had turns to vapour. then: what happens once it is gone
+function advKeep(ov, b, then) {
+  const gone = b.classList.contains('hide') ? [] : [...ov.querySelectorAll('[data-d], .ev-c:not(.hide)')].filter(x => x !== b);
+  if (!gone.length || S.anim === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches) { gone.forEach(x => x.classList.add('gone')); then?.(); return; }
+  if (then) ov.style.pointerEvents = 'none';
+  ov.style.setProperty('--vapour', advVapour()); b.classList.add('kept');
+  const mist = document.createElement('div'); mist.className = 'mist'; mist.setAttribute('aria-hidden', 'true');
+  gone.forEach((x, n) => {
+    const r = x.getBoundingClientRect(), puffs = Math.round(6 + r.width / 50); x.style.setProperty('--wait', n * 50 + 'ms'); x.style.setProperty('--at', -Math.round(Math.random() * 900) + 'px'); x.classList.add('vapour');
+    for (let i = 0; i < puffs; i++) { const size = 26 + Math.random() * 44; mist.insertAdjacentHTML('beforeend', `<i style="left:${r.left + Math.random() * r.width - size / 2}px;top:${r.top + Math.random() * r.height - size / 2}px;width:${size}px;height:${size}px;--x:${Math.random() * 44 - 22}px;animation-delay:${n * 50 + 80 + Math.random() * 300}ms"></i>`); }
+  });
+  ov.append(mist); setTimeout(() => mist.remove(), 1500);
+  if (then) setTimeout(then, 900 + gone.length * 50);
+}
 function advModal(o) {
   let ov = $('#advEvOv'); if (!ov) { ov = document.createElement('div'); ov.className = 'overlay'; ov.id = 'advEvOv'; document.body.appendChild(ov); }
   return new Promise(res => {
@@ -9636,7 +9670,11 @@ function advModal(o) {
     ov.classList.add('on'); if (o.sound !== null) Sound.play(o.sound || 'notify');
     ov.style.pointerEvents = 'none'; setTimeout(() => { ov.style.pointerEvents = ''; }, 260);   // the second half of a double click is not a choice
     if (o.onBody) o.onBody(ov);
-    ov.querySelectorAll('.ev-c').forEach(b => b.onclick = () => { if (o.art && !o.last) { b.classList.add('picked'); ov.querySelector('.adv-ev').classList.add('held'); ov.querySelectorAll('.ev-c').forEach(x => { x.disabled = x !== b; }); b.onclick = null; } else advClose(); res(+b.dataset.i); });
+    ov.querySelectorAll('.ev-c').forEach(b => b.onclick = () => {
+      const done = () => res(+b.dataset.i); b.onclick = null;
+      if (o.art && !o.last) { ov.querySelectorAll('.ev-c').forEach(x => { x.disabled = x !== b; }); advKeep(ov, b); done(); }
+      else advKeep(ov, b, () => { advClose(); done(); });
+    });
   });
 }
 function advClose() { $('#advEvOv')?.classList.remove('on'); EvArt.leave(); }
@@ -9974,15 +10012,7 @@ const advGearChoice = (opts, modal, choices = []) => advModal({ icon: 'chest', c
       return `<button class="ev-item${t === 'p' ? rarCls(k) : ''}" data-d="${j}" style="--pc:${it.color || '#d9a441'}"><span class="pic">${t === 'p' ? `<svg><use href="#${it.icon}"/></svg>` : EMB(it.ic)}</span><span class="ot"><b>${it.name}</b><small>${t === 'p' ? rarTag(k) + typeLabel(k) : 'relic · always on'}</small><em>${it.desc}</em></span><span class="price">free</span></button>`; }).join('')}</div>`,
     onBody: ov => ov.querySelectorAll('.ev-item').forEach(b => b.onclick = () => advTake(ov, b)),
     choices: opts.map(() => ({ label: 'take', cls: 'hide' })).concat(choices) });
-// one card of a few is taken: it lifts and drops into your bag, and the others fall to ash
-function advTake(ov, b) {
-  const go = () => ov.querySelector(`.ev-c[data-i="${b.dataset.d}"]`).click(); if (matchMedia('(prefers-reduced-motion: reduce)').matches || S.anim === 'off') { go(); return; }
-  ov.style.pointerEvents = 'none'; Sound.play('flick');
-  for (const x of ov.querySelectorAll('[data-d]')) if (x !== b) {
-    x.classList.add('ash'); for (let i = 0; i < 14; i++) { const f = document.createElement('i'); f.style.cssText = `left:${Math.random() * 100}%;top:${20 + Math.random() * 75}%;--x:${Math.random() * 60 - 20}px;animation-delay:${Math.random() * 260}ms`; x.append(f); } }
-  b.classList.add('taken'); b.animate([{ transform: 'none' }, { transform: 'translateY(-16px) scale(1.06)', offset: .42, opacity: 1, easing: 'cubic-bezier(.6,0,.9,.4)' }, { transform: `translateY(${Math.round(ov.querySelector('.adv-ev').getBoundingClientRect().bottom - b.getBoundingClientRect().top)}px) scale(.12) rotate(14deg)`, opacity: .6 }], { duration: 760, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'forwards' });
-  setTimeout(go, 780);
-}
+const advTake = (ov, b) => advKeep(ov, b, () => ov.querySelector(`.ev-c[data-i="${b.dataset.d}"]`).click());
 async function advPickGear(title, text, relics) {
   const [pw, rl] = advSeeded('gear' + advSpot() + title, () => [drawWeighted(Object.keys(ADV_COST).filter(k => !ADV.powers.includes(k)), (relics ? 2 : 3) + (ADV.econ.includes('clover') ? 1 : 0), k => RARITY[rarityOf(k)].w + (relics ? 3 : 0)).map(k => 'p:' + k),
     relics ? drawWeighted(Object.keys(ECON).filter(k => !ADV.econ.includes(k)), 1, () => 1).map(k => 'e:' + k) : []]);
