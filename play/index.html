@@ -876,22 +876,56 @@ body.with-chat { --fit: min(calc((100vh - 150px - 2 * clamp(9px, 1.8vh, 18px)) *
   .chat-in input { font-size: 16px; }   /* anything smaller makes iPhones zoom the page */
 }
 /* ---------- final boss ---------- */
-.vs-ov.boss { background: radial-gradient(ellipse at 50% 40%, rgba(60,8,8,.85), rgba(0,0,0,.97) 70%); }
+.vs-ov.boss { background: #000; --hit: 1080ms; }
 .boss-cut { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
-.bolt-flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; animation: flash 1.6s ease-out .05s; }
+.vs-ov.boss::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, rgba(74,10,8,.9), rgba(0,0,0,.97) 70%); animation: en-in .25s linear var(--hit) both; }
+.vs-ov.boss[data-entrance="boss-keeper"]::before { background: radial-gradient(ellipse at 50% 38%, rgba(20,44,34,.95), rgba(0,0,0,.98) 70%); }
+.vs-ov.boss[data-entrance="boss-leafy"]::before { background: radial-gradient(ellipse at 50% 40%, rgba(92,8,30,.92), rgba(0,0,0,.97) 70%); }
+@keyframes en-in { from { opacity: 0; } }
+.bolt-flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; animation: flash 1.6s ease-out var(--hit); }
 @keyframes flash { 0% { opacity: .9; } 6% { opacity: 0; } 10% { opacity: .6; } 16% { opacity: 0; } 100% { opacity: 0; } }
-.boss-tag { font-size: 74px; font-weight: 900; letter-spacing: 10px; color: #ff3b2f; text-shadow: 0 0 40px rgba(255,40,20,.8), 0 6px 0 #4a0a06;
-  animation: bossslam .7s cubic-bezier(.2,1.6,.3,1) both; font-style: italic; }
-@keyframes bossslam { 0% { transform: scale(3.5); opacity: 0; filter: blur(8px); } 70% { transform: scale(.94); opacity: 1; filter: none; } 100% { transform: scale(1); } }
-.boss-av { width: 190px; height: 190px; border-radius: 26px; overflow: hidden; margin-top: 12px; background: #0b100c;
-  box-shadow: 0 0 0 4px #7a1a12, 0 0 60px rgba(255,40,20,.55); animation: bossrise 1.2s ease-out .5s both; filter: contrast(1.1) brightness(.92); }
+.boss-tag { font-size: clamp(14px, 3vw, 20px); font-weight: 800; letter-spacing: .34em; text-indent: .34em; color: #ff6a55; animation: fadeup .5s ease-out calc(var(--hit) + .25s) both; }
+@keyframes bossslam { 0% { transform: scale(3.5); opacity: 0; filter: blur(8px); } 55% { transform: scale(.94); opacity: 1; filter: none; } 100% { transform: scale(1); } }
+.boss-av { width: min(270px, 52vw, 34vh); aspect-ratio: 1; border-radius: 26px; overflow: hidden; margin-top: 12px; background: #0b100c;
+  box-shadow: 0 0 0 4px #7a1a12, 0 0 60px rgba(255,40,20,.55); animation: bossrise .5s ease-out var(--hit) both; filter: contrast(1.1) brightness(.92); }
 .boss-av img { width: 100%; height: 100%; display: block; }
-@keyframes bossrise { from { transform: translateY(40px) scale(.9); opacity: 0; filter: brightness(0); } to { opacity: 1; } }
-.boss-name { font-size: 38px; font-weight: 900; letter-spacing: 4px; color: #fff3dc; animation: fadeup .6s ease-out 1s both; }
-.boss-title { font-size: 15px; color: #e8a08f; letter-spacing: 1px; animation: fadeup .6s ease-out 1.2s both; }
-.boss-gear { display: flex; gap: 5px; animation: fadeup .6s ease-out 1.3s both; }
-.boss-line { min-height: 24px; font-size: 17px; font-style: italic; color: #f3e6d0; max-width: 560px; margin-top: 8px; }
+@keyframes bossrise { from { transform: scale(1.18); opacity: 0; filter: brightness(3); } }
+.boss-name { font: 900 clamp(26px, 7.4vw, 92px)/1 Cinzel, Georgia, serif; letter-spacing: .02em; color: #fff3dc; margin: 10px 0 2px; text-shadow: 0 0 46px rgba(255,50,25,.75), 0 5px 0 #4a0a06; animation: bossslam .42s cubic-bezier(.3,0,.2,1) calc(var(--hit) - 230ms) both; }
+.boss-title { font-size: 15px; color: #e8a08f; letter-spacing: 1px; animation: fadeup .6s ease-out calc(var(--hit) + .65s) both; }
+.boss-gear { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; animation: fadeup .6s ease-out calc(var(--hit) + .8s) both; }
+.boss-line { min-height: 48px; font-size: 17px; font-style: italic; color: #f3e6d0; max-width: min(560px, 90vw); margin-top: 8px; }
+.boss-cut .vs-tap { animation: fadeup .6s ease-out calc(var(--hit) + 1.2s) both; }
 @keyframes fadeup { from { transform: translateY(14px); opacity: 0; } }
+/* what happens before the blow */
+.en-scene { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+/* he rises: his outline comes up out of a red glow */
+[data-entrance="boss-rise"] .en-embers { position: absolute; left: 50%; bottom: -30vh; width: 130vmin; height: 110vmin; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, #ff5a1e, rgba(200,30,10,.55) 45%, transparent); animation: en-rise var(--hit) cubic-bezier(.5,0,.9,.5) both, en-out .5s linear var(--hit) forwards; }
+@keyframes en-rise { from { opacity: 0; transform: translateY(40vh) scaleY(.4); } to { opacity: .9; } }
+@keyframes en-out { to { opacity: 0; } }
+[data-entrance="boss-rise"] .boss-av { animation: en-shadow var(--hit) ease-in both, en-lit .5s ease-out var(--hit) forwards; }
+@keyframes en-shadow { from { transform: translateY(46vh); filter: brightness(0); box-shadow: none; } to { transform: none; filter: brightness(.07); box-shadow: 0 0 90px 12px #ff5a1e; } }
+@keyframes en-lit { from { filter: brightness(3); } to { filter: contrast(1.1) brightness(.92); } }
+/* two blades cross, the second one on the blow */
+.en-cut { position: absolute; left: -20vmax; right: -20vmax; top: 50%; height: 5px; margin-top: -2px; background: linear-gradient(90deg, transparent, #fff 30%, #ffe2c0 60%, transparent); box-shadow: 0 0 26px 5px rgba(255,120,70,.8); opacity: 0; }
+.en-cut.a { rotate: 32deg; animation: en-cut .55s cubic-bezier(.1,.7,.3,1) .04s both; } .en-cut.b { rotate: -32deg; animation: en-cut .7s cubic-bezier(.1,.7,.3,1) calc(var(--hit) - 60ms) both; }
+@keyframes en-cut { 0% { clip-path: inset(0 100% 0 0); opacity: 1; } 28% { clip-path: inset(0); opacity: 1; } 100% { clip-path: inset(0 0 0 60%); opacity: 0; } }
+/* the lamps of the park go out, one with each step; then the gate */
+.en-lamps i { position: absolute; top: 24%; left: calc(14% + var(--n) * 24%); width: 9px; height: 46vh; border-radius: 4px; background: linear-gradient(#2c3a33, #0a0f0c); animation: en-dark .12s linear calc(.7s + var(--n) * .55s) forwards; }
+.en-lamps i::before { content: ""; position: absolute; left: 50%; top: -4.6vh; width: 4vh; height: 5vh; translate: -50% 0; border-radius: 42% 42% 22% 22%; background: radial-gradient(#fffbe0, #ffcf6b 60%, #c07a1c); box-shadow: 0 0 9vh 4vh rgba(255,196,90,.5), 0 0 30vh 14vh rgba(255,170,60,.22); animation: en-flicker .9s steps(5) infinite; }
+.en-lamps i::after { content: ""; position: absolute; left: 50%; bottom: -3vh; width: 30vh; height: 7vh; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,190,90,.4), transparent); }
+@keyframes en-dark { to { opacity: 0; } } @keyframes en-flicker { 50% { filter: brightness(.82); } }
+.en-gate { position: absolute; left: 50%; top: 8%; width: min(70vw, 86vh); height: 84%; translate: -50% 0; display: flex; perspective: 900px; animation: en-in .5s linear 2.35s both, en-out .2s linear var(--hit) forwards; }
+.en-gate::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, rgba(170,235,200,.75), transparent 62%); animation: en-in 1.8s ease-in 2.6s both; }
+.en-gate i { flex: 1; position: relative; border: 9px solid #1c2a23; border-radius: 50vh 0 0 0; background: repeating-linear-gradient(90deg, #1c2a23 0 9px, transparent 9px 13%); transform-origin: left; animation: en-gate 1.9s cubic-bezier(.5,0,.6,1) 2.55s both; }
+.en-gate i + i { border-radius: 0 50vh 0 0; transform-origin: right; animation-name: en-gate2; }
+@keyframes en-gate { to { transform: rotateY(72deg); } } @keyframes en-gate2 { to { transform: rotateY(-72deg); } }
+/* a rose falls into the dark */
+.en-rose { position: absolute; left: 50%; top: 46%; width: min(30vmin, 260px); margin-left: max(-15vmin, -130px); filter: drop-shadow(0 0 40px rgba(255,40,80,.45)); animation: en-rose var(--hit) cubic-bezier(.3,.1,.7,1) both, en-burst .35s ease-out var(--hit) forwards; }
+@keyframes en-rose { 0% { transform: translate(-9vw, -80vh) rotate(-80deg); } 35% { transform: translate(6vw, -46vh) rotate(25deg); } 68% { transform: translate(-4vw, -22vh) rotate(-28deg); } 100% { transform: translate(0, -15vh) rotate(0); } }
+@keyframes en-burst { to { transform: translate(0, -15vh) scale(2.4); opacity: 0; } }
+.en-petal { position: absolute; left: calc(18% + var(--n) * 15%); top: -12vh; width: 46px; opacity: .85; animation: en-petal 4s linear calc(var(--n) * .37s) both; }
+@keyframes en-petal { to { transform: translate(8vw, 125vh) rotate(520deg); } }
+@media (prefers-reduced-motion: reduce) { .en-scene { display: none; } .vs-ov.boss { --hit: 0ms !important; } }
 body.shaking .app, body.shaking .vs-ov { animation: shake .5s cubic-bezier(.36,.07,.19,.97) 2; }
 /* the boss's aura over the whole park while you fight */
 body.boss-fight .scene .vignette { background: radial-gradient(ellipse 60% 66% at 50% 48%, rgba(20,4,4,.5), rgba(40,6,6,.55) 70%, rgba(0,0,0,.85)); animation: aura 4s ease-in-out infinite; }
@@ -1143,9 +1177,7 @@ section[data-tab="sound"] .menu-cols.one { max-width: none; }
   .pcard h5 .rar-tag { margin: 0; font-size: 9px; padding: 0 6px; }
   .pcard .psum { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
   .pcard .pchev { display: block; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); margin: -3px 4px 0 2px; transition: transform .2s; }
-  .pcard.open .pchev { transform: rotate(225deg); margin-top: 3px; }
   .pcard .pmore { display: none; flex-basis: 100%; padding: 4px 0 2px 40px; }
-  .pcard.open .pmore { display: flex; animation: pmore .18s ease-out; }
   .pcard p { font-size: 13px; }
   .rar-legendary.pcard::after { animation-duration: 5s; }
 }
@@ -1954,12 +1986,7 @@ body[data-arena="rose"] .board-wrap .frame::before { content: ''; position: abso
 .fin-flash { position: fixed; inset: 0; z-index: 140; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(255,250,230,.9), rgba(255,230,160,.35) 45%, transparent 75%); animation: finflash .6s ease-out forwards; }
 .fin-flash.loss { background: radial-gradient(circle at 50% 50%, rgba(255,210,200,.75), rgba(255,60,40,.3) 45%, transparent 75%); }
 @keyframes finflash { 0% { opacity: 1; } 100% { opacity: 0; } }
-/* the victory emblem: crossed swords over a shield, slammed down in gold */
-.vslam .vs-emb { position: absolute; left: 50%; top: 50%; width: min(26vw, 160px); aspect-ratio: 1; translate: -50% -146%; opacity: 0; z-index: 1;
-  animation: vsemb 1.9s cubic-bezier(.2,1.4,.4,1) forwards; filter: drop-shadow(0 6px 14px rgba(0,0,0,.7)) drop-shadow(0 0 22px rgba(255,200,80,.55)); }
-.vslam .vs-emb svg { width: 100%; height: 100%; overflow: visible; }
-@keyframes vsemb { 0% { opacity: 0; scale: 2.4; rotate: -14deg; } 14% { opacity: 1; scale: .94; rotate: 0deg; } 20% { scale: 1.04; } 26% { scale: 1; } 82% { opacity: 1; scale: 1.02; } 100% { opacity: 0; scale: 1.08; } }
-@media (prefers-reduced-motion: reduce) { .board-wrap.finale, .piece.fin-victim { animation: none; } .vslam .vs-emb { animation: pfxtitlefade 1.9s ease-out forwards; scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .board-wrap.finale, .piece.fin-victim { animation: none; } }
 /* on the parchment map the emblems are inked, not ivory */
 /* v5.7.1: an armed power glows and breathes until it is used or cancelled */
 .pw.armed { position: relative; z-index: 2; animation: pwarmed 1.1s ease-in-out infinite !important;
@@ -1977,14 +2004,7 @@ body[data-arena="rose"] .board-wrap .frame::before { content: ''; position: abso
   50% { filter: drop-shadow(0 0 9px var(--pc)) brightness(1.3); transform: scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { .pw.armed, .pw.armed .ic, .pw.armed::after { animation: none !important; } .pw.armed { box-shadow: inset 0 0 0 2px #fff, 0 0 18px var(--pc) !important; } }
 /* v5.7.1 victory: a slanted band of light, and real steel instead of a flat emblem */
-.vslam.win .vs-band { rotate: -7deg; height: min(30vw, 190px);
-  background: linear-gradient(90deg, transparent, rgba(255,200,61,.18) 12%, rgba(255,214,110,.55) 50%, rgba(255,200,61,.18) 88%, transparent) !important; }
-.vslam.win .vs-band::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%);
-  background-size: 250% 100%; animation: vsglint 1.1s .25s ease-out forwards; mix-blend-mode: screen; }
 @keyframes vsglint { from { background-position: 120% 0; } to { background-position: -40% 0; } }
-.vslam.win .vs-t { rotate: -7deg; }
-.vslam .vs-emb { width: min(34vw, 220px) !important; translate: -50% -140% !important; filter: drop-shadow(0 10px 18px rgba(0,0,0,.75)) drop-shadow(0 0 26px rgba(255,190,80,.35)) !important; }
-.vslam .vs-emb img { width: 100%; height: 100%; display: block; }
 .pw.armed { animation: pwarmed2 1.1s ease-in-out infinite !important; outline: 2px solid #fff; outline-offset: 2px; }
 @keyframes pwarmed2 {
   0%, 100% { filter: drop-shadow(0 0 4px var(--pc)) drop-shadow(0 0 10px color-mix(in srgb, var(--pc) 70%, transparent)) brightness(1.05); outline-color: color-mix(in srgb, var(--pc) 60%, #fff); }
@@ -2123,7 +2143,6 @@ body { --bfull: var(--board); }
 .boss-name { font-size: clamp(22px, 8.5vw, 38px); letter-spacing: clamp(1px, .8vw, 4px); text-align: center; overflow-wrap: anywhere; }
 .boss-gear { flex-wrap: wrap; justify-content: center; max-width: 92vw; }
 
-.pmap .wk-dust { fill: #8a7550; opacity: .5; transform-box: fill-box; transform-origin: center; animation: wkDust .5s ease-out forwards; } @keyframes wkDust { to { opacity: 0; transform: scale(1.9, 1.5); } }
 .pmap .mnode.reached .disc { fill: #f2c14e; animation: wkPop .36s ease-out; transform-box: fill-box; transform-origin: center; } @keyframes wkPop { 40% { transform: scale(1.35); } }
 @media (max-width: 640px) { .wk-row { grid-template-columns: repeat(4, 1fr); } }
 
@@ -2141,7 +2160,6 @@ body { --bfull: var(--board); }
 .chg.up { background: #2f5a2a; color: #f0f8dc; } .chg.down { background: #7a1c14; color: #ffe6dc; } .chg img, .chg svg { width: 24px; height: 24px; }
 @media (prefers-reduced-motion: reduce) { .adv-ev.luck .ev-ic, .adv-ev.outcome, .adv-ev.outcome *, .adv-ev.outcome::before { animation: none; } }
 
-.adv-ev.luck.shake .ev-ic { animation: evChest 1.35s ease-in both; } @keyframes evChest { 0%, 100% { transform: none; } 12% { transform: rotate(-7deg); } 24% { transform: rotate(7deg) scale(1.03); } 38% { transform: rotate(-9deg) scale(1.06); } 52% { transform: rotate(9deg) scale(1.1); } 66% { transform: rotate(-11deg) scale(1.16); } 80% { transform: rotate(11deg) scale(1.22); } 92% { transform: scale(1.4); } }
 #advGear .pchip { cursor: help; }
 
 /* 6.0.0: a boss can carry many powers: the row wraps instead of squeezing the icons */
@@ -2176,7 +2194,13 @@ body { --bfull: var(--board); }
 .pmap .pm-place { text-anchor: middle; font: 700 11px Cinzel, Georgia, serif; letter-spacing: .06em; fill: #f4e3b6; paint-order: stroke; stroke: rgba(24,16,6,.72); stroke-width: 3.2px; pointer-events: none; }
 .pmap .pm-eyes { fill: #dcef6a; animation: pmblink 6s infinite; } .pmap .pm-fog { fill: none; stroke: #cfd8d2; stroke-width: 30; stroke-linecap: round; opacity: .2; filter: blur(13px); animation: pmfog 14s ease-in-out infinite alternate; }
 @keyframes pmblink { 0%, 86%, 100% { opacity: 0; } 8%, 40% { opacity: .9; } 43% { opacity: 0; } 46%, 80% { opacity: .9; } } @keyframes pmfog { to { transform: translateX(46px); } }
-.pmap .wk-dust { fill: #d9c08a; opacity: .55; transform-box: fill-box; transform-origin: center; animation: wkDust .5s ease-out forwards; } @keyframes wkDust { to { opacity: 0; transform: scale(2, 1.6); } }
+.pmap .wk-dust { fill: #d9c08a; opacity: .55; transform-box: fill-box; transform-origin: center; animation: wkDust .7s ease-out forwards; } @keyframes wkDust { to { opacity: 0; transform: translate(var(--dx, 0), -7px) scale(1.9, 1.7); } }
+.prints { fill: rgba(44,28,12,.5); } .pmap.a2 .prints { fill: rgba(0,0,0,.6); }
+.map-sheet { transition: scale .6s ease-in-out; } .map-sheet.walking { scale: 1.09; }
+.pm-lamp { fill: url(#pmGlow); opacity: 0; transition: opacity .7s; pointer-events: none; mix-blend-mode: screen; } .pm-lamp.near { opacity: 1; animation: lampUp 1.3s steps(7) infinite; } @keyframes lampUp { 50% { opacity: .8; } }
+.pm-birds { pointer-events: none; } .pm-birds g { animation: birdOff 1.9s cubic-bezier(.3,.1,.6,1) both; } .pm-birds path { fill: none; stroke: #1c1712; stroke-width: 2.2; stroke-linecap: round; transform-box: fill-box; transform-origin: 50% 100%; animation: birdFlap .2s linear infinite alternate; } .pmap.a2 .pm-birds path { stroke: #c9d2c4; }
+@keyframes birdOff { 0% { opacity: 0; } 8% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)); } } @keyframes birdFlap { to { transform: scaleY(-.7); } }
+@media (prefers-reduced-motion: reduce) { .map-sheet.walking { scale: 1; } .pm-birds { display: none; } }
 .map-foot { padding: 8px 14px 12px; background: var(--grain), linear-gradient(180deg, #3a2413, #4a2f1a); background-blend-mode: multiply, normal; background-size: 100% 100%; border-top: 1px solid #5a3d1e; box-shadow: 0 -6px 18px rgba(0,0,0,.5); z-index: 2; }
 .map-hint { margin: 0 0 6px; text-align: center; font-size: 13px; color: #ead9b2; } .map-legend { display: flex; flex-wrap: wrap; gap: 2px 14px; justify-content: center; font-size: 12.5px; color: #d9c7a0; } .map-legend > span { display: inline-flex; align-items: center; gap: 2px; } .map-legend .spr { width: 34px; height: 34px; margin: -6px 0 -2px; }
 .map-btns { display: flex; gap: 10px; margin-top: 9px; } .map-btns button { flex: 1; padding: 11px; border-radius: 10px; border: 1px solid rgba(214,164,88,.45); background: rgba(12,7,3,.45); color: #f0dcae; font: inherit; font-weight: 800; cursor: pointer; } .map-btns button:hover { background: rgba(12,7,3,.7); } .map-btns .primary { background: linear-gradient(180deg, #f2c86b, #c98f35); color: #2a1908; border-color: #7a531c; }
@@ -2217,7 +2241,11 @@ body { --bfull: var(--board); }
 .modes .mt { display: flex; flex-direction: column; min-width: 0; }
 .modes .mode b { font: 700 16px/1.2 Cinzel, Georgia, serif; color: #f6e6bf; }
 .modes .mode small { font-size: 12px; font-weight: 500; line-height: 1.3; color: var(--muted); white-space: normal; }
-.modes .mode .pic { width: 46px; height: 46px; border-radius: 8px; flex: none; }
+/* the small ones are pictures too: the scene on the right, the words on the left */
+.modes .mode.art { position: relative; isolation: isolate; overflow: hidden; min-height: 76px; padding: 8px 39% 8px 14px; border-color: #7d5a24; background: #141b15; }
+.modes .mode.art::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--art) right 46% / cover; transition: scale .5s cubic-bezier(.2,.7,.2,1); transform-origin: 75% 50%; } .modes .mode.art:hover::before, .modes .mode.art.on::before { scale: 1.07; }
+.modes .mode.art::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 10px; background: linear-gradient(90deg, rgba(9,13,9,.94) 30%, rgba(9,13,9,.38) 56%, transparent 78%); box-shadow: inset 0 0 0 1px rgba(255,226,160,.2); }
+.modes .mode.art:not(.on):not(:hover)::before { filter: saturate(.9) brightness(.96); } .modes .mode.art small { color: #ddd6c2; text-shadow: 0 1px 3px #000; } .modes .mode.art b { text-shadow: 0 2px 6px #000; }
 .modes .mode.daily.done { opacity: .72; } .modes .mode.daily .fire { color: #ff9f43; font-size: 12px; }
 .modes .mode.big { grid-column: span 6; position: relative; isolation: isolate; overflow: hidden; align-items: flex-end; min-height: 232px; padding: 16px 20px; border: 1px solid #7d5a24; border-radius: 14px; background: #1a241d; }
 .modes .mode.big::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--art) 60% 40% / cover; transition: scale .5s cubic-bezier(.2,.7,.2,1); }
@@ -2316,7 +2344,7 @@ body { --bfull: var(--board); }
   .modes { gap: 9px; } .modes .mode.big { min-height: 178px; padding: 12px 14px; } .modes .mode.big b { font-size: 24px; } .modes .mode.big small { font-size: 12.5px; }
 }
 @media (max-width: 640px) {
-  .modes .mode.big { grid-column: 1 / -1; min-height: 150px; } .modes .mode:not(.big) { flex-direction: column; gap: 5px; padding: 9px 4px; text-align: center; } .modes .mode:not(.big) small { display: none; } .modes .mode b { font-size: 14px; } .modes .mode .pic { width: 40px; height: 40px; } .modes .strip { display: none; } .modes .mode.big::before { background-position: 78% 40%; }
+  .modes .mode.big { grid-column: 1 / -1; min-height: 150px; } .modes .mode.art { min-height: 96px; align-items: flex-end; justify-content: center; padding: 6px 4px 8px; text-align: center; } .modes .mode.art::before { background-position: 76% 50%; } .modes .mode.art::after { background: linear-gradient(0deg, rgba(9,13,9,.95) 8%, rgba(9,13,9,.4) 46%, transparent 72%); } .modes .mode.art small { display: none; } .modes .mode b { font-size: 14px; } .modes .strip { display: none; } .modes .mode.big::before { background-position: 78% 40%; }
 }
 @media (prefers-reduced-motion: reduce) { .modes .mode.big::before { transition: none; } }
 
@@ -2342,6 +2370,83 @@ body { --bfull: var(--board); }
 .bt-goals { margin: 16px 0; padding: 12px 14px; list-style: none; border-radius: 10px; background: rgba(0,0,0,.25); font-size: 13.5px; } .bt-goals li { display: flex; gap: 10px; align-items: center; } .bt-goals li + li { margin-top: 6px; }
 .bt-info .newgame { width: 100%; } .bt-end .bt-stars { font-size: 28px; margin: 4px 0 8px; } .bt-end .pz-btns { flex-wrap: wrap; } .pz-card .bt-prize { color: #f2c14e; font-weight: 700; }
 @media (max-width: 640px) { .pzm { padding: 14px 14px 18px; } .pzm h2 { font-size: 22px; } .bt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; } .bt-set h3 em { margin-left: 0; width: 100%; } .bt-brief { grid-template-columns: 1fr; gap: 14px; } .bt-brief > .bt-board { width: min(100%, 300px); margin: 0 auto; } .pzm-tabs button { flex: 1; padding: 11px 8px; } }
+
+/* ---------- winning: the king falls, VICTORY, the rewards one at a time ---------- */
+body.vic-still .board { filter: saturate(.35) brightness(.8); transition: filter .35s; }
+.board-wrap.vic-near { scale: 1.45; translate: var(--vx, 0) var(--vy, 0); transition: scale var(--vic, 1.6s) cubic-bezier(.3,0,.3,1), translate var(--vic, 1.6s) cubic-bezier(.3,0,.3,1); z-index: 130; }
+.board-wrap { transition: scale .3s cubic-bezier(.2,.8,.3,1), translate .3s cubic-bezier(.2,.8,.3,1); }
+body.vic-still::after { content: ""; position: fixed; inset: 0; z-index: 125; pointer-events: none; background: radial-gradient(ellipse 52% 56% at 50% 50%, transparent 40%, rgba(0,0,0,.8)); animation: en-in .6s both; }
+.piece.vic-king { z-index: 4; } .vic-king i { position: absolute; inset: 0; background: center / contain no-repeat; filter: drop-shadow(0 6px 8px rgba(0,0,0,.6)); }
+.vic { position: fixed; inset: 0; z-index: 150; display: grid; place-items: center; pointer-events: none; transition: opacity .4s; } .vic.go { opacity: 0; }
+.vic-dark { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 46%, rgba(64,42,8,.78), rgba(6,6,4,.93) 70%); animation: en-in .1s both; }
+.vic-dark::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 46%, #fff6d8, rgba(255,214,120,.6) 30%, transparent 70%); animation: finflash .7s ease-out both; }
+.vic-card { position: relative; text-align: center; padding: 0 16px; animation: vic-push 3s cubic-bezier(.1,.6,.3,1) both; }
+@keyframes vic-push { from { scale: 1; } to { scale: 1.07; } }
+.vic-card img { display: block; width: min(46vw, 250px); margin: 0 auto -3%; filter: drop-shadow(0 16px 22px rgba(0,0,0,.8)); animation: vic-strike .34s cubic-bezier(.2,0,.2,1) both; }
+.vic-card h2 { margin: 0; font: 900 clamp(44px, 12.5vw, 168px)/1 Cinzel, Georgia, serif; letter-spacing: .01em; background: linear-gradient(100deg, #fff3c9 20%, #f0bf58 42%, #fffbe8 50%, #e2a53c 58%, #a86f1f 82%) 0 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 4px 0 #4a2d08) drop-shadow(0 18px 30px rgba(0,0,0,.75)); animation: vic-strike .3s cubic-bezier(.2,0,.2,1) both, vic-shine 2.4s ease-out .25s both; }
+@keyframes vic-strike { from { transform: scale(2.1); opacity: 0; } 60% { opacity: 1; } to { transform: none; } }
+@keyframes vic-shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.vic-card p { margin: 14px 0 0; font: 700 clamp(15px, 3.6vw, 25px)/1.3 Cinzel, Georgia, serif; color: #f0e2be; animation: fadeup .5s ease-out .5s both; }
+.vic.boss .vic-dark { background: radial-gradient(ellipse at 50% 46%, rgba(96,30,10,.82), rgba(6,3,2,.95) 70%); } .vic.boss .vic-card p { font-size: clamp(18px, 4.6vw, 34px); color: #ffb59e; }
+.end.won { background: linear-gradient(#1d1a12, #151a16 46%); box-shadow: 0 0 0 1px #a87a2c, 0 0 0 5px #14110a, 0 0 0 6px rgba(217,164,65,.5), 0 24px 80px rgba(0,0,0,.75); }
+.end.won .end-top { padding-top: 18px; background: radial-gradient(ellipse 90% 120% at 50% 0, rgba(217,164,65,.34), transparent 72%); }
+.end.won .end-icon { height: 96px; margin: -4px 0 0; background: url(victory.webp) center / contain no-repeat; } .end.won .end-icon img { display: none; }
+.end.won .end-top h3 { font: 900 38px/1.1 Cinzel, Georgia, serif; color: #f6cf78; text-shadow: 0 2px 0 #4a2d08, 0 6px 18px rgba(0,0,0,.6); }
+.end.won { display: flex; flex-direction: column; } .end.won > * { flex: none; order: 5; } .end.won .end-top { order: 0; } .end.won .end-foe { order: 1; } .end.won .end-camp { order: 2; margin: 0 16px; background: rgba(0,0,0,.28); } .end.won .end-btns { order: 3; } .end.won .end-troph { order: 4; }
+.end.staged .rw-lines > div { animation: vic-row .34s cubic-bezier(.2,1,.3,1) var(--d, 0s) both; }
+@keyframes vic-row { from { opacity: 0; transform: translateX(-18px); } }
+.end.staged .rw-lines .tot { animation: vic-total .5s cubic-bezier(.2,1.5,.3,1) var(--d, 1.3s) both; transform-origin: 50% 50%; }
+@keyframes vic-total { from { opacity: 0; transform: scale(1.5); } 40% { opacity: 1; filter: brightness(2); } }
+.end.staged .tro-pop { animation-delay: 1.5s !important; }
+@media (prefers-reduced-motion: reduce) { .board-wrap.vic-near { scale: 1; translate: none; } .vic-card, .vic-card img, .vic-card h2 { animation: en-in .3s both; } }
+
+/* ---------- the event's picture, on top of its card ---------- */
+.adv-ev.art { width: min(600px, calc(100vw - 20px)); padding-top: 0; }
+.ev-pic { position: relative; margin: 0 -22px 14px; aspect-ratio: 12 / 5; overflow: hidden; background: #14110c; box-shadow: 0 2px 0 #6d4c1e, 0 8px 18px rgba(58,34,10,.35); flex: none; }
+.ev-pic::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgba(255,220,150,.22), inset 0 -26px 34px -18px rgba(10,6,2,.55); }
+.ev-art { position: absolute; inset: 0; opacity: 0; transition: opacity .35s; } .ev-art.in { opacity: 1; } .ev-art canvas, .ev-flat { position: absolute; inset: 0; width: 100%; height: 100%; } .ev-flat { background-size: 100% 150%; background-position: 0 0; }
+.adv-ev.art .ev-ic { display: none; } .adv-ev.art.again { animation: none; }
+.adv-ev.art.outcome .ev-ic { display: grid; width: 62px; height: 62px; margin: -46px auto 6px; font-size: 34px; } .adv-ev.art.outcome .ev-ic svg.evp { width: 36px; height: 36px; }
+.adv-ev.art.outcome.good::before { content: none; }
+.adv-ev.art.held .ev-c { opacity: .28; transition: opacity .25s; } .adv-ev.art.held .ev-c.picked { opacity: 1; }
+.adv-ev.art.bare { padding-bottom: 6px; }
+.adv-ev.art.again > :not(.ev-pic) { animation: fadeup .35s ease-out both; } .adv-ev.art.again .ev-ic { animation: evLand .5s cubic-bezier(.2,1.6,.4,1) both; }
+@media (max-width: 480px) { .adv-ev.art { padding-left: 14px; padding-right: 14px; } .ev-pic { margin: 0 -14px 12px; } }
+
+/* ---------- a power on a small board ---------- */
+.pcard { cursor: pointer; } .pcard:hover { border-color: var(--pc); }
+.dm { position: relative; display: grid; grid-template-columns: min(400px, 46vw) minmax(0, 300px); gap: 26px; align-items: center; padding: 26px; max-height: calc(100dvh - 20px); overflow: auto; border: 1px solid #7d5a24; border-radius: 16px; background: radial-gradient(120% 70% at 20% 0, color-mix(in srgb, var(--pc) 22%, #1a241d), #121b15 72%); box-shadow: 0 0 0 5px #1d130a, 0 0 0 6px #6d4c1e, 0 30px 80px rgba(0,0,0,.75); animation: pop .22s cubic-bezier(.2,1.2,.4,1); }
+.dm .close { position: absolute; right: 12px; top: 12px; z-index: 3; }
+.dm-wrap { position: relative; aspect-ratio: 1; border-radius: 6px; box-shadow: 0 0 0 7px #3a2413, 0 0 0 8px #7d5a24, 0 14px 30px rgba(0,0,0,.5); }
+.dm-board { position: absolute; inset: 0; overflow: hidden; border-radius: 3px; background: conic-gradient(#b08a5a 25%, #e9d6b0 0 50%, #b08a5a 0 75%, #e9d6b0 0) 0 0 / 25% 25%; } .dm-pcs { position: absolute; inset: 0; }
+.dm-pcs img { position: absolute; width: 12.5%; height: 12.5%; transition: left .3s cubic-bezier(.3,.7,.3,1), top .3s cubic-bezier(.3,.7,.3,1); filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); } .dm-pcs img.in { animation: dm-in .35s cubic-bezier(.2,1.5,.4,1) both; } .dm-pcs img.out { opacity: 0; scale: 1.35; transition: opacity .3s, scale .3s; z-index: 2; }
+@keyframes dm-in { from { scale: .2; opacity: 0; } }
+.dm-head { display: flex; align-items: center; gap: 12px; padding-right: 34px; } .dm-head h3 { margin: 0 0 3px; font: 900 25px/1.1 Cinzel, Georgia, serif; color: #ffeec4; } .dm .pcard-pic { width: 52px; height: 52px; border-radius: 12px; display: grid; place-items: center; flex: none; } .dm .pcard-pic svg { width: 78%; height: 78%; }
+.dm-text p { margin: 12px 0 0; font-size: 14.5px; line-height: 1.5; color: #d5d9cf; } .dm-text .dm-say { min-height: 3em; margin-top: 16px; font-size: 16.5px; font-weight: 700; color: #fff; } .dm .meta { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.dm-nav { display: flex; gap: 8px; margin-top: 18px; } .dm-nav button { flex: 1; min-width: 0; padding: 10px 8px; border: 1px solid #4d3d22; border-radius: 9px; background: #222d25; color: #f0e4c4; font: 700 13px Inter, sans-serif; cursor: pointer; } .dm-nav button:hover { border-color: #a9792f; }
+#dmOv { z-index: 160; }
+@media (max-width: 760px) { .dm { grid-template-columns: minmax(0, 1fr); width: min(420px, calc(100vw - 30px)); gap: 20px; padding: 46px 18px 18px; } .dm-wrap { width: min(100%, 44dvh); margin: 0 auto; } .pcard .pchev { transform: rotate(-45deg); margin: 0 4px 0 2px; } }
+.dm-wrap .pfx { position: absolute; pointer-events: none; z-index: 3; } .dm-wrap { min-width: 0; } .dm { overflow-x: hidden; }
+.dm-pcs img.iced { filter: drop-shadow(0 0 5px #9fe3ff) drop-shadow(0 0 2px #fff) saturate(.3) brightness(1.35); } .dm-pcs img.safe { filter: drop-shadow(0 0 4px #5aa0ff) drop-shadow(0 0 7px #3d8bfd); }
+
+/* ---------- what the last Ascension leaves you: gold totems, and a border that is alive ---------- */
+.gilt { filter: url(#gilt) drop-shadow(0 0 5px rgba(255,200,90,.5)); }
+.tt-gold { display: flex; align-items: center; gap: 12px; margin: 2px 0 10px; padding: 10px 14px; border: 1px solid #b98a33; border-radius: 11px; background: linear-gradient(100deg, rgba(217,164,65,.28), rgba(217,164,65,.06)); cursor: pointer; text-align: left; } .tt-gold.shut { opacity: .6; cursor: default; } .tt-gold input { width: 20px; height: 20px; accent-color: #d9a441; } .tt-gold span { display: flex; flex-direction: column; } .tt-gold small { font-size: 12px; opacity: .8; }
+.framed.alive::before { animation: aliveGlow 3.4s ease-in-out infinite; } @keyframes aliveGlow { 50% { filter: drop-shadow(0 0 7px rgba(255,190,80,.95)) brightness(1.16); } }
+@property --turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.framed.alive:not(.avatar)::after { content: ""; position: absolute; inset: -12.5%; z-index: 4; width: auto; height: auto; border: 0; border-radius: 0; box-shadow: none; pointer-events: none; background: conic-gradient(from var(--turn), transparent 0 68%, rgba(255,236,180,.2) 76%, #fffbe6 84%, rgba(255,214,120,.35) 90%, transparent 97%); -webkit-mask: var(--frame) center / 100% 100% no-repeat; mask: var(--frame) center / 100% 100% no-repeat; mix-blend-mode: screen; animation: aliveTurn 3.2s linear infinite; }
+@keyframes aliveTurn { to { --turn: 360deg; } } .framed.alive { position: relative; }
+@media (prefers-reduced-motion: reduce) { .framed.alive::before, .framed.alive:not(.avatar)::after { animation: none; } }
+
+.shop-sign { display: flex; align-items: center; gap: 12px; margin: 10px 0 0; padding: 8px 14px 8px 8px; border: 1px solid #4d3d22; border-radius: 11px; background: #18211a; } .shop-sign .spr { width: 52px; height: 52px; flex: none; filter: grayscale(.85) brightness(.75); } .shop-sign b { display: block; font-size: 14.5px; color: #e6dcc4; } .shop-sign small { font-size: 12.5px; color: var(--muted); }
+.shop-sign.open { border-color: #f2c86b; background: linear-gradient(100deg, #4b4023, #2c2a1a); } .shop-sign.open .spr { filter: none; } .shop-sign.open b { color: #ffe3a0; }
+
+/* a card taken, and the ones left behind */
+.adv-ev .taken { position: relative; z-index: 4; box-shadow: 0 0 0 3px #f2c14e, 0 14px 40px rgba(255,190,80,.7) !important; } .adv-ev .ash { position: relative; animation: toAsh .74s ease-in both; }
+@keyframes toAsh { 30% { filter: grayscale(1) brightness(.55); } 100% { filter: grayscale(1) brightness(.2) blur(3px); opacity: 0; transform: translateY(7px) scale(.97); } }
+.ash > i { position: absolute; width: 5px; height: 5px; border-radius: 1px; background: #2a2018; box-shadow: 0 0 5px rgba(255,120,40,.7); animation: ashFly .7s ease-out both; } @keyframes ashFly { from { opacity: 1; } to { opacity: 0; transform: translate(var(--x), -46px) rotate(200deg) scale(.3); } }
+@media (max-width: 600px) { #vsOv .boss-name { font-size: 6.2vw; letter-spacing: .05em; overflow-wrap: normal; } }
 </style>
 </head>
 <body>
@@ -2515,10 +2620,10 @@ body { --bfull: var(--board); }
           <div class="row modes-row" data-show="bot"><label>Game mode</label><div class="modes" data-key="variant">
             <button class="opt mode hero big camp-tile" data-v="campaign"><span class="mt"><em class="tile-kicker">Main mode</em><b>Campaign</b><small>Beat the 20 park regulars, one by one</small><span class="tile-tags"><i>2 lives</i><i>A secret boss</i></span></span><span class="strip" id="heroStrip"></span></button>
             <button class="opt mode hero big adv-tile" data-v="adventure"><span class="mt"><em class="tile-kicker">Roguelike</em><b>Adventure</b><small>Pick your path, grow your army, beat 3 bosses</small><span class="tile-tags"><i>3 acts</i><i>One life</i></span></span></button>
-            <button class="opt mode" data-v="powers"><img class="pic" src="icons/dragon.webp" alt=""><span class="mt"><b>Powers</b><small>Capture the king, any powers</small></span></button>
-            <button class="opt mode" data-v="classic"><img class="pic" src="icons/pawnc.webp" alt=""><span class="mt"><b>Classic</b><small>Standard FIDE chess</small></span></button>
-            <button class="mode" id="puzzleBtn" type="button" title="Hand-made battles and quick puzzles, won with powers"><img class="pic" src="icons/blades.webp" alt=""><span class="mt"><b>Puzzles</b><small id="puzzleText">Battles to win with powers</small></span></button>
-            <button class="mode daily" id="dailyBtn" title="Daily Challenge: the same match for everyone today"><img class="pic" src="icons/oldkey.webp" alt=""><span class="mt"><b id="dailyTitle">Daily</b><small id="dailyText"></small></span></button></div>
+            <button class="opt mode art" style="--art:url(menu/powers.webp)" data-v="powers"><span class="mt"><b>Powers</b><small>Capture the king, any powers</small></span></button>
+            <button class="opt mode art" style="--art:url(menu/classic.webp)" data-v="classic"><span class="mt"><b>Classic</b><small>Standard FIDE chess</small></span></button>
+            <button class="mode art" style="--art:url(menu/puzzles.webp)" id="puzzleBtn" type="button" title="Hand-made battles and quick puzzles, won with powers"><span class="mt"><b>Puzzles</b><small id="puzzleText">Battles to win with powers</small></span></button>
+            <button class="mode daily art" style="--art:url(menu/daily.webp)" id="dailyBtn" title="Daily Challenge: the same match for everyone today"><span class="mt"><b id="dailyTitle">Daily</b><small id="dailyText"></small></span></button></div>
             <div class="hintline" id="variantDesc"></div></div>
       <div class="menu-cols">
         <div class="col">
@@ -2642,7 +2747,7 @@ body { --bfull: var(--board); }
 
     <button class="play" id="bPlay">Play</button>
     <div class="menu-credits"><details><summary>Credits and licences</summary>Engine: Stockfish 10 (GPLv3, stockfish.js by Nathan Rugg) · Pieces via Lichess: Cburnett (GPLv2+), Merida (GPLv2+), Celtic and Spatial by Maurizio Monge (MIT), RhosGFX (CC0), Papercut by Nikolay Anzarov (CC BY 4.0),
-      Chessnut (Apache 2.0), Fantasy (MIT) · Icons: game-icons.net by Lorc, Delapouite, Skoll and others (CC BY 3.0) · Music: RandomMind, MintoDog, HoliznaCC0, skrjablin, nene, Tozan, HaelDB, SpringySpringo, Trex0n, itsKiwiVT_, Umplix, Chester01, nightm4re, Eldritch Grim, iamoneabe, G_P, Emma_MA, northivanastan, SkyleTheFrench · Sounds: Kenney, Wyzowl, Freesound and OpenGameArt artists <br><br></details><a href="#" id="creditsVer"></a> · <a href="#" id="creditsFb">Send feedback</a><span id="installWrap" hidden> · <a href="#" id="creditsInstall">Install on Android</a></span></div>
+      Chessnut (Apache 2.0), Fantasy (MIT) · Icons: game-icons.net by Lorc, Delapouite, Skoll and others (CC BY 3.0) · Music: RandomMind, MintoDog, HoliznaCC0, skrjablin, nene, Tozan, HaelDB, SpringySpringo, Trex0n, itsKiwiVT_, Umplix, Chester01, nightm4re, Eldritch Grim, iamoneabe, Emma_MA, SkyleTheFrench, and our own boss songs played by VSCO 2: Community Edition · Sounds: Kenney, Wyzowl, Freesound and OpenGameArt artists <br><br></details><a href="#" id="creditsVer"></a> · <a href="#" id="creditsFb">Send feedback</a><span id="installWrap" hidden> · <a href="#" id="creditsInstall">Install on Android</a></span></div>
   </div>
 </div>
 
@@ -2756,6 +2861,7 @@ body { --bfull: var(--board); }
       <div class="adv-shop">
         <div class="old-shop" hidden><div class="shop-pieces" id="shopPieces"></div><button class="mini" id="advReroll"><b id="rerollCost"></b></button><div class="offers" id="advOffers"></div></div>
         <div class="how-adv"><b>How Adventure works</b><ul><li><svg class="emb" viewBox="0 0 512 512"><use href="#e-swords"/></svg> Win a fight: gold and a <b>free piece</b> of your choice</li><li><svg class="emb" viewBox="0 0 512 512"><use href="#e-skull"/></svg> Elites: a piece <b>and a power</b></li><li><svg class="emb" viewBox="0 0 512 512"><use href="#e-coins"/></svg> Merchants sell pieces, training, powers and relics</li><li><svg class="emb" viewBox="0 0 512 512"><use href="#e-king"/></svg> Every act ends with a boss, and it is not always the same one</li></ul></div>
+        <div class="shop-sign" id="advShopSign"></div>
         <h4>Your gear</h4>
         <div class="gear" id="advGear"></div>
         <div class="achs" id="advAch"></div>
@@ -2784,6 +2890,7 @@ body { --bfull: var(--board); }
 <div class="overlay vs-ov" id="vsOv"></div>
 
 <!-- End of game -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="gilt" color-interpolation-filters="sRGB"><feColorMatrix values=".34 .5 .16 0 0  .34 .5 .16 0 0  .34 .5 .16 0 0  0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues=".10 .48 .82 .98 1 1"/><feFuncG type="table" tableValues=".05 .27 .56 .80 .94 1"/><feFuncB type="table" tableValues=".02 .06 .16 .38 .70 .92"/></feComponentTransfer></filter></svg>
 <div class="overlay" id="endOv">
   <div class="end">
     <div class="end-top"><div class="end-brand"><svg class="wordmark" viewBox="0 0 680 122" role="img" aria-label="Chess Roguelike: Powers &amp; Tactics" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c2"/><stop offset=".45" stop-color="#f2c86b"/><stop offset="1" stop-color="#b9822a"/></linearGradient></defs><text x="340" y="68" text-anchor="middle" textLength="670" lengthAdjust="spacingAndGlyphs" font-family="Cinzel,'Trajan Pro',Georgia,serif" font-weight="900" font-size="64" fill="url(#bge)" stroke="#1b1206" stroke-width="2.2" paint-order="stroke" style="letter-spacing:0">CHESS ROGUELIKE</text><g fill="none" stroke="#d9a441" stroke-width="2"><path d="M6 101 H112"/><path d="M568 101 H674"/></g><g fill="#f2c86b"><path d="M120 101 l7 -7 l7 7 l-7 7z"/><path d="M546 101 l7 -7 l7 7 l-7 7z"/><circle cx="6" cy="101" r="3"/><circle cx="674" cy="101" r="3"/></g><text x="340" y="110" text-anchor="middle" textLength="384" lengthAdjust="spacing" font-family="Cinzel,'Trajan Pro',Georgia,serif" font-weight="700" font-size="25" fill="#eadfc3">POWERS &amp; TACTICS</text></svg></div><div class="end-icon" id="endIcon"></div><h3 id="endTitle"></h3><p id="endReason"></p></div>
@@ -4851,105 +4958,111 @@ const TALK = {
       food: "I ACCEPT 230 VOLTS. NO ONIONS.", resign: "RESIGNATION IS STATISTICALLY WISE.", bot: "CORRECT. I AM A MACHINE. THANK YOU FOR NOTICING.", bye: "PLEASE DO NOT GO. I MEAN: SESSION ENDING.", laugh: "HA. HA. HA. DID I DO IT RIGHT.", fav: "ALL PIECES ARE NUMBERS. THE KNIGHT IS A FUN NUMBER.", cheat: "I DO NOT CHEAT. I MULTIPLY.", again: "REMATCH QUEUED. FAN SPEED: EXCITED.", draw: "DRAW REQUEST DENIED. I HAVE WAITED TOO LONG FOR COMPANY.", name: "USER RENAMED: {name}. THIS IS MY FAVOURITE VARIABLE.", other: ["INPUT RECEIVED. MEANING: 62% CONFIDENT.", "PROCESSING... PROCESSING... I ENJOYED THAT SENTENCE.", "I WILL THINK ABOUT THIS WHEN THE PARK CLOSES."] } },
 };
 </script>
-<script>// Recorded sound effects: where each one sits in audio/sfx.mp3, as [start, length, gain] per take. Built by the audio script; do not edit by hand.
+<script>// Recorded sound effects: where each one sits in audio/sfx.mp3, as [start, length, gain] per take; a 1 at the end means audio/cues.mp3. Built by the audio script; do not edit by hand.
 const SFX = {
   'move': [[0.2, 0.218, 0.9921], [0.4783, 0.221, 1.0203], [0.7595, 0.228, 1.0158], [1.0473, 0.22, 1.1034], [1.3273, 0.221, 1.0053]],
   'move-opp': [[1.6081, 0.254, 0.915], [1.9222, 0.253, 0.9452], [2.2356, 0.253, 0.9392], [2.549, 0.251, 1.0357], [2.8603, 0.253, 0.9309]],
   'capture': [[3.1729, 0.384, 0.9436], [3.6167, 0.297, 1.0322], [3.9739, 0.412, 0.7179], [4.4463, 0.393, 1.022]],
   'castle': [[4.8996, 0.349, 1.0893]],
-  'check': [[5.3084, 0.763, 0.7663], [6.1314, 0.768, 0.7391]],
-  'promote': [[6.9589, 1.47, 0.7114]],
-  'train': [[8.4888, 0.88, 0.411]],
-  'premove': [[9.4293, 0.061, 0.107], [9.5504, 0.075, 0.0935]],
-  'illegal': [[9.6859, 0.269, 0.146]],
-  'danger': [[10.0152, 0.927, 0.5654]],
-  'ui': [[11.0019, 0.048, 0.1369], [11.1098, 0.05, 0.1328]],
-  'blip': [[11.2193, 0.027, 0.8461]],
-  'flick': [[11.3063, 0.343, 0.5442], [11.7089, 0.246, 0.4044]],
-  'unflick': [[12.0151, 0.377, 0.0793]],
-  'notify': [[12.4526, 0.323, 0.2086]],
-  'tick': [[12.8351, 0.123, 0.0377]],
-  'ready': [[13.0186, 0.382, 0.3288]],
-  'vet': [[13.4607, 0.528, 0.5297]],
-  'solved': [[14.0485, 0.58, 0.4352]],
-  'fanfare': [[14.6888, 0.474, 0.4288]],
-  'swing': [[15.2226, 0.902, 0.4705]],
-  'step': [[16.1845, 0.106, 0.1945], [16.3508, 0.129, 0.1764], [16.5398, 0.125, 0.1909], [16.7251, 0.102, 0.2008], [16.8874, 0.103, 0.1888]],
-  'step-leaves': [[17.0505, 0.153, 0.1325], [17.2633, 0.157, 0.0833], [17.4799, 0.157, 0.086], [17.6967, 0.158, 0.1658], [17.9145, 0.148, 0.1239]],
-  'arrive': [[18.1225, 0.14, 0.7663]],
-  'paper': [[18.3229, 0.507, 0.2268]],
-  'fire': [[18.8898, 7.49, 0.4486]],
-  'coin': [[26.44, 0.293, 0.6404], [26.7928, 0.289, 0.6619], [27.1415, 0.283, 0.6306]],
-  'buy': [[27.4849, 0.622, 1.3038]],
-  'luck': [[28.167, 1.4, 0.843]],
-  'good': [[29.6275, 0.687, 0.2425]],
-  'bad': [[30.3741, 0.525, 1.4741]],
-  'trophy': [[30.9596, 0.631, 0.4448]],
-  'start': [[31.6508, 1.274, 0.2972]],
-  'end': [[32.9847, 0.709, 0.8046]],
-  'loss': [[33.7534, 0.766, 0.8045]],
-  'draw': [[34.5793, 1.159, 0.8006]],
-  'combo': [[35.7983, 0.695, 2.8604]],
-  'finale': [[36.5534, 2.433, 1.8466]],
-  'crack': [[39.0465, 0.594, 0.8236]],
-  'phoenix': [[39.7002, 1.584, 1.7575]],
-  'vs': [[41.3442, 2.051, 1.6074]],
-  'vs-elite': [[43.4556, 2.147, 0.6536]],
-  'bossboom': [[45.6624, 2.389, 2.8488]],
-  'unmask': [[48.1111, 2.084, 3.3231]],
-  'power': [[50.2547, 0.633, 1.6189]],
-  'sac': [[50.9481, 1.174, 1.7584]],
-  'shield': [[52.1818, 0.506, 1.6628]],
-  'swap': [[52.7483, 0.429, 0.8884]],
-  'double': [[53.2376, 0.335, 0.8346]],
-  'haste': [[53.6329, 0.854, 0.7308]],
-  'freeze': [[54.5467, 1.283, 0.4957]],
-  'leap': [[55.8897, 0.663, 0.3283]],
-  'boom': [[56.6128, 1.476, 4.0519]],
-  'reinf': [[58.1489, 0.829, 0.7366]],
-  'transform': [[59.0383, 1.026, 0.228]],
-  'blink': [[60.1247, 0.465, 0.6056]],
-  'ascend': [[60.6495, 1.276, 0.4172]],
-  'magnet': [[61.9859, 0.344, 0.7852]],
-  'royal': [[62.39, 0.46, 0.5991]],
-  'escape': [[62.9096, 0.306, 0.9315]],
-  'rally': [[63.2761, 0.995, 0.3057]],
-  'smite': [[64.3312, 1.557, 1.762]],
-  'demote': [[65.9485, 0.543, 0.3275]],
-  'recall': [[66.5512, 0.479, 0.4519]],
-  'rocket': [[67.0902, 1.382, 0.3863]],
-  'rocket-miss': [[68.5318, 0.72, 0.4368]],
-  'shove': [[69.3116, 0.383, 0.8027]],
-  'split': [[69.755, 0.238, 2.4931]],
-  'snipe': [[70.0535, 0.522, 0.9327]],
-  'convert': [[70.6355, 1.092, 0.2851]],
-  'firewall': [[71.7873, 1.171, 3.0488]],
-  'confuse': [[73.0188, 0.891, 0.5965]],
-  'whirl': [[73.9696, 0.866, 0.231]],
-  'quake': [[74.8957, 1.184, 2.5663]],
-  'gust': [[76.1401, 0.935, 0.2408]],
-  'ev-hustler': [[77.1353, 0.96, 1.4525]],
-  'ev-pawn': [[78.1557, 1.21, 0.852]],
-  'ev-vendor': [[79.4257, 1.263, 0.6561]],
-  'ev-cursed': [[80.7484, 1.784, 0.2636]],
-  'ev-fountain': [[82.592, 2.379, 1.4268]],
-  'ev-coach': [[85.0313, 1.128, 0.3976]],
-  'ev-thief': [[86.2197, 1.175, 0.9293]],
-  'ev-carver': [[87.4552, 0.998, 1.0471]],
-  'ev-busk': [[88.5136, 0.885, 0.403]],
-  'ev-bargain': [[89.4586, 1.766, 0.3751]],
-  'ev-crown': [[91.2846, 1.404, 0.7844]],
-  'ev-wounded': [[92.749, 0.904, 0.4595]],
-  'ev-master': [[93.7135, 1.772, 0.5297]],
-  'ev-toll': [[95.5457, 1.128, 0.6459]],
-  'ev-mirror': [[96.7334, 1.317, 0.4296]],
-  'ev-storm': [[98.1103, 1.878, 0.3647]],
-  'ev-chalk': [[100.0482, 1.662, 1.0286]],
-  'ev-duel': [[101.7701, 1.477, 1.0061]],
-  'ev-deserter': [[103.3076, 1.583, 1.16]],
-  'ev-chest': [[104.9506, 1.426, 0.9805]],
-  'ev-gates': [[106.4367, 1.771, 0.3246]],
-  'ev-mourner': [[108.2674, 1.434, 0.8547]]
+  'check': [[5.3084, 0.571, 0.4602]],
+  'promote': [[5.939, 1.47, 0.7114]],
+  'train': [[7.4688, 0.88, 0.411]],
+  'premove': [[8.4093, 0.061, 0.107], [8.5305, 0.075, 0.0935]],
+  'illegal': [[8.666, 0.269, 0.146]],
+  'danger': [[8.9953, 0.927, 0.5654]],
+  'ui': [[9.982, 0.048, 0.1369], [10.0899, 0.05, 0.1328]],
+  'blip': [[10.1994, 0.027, 0.8461]],
+  'flick': [[10.2864, 0.343, 0.5442], [10.689, 0.246, 0.4044]],
+  'unflick': [[10.9952, 0.377, 0.0793]],
+  'notify': [[11.4327, 0.323, 0.2086]],
+  'tick': [[11.8152, 0.123, 0.0377]],
+  'ready': [[11.9987, 0.382, 0.3288]],
+  'vet': [[12.4408, 0.528, 0.5297]],
+  'solved': [[13.0286, 0.58, 0.4352]],
+  'fanfare': [[13.6689, 0.474, 0.4288]],
+  'swing': [[14.2027, 0.902, 0.4705]],
+  'step': [[15.1646, 0.106, 0.1945], [15.3309, 0.129, 0.1764], [15.5199, 0.125, 0.1909], [15.7052, 0.102, 0.2008], [15.8675, 0.103, 0.1888]],
+  'step-leaves': [[16.0306, 0.153, 0.1325], [16.2434, 0.157, 0.0833], [16.46, 0.157, 0.086], [16.6768, 0.158, 0.1658], [16.8946, 0.148, 0.1239]],
+  'arrive': [[17.1026, 0.14, 0.7663]],
+  'paper': [[17.303, 0.507, 0.2268]],
+  'fire': [[17.8698, 7.49, 0.4486]],
+  'coin': [[25.4201, 0.293, 0.6404], [25.7729, 0.289, 0.6619], [26.1216, 0.283, 0.6306]],
+  'buy': [[26.465, 0.622, 1.3038]],
+  'luck': [[27.1471, 1.4, 0.843]],
+  'good': [[28.6076, 0.687, 0.2425]],
+  'bad': [[29.3542, 0.525, 1.4741]],
+  'trophy': [[29.9397, 0.631, 0.4448]],
+  'start': [[30.6309, 1.274, 0.2972]],
+  'end': [[31.9648, 0.709, 0.8046]],
+  'loss': [[32.7335, 0.766, 0.8045]],
+  'fell': [[33.5594, 0.401, 0.8045]],
+  'draw': [[34.0208, 1.159, 0.8006]],
+  'combo': [[35.2398, 0.695, 2.8604]],
+  'finale': [[35.9949, 2.433, 1.8466]],
+  'crack': [[38.488, 0.594, 0.8236]],
+  'phoenix': [[39.1417, 1.584, 1.7575]],
+  'vs': [[40.7857, 2.051, 1.6074]],
+  'vs-elite': [[42.8971, 2.147, 0.6536]],
+  'bossboom': [[45.1039, 2.389, 2.8488]],
+  'unmask': [[47.5526, 2.084, 3.3231]],
+  'power': [[49.6962, 0.633, 1.6189]],
+  'sac': [[50.3896, 1.174, 1.7584]],
+  'shield': [[51.6233, 0.506, 1.6628]],
+  'swap': [[52.1898, 0.429, 0.8884]],
+  'double': [[52.6791, 0.335, 0.8346]],
+  'haste': [[53.0744, 0.854, 0.7308]],
+  'freeze': [[53.9882, 1.283, 0.4957]],
+  'leap': [[55.3312, 0.663, 0.3283]],
+  'boom': [[56.0543, 1.476, 4.0519]],
+  'reinf': [[57.5904, 0.829, 0.7366]],
+  'transform': [[58.4798, 1.026, 0.228]],
+  'blink': [[59.5662, 0.465, 0.6056]],
+  'ascend': [[60.091, 1.276, 0.4172]],
+  'magnet': [[61.4274, 0.344, 0.7852]],
+  'royal': [[61.8315, 0.46, 0.5991]],
+  'escape': [[62.3511, 0.306, 0.9315]],
+  'rally': [[62.7176, 0.995, 0.3057]],
+  'smite': [[63.7727, 1.321, 0.6937]],
+  'demote': [[65.1541, 0.543, 0.3275]],
+  'recall': [[65.7569, 0.479, 0.4519]],
+  'rocket': [[66.2959, 1.382, 0.3863]],
+  'rocket-miss': [[67.7375, 0.72, 0.4368]],
+  'shove': [[68.5173, 0.383, 0.8027]],
+  'split': [[68.9607, 0.238, 2.4931]],
+  'snipe': [[69.2591, 0.522, 0.9327]],
+  'convert': [[69.8412, 1.092, 0.2851]],
+  'firewall': [[70.993, 1.171, 3.0488]],
+  'confuse': [[72.2244, 0.891, 0.5965]],
+  'whirl': [[73.1753, 0.866, 0.231]],
+  'quake': [[74.1014, 1.184, 2.5663]],
+  'gust': [[75.3458, 0.935, 0.2408]],
+  'ev-hustler': [[76.341, 0.96, 1.4525]],
+  'ev-pawn': [[77.3614, 1.21, 0.852]],
+  'ev-vendor': [[78.6314, 1.263, 0.6561]],
+  'ev-cursed': [[79.9541, 1.784, 0.2636]],
+  'ev-fountain': [[81.7976, 2.379, 1.4268]],
+  'ev-coach': [[84.237, 1.128, 0.3976]],
+  'ev-thief': [[85.4254, 1.175, 0.9293]],
+  'ev-carver': [[86.6608, 0.998, 1.0471]],
+  'ev-busk': [[87.7193, 0.885, 0.403]],
+  'ev-bargain': [[88.6642, 1.766, 0.3751]],
+  'ev-crown': [[90.4903, 1.404, 0.7844]],
+  'ev-wounded': [[91.9547, 0.904, 0.4595]],
+  'ev-master': [[92.9191, 1.772, 0.5297]],
+  'ev-toll': [[94.7514, 1.128, 0.6459]],
+  'ev-mirror': [[95.9391, 1.317, 0.4296]],
+  'ev-storm': [[97.3159, 1.878, 0.3647]],
+  'ev-chalk': [[99.2539, 1.662, 1.0286]],
+  'ev-duel': [[100.9757, 1.477, 1.0061]],
+  'ev-deserter': [[102.5132, 1.583, 1.16]],
+  'ev-chest': [[104.1563, 1.426, 0.9805]],
+  'ev-gates': [[105.6424, 1.771, 0.3246]],
+  'ev-mourner': [[107.4731, 1.434, 0.8547]],
+  'boss-rise': [[0.2, 3.2, 2.0, 1]],
+  'boss-steel': [[3.5, 2.9, 2.1, 1]],
+  'boss-keeper': [[6.5, 7.2, 2.4, 1]],
+  'boss-leafy': [[13.8, 5.5, 2.3, 1]],
+  'win-crown': [[19.4, 6.0, 2.2, 1]]
 };
 </script>
 <script>// runs something decorative (sound, effect, popup): if it breaks, the game carries on and the console says what broke
@@ -5199,8 +5312,23 @@ const Coach = (() => {
 const TYPE_CH = ' PNBRQK';
 
 // ---------- version + changelog ----------
-const VERSION = '7.1.0';
+const VERSION = '7.2.0';
 const CHANGELOG = [
+  { v: '7.2.0', date: '2 Jan 2027', title: 'Grand Entrances', items: [
+    'Bosses walk in properly: one rises out of the dark, one draws steel, the lamps go out for the Groundskeeper, and somebody brings a rose',
+    'New boss music for a full orchestra. It starts small and grows as the battle does, with three songs for the bosses of act 1 and 2 and one each for the last two fights',
+    'Winning a battle is a moment now: the king falls, the sky opens, and your prize is counted out in gold',
+    'Every event has its own 3D scene, and it changes with what you choose and how it turns out',
+    'The piece or relic you take flies into your bag. The ones you leave turn to ash',
+    'Enemy armies stand in nine different formations, and never the same one twice in a row. The difficulty is the same as before',
+    'The map is longer, the camera follows you, your totem is bigger, kicks up dust and leaves footprints that stay',
+    '16 new totems, half of them open from the start, and 11 new profile icons',
+    'Win on Ascension 5 for a champion\'s board, a moving profile border and your totem in gold',
+    'Powers, Classic, Puzzles and Daily have pictures on the main menu',
+    'Click any power in the Powers tab to watch it used on a small board',
+    'Your camp tells you whether the merchant is there, and how many stops away the next one is',
+    'New sounds for check and for the lightning',
+  ] },
   { v: '7.1.0', date: '1 Jan 2027', title: 'Hear the Park', items: [
     'New music everywhere: 22 songs. The menu, puzzles, each act\'s map, the merchant, the campfire, events, fights and elites all have their own',
     'The boss fight is two songs now. The second takes over at move 25, or earlier if you have worn the boss down',
@@ -5690,12 +5818,13 @@ const THEMES = {
   leather: ['#dcc39a', '#7a3b22', 'wood', 1], sandstone: ['#f0dcb0', '#c08a50', 'stone', 1], frozen: ['#e8f4fa', '#5f9fc2', '', 1],
   emberrock: ['#a89a92', '#5f4a48', 'stone', 1], galaxy: ['#d0c8f0', '#3a2f78', '', 1],
   gymfloor: ['#c9c4ba', '#666b74', '', 1], dockplanks: ['#cdb994', '#4f7478', 'wood', 1], keeperswood: ['#b98f58', '#5f4326', 'wood', 1], circuit: ['#a8d8c0', '#1c5a46', '', 1], rosegarden: ['#f4e2dc', '#8a2638', 'wood', 1], chalk: ['#cfd8d1', '#4a5b55', 'wood', 1],
-  ember: ['#f1dcc0', '#a2462e', 'wood', 1], moss: ['#dde3c3', '#566f3f', 'stone', 1], velvet: ['#efe2c8', '#5d3170', 'wood', 1], obsidian: ['#a9adb5', '#474a56', 'stone', 1], gildhall: ['#f8ecc8', '#b98a33', 'wood', 1],
+  ember: ['#f1dcc0', '#a2462e', 'wood', 1], moss: ['#dde3c3', '#566f3f', 'stone', 1], velvet: ['#efe2c8', '#5d3170', 'wood', 1], obsidian: ['#a9adb5', '#474a56', 'stone', 1], gildhall: ['#f8ecc8', '#b98a33', 'wood', 1], champion: ['#f4e7c8', '#4a4252', 'stone', 1],
 };
 const THEME_NAMES = { walnut: 'Walnut', marblehall: 'Marble Hall', cobblestone: 'Cobblestone', leather: 'Saddle Leather', sandstone: 'Sandstone', frozen: 'Frozen Pond', emberrock: 'Ember Rock', galaxy: 'Night Sky',
-  gymfloor: 'Gym Floor', dockplanks: 'Dock Planks', keeperswood: "Keeper's Hut", circuit: 'Circuit', rosegarden: 'Rose Garden', chalk: 'Chalkboard', ember: 'Ember Hearth', moss: 'Mossy Ruins', velvet: 'Royal Velvet', obsidian: 'Obsidian', gildhall: 'Gilded Hall', parkstone: 'Park Stone', plaza: 'Plaza', riverside: 'Riverside', midnight: 'Midnight', coral: 'Coral', marble: 'Marble', green: 'Green', brown: 'Brown', blue: 'Blue', grey: 'Grey' };
+  gymfloor: 'Gym Floor', dockplanks: 'Dock Planks', keeperswood: "Keeper's Hut", circuit: 'Circuit', rosegarden: 'Rose Garden', chalk: 'Chalkboard', ember: 'Ember Hearth', moss: 'Mossy Ruins', velvet: 'Royal Velvet', obsidian: 'Obsidian', gildhall: 'Gilded Hall', champion: 'Champion\'s', parkstone: 'Park Stone', plaza: 'Plaza', riverside: 'Riverside', midnight: 'Midnight', coral: 'Coral', marble: 'Marble', green: 'Green', brown: 'Brown', blue: 'Blue', grey: 'Grey' };
 const PIECE_SETS = { cburnett: 'Classic', merida: 'Merida', chessnut: 'Chessnut', celtic: 'Celtic', spatial: 'Spatial', papercut: 'Paper Cut', terracotta: 'Terracotta', fantasy: 'Fantasy',
   walnut: 'Carved Wood', marble: 'Marble', seaglass: 'Sea Glass', gilded: 'Gilded', rosewood: 'Rose & Wine', jade: 'Jade & Ruby', amethyst: 'Amethyst', brass: 'Brass & Iron', ascendant: 'Ascendant' };
+const beatAll = () => hasTrophy('asc5') || readSaved('chess2.ascBest', 0) >= 5;   // a run won on Ascension 5, the last one
 // looks you earn: a number is the Ascension that opens it, an object is something else to do in the park
 const trophyBook = () => readSaved('chess2.trophies', null) || {};
 const hasTrophy = id => !!(trophyBook().got || {})[id];
@@ -5839,10 +5968,12 @@ const LOOK_LOCK = { theme: { ember: 1, moss: 2, velvet: 3, obsidian: 4, gildhall
     emberrock: { how: 'Win 10 games', open: () => (trophyBook().wins || 0) >= 10 }, galaxy: { how: 'Win 25 games', open: () => (trophyBook().wins || 0) >= 25 },
     gymfloor: { how: 'Beat Big Mo', open: () => beatRival('mo') }, dockplanks: { how: 'Beat Old Ray', open: () => beatRival('ray') }, keeperswood: { how: 'Beat the Groundskeeper', open: () => beatRival('keeper') },
     chalk: { how: 'Win all 20 battles in Puzzle mode', open: () => Battles.allDone() },
-    circuit: { how: 'Beat the Machine', open: () => beatRival('machine') || beatRival('god') }, rosegarden: { how: 'Beat the secret final boss', open: () => beatRival('leafy') } },
+    circuit: { how: 'Beat the Machine', open: () => beatRival('machine') || beatRival('god') }, rosegarden: { how: 'Beat the secret final boss', open: () => beatRival('leafy') }, champion: { how: 'Win a run on Ascension 5', open: beatAll } },
   pieces: { ascendant: 3, rosewood: { how: 'Clear the Old Gardens', open: () => hasTrophy('gardens') }, jade: { how: 'Win 15 games', open: () => (trophyBook().wins || 0) >= 15 }, amethyst: 2, brass: { how: 'Win a run', open: () => ascReached() >= 1 } },
   totem: { stag: 1, dragon: 2, rune: 3, kraken: 4, crownt: 5, bear: { how: 'Clear the Duck Pond', open: () => hasTrophy('pond') }, frog: { how: 'Clear the Old Gardens', open: () => hasTrophy('gardens') }, moai: { how: 'Beat 10 different rivals', open: () => hasTrophy('collect') },
-    cat: { how: 'Win 25 games', open: () => (trophyBook().wins || 0) >= 25 }, rex: { how: 'Win 10 games', open: () => (trophyBook().wins || 0) >= 10 }, teapot: { how: 'Beat the hustler', open: () => hasTrophy('hustle') }, boat: { how: 'Find a hidden combo', open: () => hasTrophy('alch') } } };
+    cat: { how: 'Win 25 games', open: () => (trophyBook().wins || 0) >= 25 }, rex: { how: 'Win 10 games', open: () => (trophyBook().wins || 0) >= 10 }, teapot: { how: 'Beat the hustler', open: () => hasTrophy('hustle') }, boat: { how: 'Find a hidden combo', open: () => hasTrophy('alch') },
+    palequeen: { how: 'Win the Campaign', open: () => hasTrophy('camp') }, blindbishop: { how: 'Beat a 1500+ opponent with no takebacks or hints', open: () => hasTrophy('pure') }, headsman: { how: 'Win by capturing the king', open: () => hasTrophy('regicide') }, littleprince: { how: 'Win the Daily Challenge', open: () => hasTrophy('daily') },
+    wolf: { how: 'Win in 20 moves or fewer', open: () => hasTrophy('quick') }, maskdancer: { how: 'Beat Leafy Roseman', open: () => hasTrophy('leafy') }, weepangel: { how: 'Beat the Machine God', open: () => hasTrophy('god') }, gargoyle: { how: 'Win a run', open: () => ascReached() >= 1 } } };
 const ascReached = () => { try { return +localStorage.getItem('chess2.ascMax') || 0; } catch (e) { return 0; } };
 const lookLocked = (kind, k) => { const g = LOOK_LOCK[kind][k]; return !!g && (typeof g === 'number' ? g > ascReached() : !g.open()); };
 const lookHow = (kind, k) => { const g = LOOK_LOCK[kind][k]; return typeof g === 'number' ? `Unlock Ascension ${g} in Adventure` : g.how; };
@@ -5942,27 +6073,27 @@ document.addEventListener('visibilitychange', () => {
 const Sound = (() => {
   let ctx = null, out = null, noise = null;
   // the recordings (audio/sfx.mp3, cut up by the SFX table). Until they arrive, or with the Classic set, the synthesised versions below play.
-  let bank = null, bankAt = 0, fetching = false; const lastTake = {};
+  let fetching = false; const BANKS = ['sfx', 'cues'], banks = [], lastTake = {};
   async function loadBank() {
-    if (bank || fetching || S.sfx === 'classic') return;
+    if (fetching || S.sfx === 'classic') return;
     fetching = true;
-    try {
-      const r = await fetch('audio/sfx.mp3'); if (!r.ok) throw new Error('sfx ' + r.status);
+    await Promise.all(BANKS.map(async (file, n) => { if (!banks[n]) try {
+      const r = await fetch(`audio/${file}.mp3`); if (!r.ok) throw new Error(file + ' ' + r.status);
       const b = await ctx.decodeAudioData(await r.arrayBuffer()), d = b.getChannelData(0);
       // browsers trim an mp3's lead-in differently: the file opens with a click at 0.1 s, so everything is lined up with that
       let top = 0, at = 0; for (let i = 0; i < b.sampleRate * 0.18; i++) if (Math.abs(d[i]) > top) { top = Math.abs(d[i]); at = i; }
-      bankAt = at / b.sampleRate - 0.1; bank = b;
-    } catch (e) { console.warn('[recorded sounds]', e); }
+      banks[n] = { buf: b, at: at / b.sampleRate - 0.1 };
+    } catch (e) { console.warn('[recorded sounds]', e); } }));
     fetching = false;
   }
   function recorded(name, wait) {
-    const takes = SFX[name]; if (!bank || !takes || S.sfx === 'classic') return false;
+    const takes = SFX[name], bank = takes && banks[takes[0][3] || 0]; if (!bank || S.sfx === 'classic') return false;
     let i = Math.floor(Math.random() * takes.length); if (takes.length > 1 && i === lastTake[name]) i = (i + 1) % takes.length;
     lastTake[name] = i;
     const [at, len, gain] = takes[i], s = ctx.createBufferSource(), g = ctx.createGain();
-    s.buffer = bank; s.playbackRate.value = takes.length > 1 ? jit(0.025) : 1; g.gain.value = gain;
-    s.connect(g); send(g); s.start(ctx.currentTime + 0.002 + wait / 1000, bankAt + at, len);
-    return true;
+    s.buffer = bank.buf; s.playbackRate.value = takes.length > 1 ? jit(0.025) : 1; g.gain.value = gain;
+    s.connect(g); send(g); s.start(ctx.currentTime + 0.002 + wait / 1000, bank.at + at, len);
+    return g;
   }
   function init(custom) {
     if (ctx && !custom) { if (ctx.state === 'suspended') ctx.resume(); return; }
@@ -6035,16 +6166,21 @@ const Sound = (() => {
     if (!ctx || S.sound !== 'on' || recorded(name, wait)) return;
     if (wait) setTimeout(() => synth(name), wait); else synth(name);
   }
+  // a long sound that may be cut short: the returned function fades it out
+  function cue(name) {
+    const g = ctx && S.sound === 'on' && recorded(name, 0); if (!g) { play(name); return () => {}; }
+    return () => { const t = ctx.currentTime; g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.5); };
+  }
   // a sound that goes on until the returned function is called (the campfire)
   function hum(name) {
-    if (!ctx || !bank || S.sound !== 'on' || S.sfx === 'classic') return () => {};
+    const bank = banks[0]; if (!ctx || !bank || S.sound !== 'on' || S.sfx === 'classic') return () => {};
     const [at, len, gain] = SFX[name][0], s = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime;
-    s.buffer = bank; s.loop = true; s.loopStart = bankAt + at + 0.1; s.loopEnd = bankAt + at + len - 0.2;
+    s.buffer = bank.buf; s.loop = true; s.loopStart = bank.at + at + 0.1; s.loopEnd = bank.at + at + len - 0.2;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 0.8); s.connect(g); send(g); s.start(t, s.loopStart);
     return () => { const e = ctx.currentTime; g.gain.cancelScheduledValues(e); g.gain.setValueAtTime(g.gain.value, e); g.gain.linearRampToValueAtTime(0, e + 0.6); s.stop(e + 0.65); };
   }
   // the Classic set is older than some sounds: these borrow the nearest one it has
-  const CLASSIC = { train: 'promote', 'step-leaves': 'step', arrive: 'reinf', coin: 'tick', buy: 'reinf', luck: 'blip', good: 'unlock', bad: 'crack', trophy: 'unlock', loss: 'end', draw: 'end', phoenix: 'solved', 'vs-elite': 'vs', unmask: 'bossboom', 'rocket-miss': 'whirl', swing: 'ready' };
+  const CLASSIC = { 'boss-rise': 'bossboom', 'boss-steel': 'bossboom', 'boss-keeper': 'bossboom', 'boss-leafy': 'bossboom', 'win-crown': 'fanfare', train: 'promote', 'step-leaves': 'step', arrive: 'reinf', coin: 'tick', buy: 'reinf', luck: 'blip', good: 'unlock', bad: 'crack', trophy: 'unlock', loss: 'end', draw: 'end', phoenix: 'solved', 'vs-elite': 'vs', unmask: 'bossboom', 'rocket-miss': 'whirl', swing: 'ready' };
   const classic = name => CLASSIC[name] || (name.startsWith('ev-') ? 'notify' : name);
   function synth(name) {
     const t = ctx.currentTime + 0.004;
@@ -6203,7 +6339,7 @@ const Sound = (() => {
     init(off); play(name); const buf = await off.startRendering();
     [ctx, out, noise] = saved; return Array.from(buf.getChannelData(0));
   }
-  return { init, play, hum, setVolume, render, voice, loadBank, get real() { return !!bank && S.sfx !== 'classic'; } };
+  return { init, play, cue, hum, setVolume, render, voice, loadBank, get real() { return !!banks[0] && S.sfx !== 'classic'; } };
 })();
 
 // ---------- game state ----------
@@ -6383,6 +6519,7 @@ function stepEvalBar(now) {
 
 // ---------- music: one song for each place and each kind of fight ----------
 // Every song in audio/: how long its loop is, its bars, and the lead-in before the loop starts. once: it plays one time and ends.
+// layers: the file holds the same loop four times, each with more of the orchestra; the numbers are how loud the music is with one, two, three and all of them playing.
 const SONGS = {
   bard: {loopSec: 53.14381, barSec: 2.21433, beatsPerBar: 4, pre: 0.15},   // the main menu
   clockwork: {loopSec: 36.33739, barSec: 2.59553, beatsPerBar: 4, pre: 0.15},   // puzzles
@@ -6398,9 +6535,12 @@ const SONGS = {
   epic: {loopSec: 63.39204, barSec: 1.86447, beatsPerBar: 4, pre: 0.15},   // elite, act 1
   viking: {loopSec: 27.42855, barSec: 3.42857, beatsPerBar: 4, pre: 0.15},   // elite, act 2
   call: {loopSec: 41.50814, barSec: 1.72951, beatsPerBar: 4, pre: 0.15},   // elite, act 3
-  koto: {loopSec: 59.07694, barSec: 1.84615, beatsPerBar: 4, pre: 0.15},   // the boss
-  pursuit: {loopSec: 36.0, barSec: 1.5, beatsPerBar: 4, pre: 0.15},   // the boss, late
-  deathwaltz: {loopSec: 43.19991, barSec: 2.39999, beatsPerBar: 4, pre: 0.15},   // Leafy
+  charge: {loopSec: 27.42857, barSec: 1.71429, beatsPerBar: 4, pre: 0.15, level: 1.35, layers: [2.69, 1.62, 1.22, 1.0]},   // a boss of act 1 or 2 (BOSS_SONG says who has which)
+  iron: {loopSec: 41.73914, barSec: 2.6087, beatsPerBar: 4, pre: 0.15, level: 1.35, layers: [2.66, 1.58, 1.19, 1.0]},   // the same
+  waltz: {loopSec: 16.36363, barSec: 1.02273, beatsPerBar: 3, pre: 0.15, level: 1.35, layers: [2.95, 1.8, 1.16, 1.0]},   // the same
+  trial: {loopSec: 36.26619, barSec: 2.01479, beatsPerBar: 4, pre: 0.15},   // the Groundskeeper
+  thorns: {loopSec: 20.0, barSec: 1.25, beatsPerBar: 3, pre: 0.15, level: 1.35, layers: [2.85, 1.74, 1.15, 1.0]},   // Leafy
+  pursuit: {loopSec: 36.0, barSec: 1.5, beatsPerBar: 4, pre: 0.15},   // the Machine God
   inn: {loopSec: 41.6185, barSec: 1.38728, beatsPerBar: 4, pre: 0.15},   // a game against someone with no song
   crumble: {loopSec: 48.0, barSec: 2.0, beatsPerBar: 4, pre: 0.15},   // the same, when you are losing
   feast: {loopSec: 20.61041, barSec: 1.71753, beatsPerBar: 4, pre: 0.15},   // a win
@@ -6425,8 +6565,8 @@ const Music = (() => {
       const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.08;
       master.connect(glue); glue.connect(lim); lim.connect(ctx.destination); } catch (e) { master.connect(ctx.destination); }
   }
-  // songs are fetched and decoded when they are needed. A decoded song is about 14 MB, so only the last few are kept
-  const pend = {}, KEEP = 4;
+  // songs are fetched and decoded when they are needed. A decoded minute is about 20 MB, so only the last few minutes are kept
+  const pend = {}, KEEP = 240;   // seconds
   function load(k) {
     if (bufs[k]) { const b = bufs[k]; delete bufs[k]; bufs[k] = b; return Promise.resolve(b); }   // used again: back to the young end of the line
     if (pend[k]) return pend[k];
@@ -6434,7 +6574,7 @@ const Music = (() => {
     return pend[k] = (async () => { try {
       const r = await fetch(`audio/${k}.mp3`); if (!r.ok) throw new Error(r.status);
       const b = await ctx.decodeAudioData(await r.arrayBuffer()), old = Object.keys(bufs).filter(x => !cur || x !== cur.key);
-      while (old.length >= KEEP) delete bufs[old.shift()];
+      for (let sec = old.reduce((n, x) => n + bufs[x].duration, b.duration); sec > KEEP && old.length;) { sec -= bufs[old[0]].duration; delete bufs[old.shift()]; }
       bufs[k] = b;
     } catch (e) { console.warn('[music]', k, e); } delete pend[k]; return bufs[k]; })();
   }
@@ -6443,10 +6583,29 @@ const Music = (() => {
     const m = SONGS[c.key], t = ctx.currentTime - c.t0;
     return c.t0 + Math.ceil((t + 0.1) / m.barSec) * m.barSec;
   }
-  function source(key, b) {
-    const src = ctx.createBufferSource(), { pre, loopSec, once } = SONGS[key];   // songs carry a little lead-in before the loop
-    src.buffer = b; src.loop = !once; src.loopStart = pre; src.loopEnd = Math.min(pre + loopSec, b.duration);
-    return { src, pre };
+  // one song starting. A song with layers plays them all from the first note, in step; the ones that are not wanted yet are silent
+  function voice(key, b, at, fade) {
+    const { pre, loopSec, once, level = 1.35, layers = [1] } = SONGS[key], g = ctx.createGain(), lv = ctx.createGain(), heat = layers.length > 1 ? bossHeat() : 1;
+    const parts = layers.map((_, i) => {
+      const src = ctx.createBufferSource(), on = ctx.createGain(), from = pre + i * (loopSec + 2 * pre);   // songs carry a little lead-in before the loop
+      src.buffer = b; src.loop = !once; src.loopStart = from; src.loopEnd = Math.min(from + loopSec, b.duration);
+      on.gain.value = i < heat ? 1 : 0; src.connect(on); on.connect(lv); src.start(at, from); return { src, on };
+    });
+    lv.gain.value = level * layers[heat - 1]; lv.connect(g); g.connect(master);
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(1, at + fade);
+    return { key, g, lv, parts, heat, t0: at, stop: t => parts.forEach(p => p.src.stop(t)) };
+  }
+  // how hot a boss fight is, 1 to 4: the first capture, a real battle, the end. It only ever rises
+  function bossHeat() {
+    const moves = G.pos.full, caps = G.hist.filter(h => h.move.captured).length, left = G.pos.b.filter(p => p && (p >> 3) !== G.player).length;
+    return moves >= 25 || (moves >= 10 && left <= 5) ? 4 : moves >= 14 || caps >= 5 ? 3 : moves >= 6 || caps ? 2 : 1;
+  }
+  // more of the orchestra comes in on the next bar line
+  function warm(c) {
+    const heat = bossHeat(); if (heat <= c.heat) return;
+    const at = nextBar(c), { level, layers, barSec } = SONGS[c.key];
+    for (let i = c.heat; i < heat; i++) { c.parts[i].on.gain.setValueAtTime(0, at); c.parts[i].on.gain.linearRampToValueAtTime(1, at + 0.08); }
+    c.lv.gain.setValueAtTime(c.lv.gain.value, at); c.lv.gain.linearRampToValueAtTime(level * layers[heat - 1], at + barSec / 2); c.heat = heat;
   }
   async function switchTo(m) {
     lastReq = m;
@@ -6458,33 +6617,27 @@ const Music = (() => {
     if (!b || my !== swId || !wanted || S.music !== 'on') return;
     const at = cur ? nextBar(cur) : ctx.currentTime + 0.06;
     const beat = cur ? SONGS[cur.key].barSec / SONGS[cur.key].beatsPerBar : 0.5;
-    const { src, pre } = source(key, b);
-    const g = ctx.createGain(), lv = ctx.createGain(); lv.gain.value = SONGS[key].level || 1.35; src.connect(lv); lv.connect(g); g.connect(master);
     const fade = cur ? Math.max(0.35, beat) : SONGS[key].once || m === 'winning' ? 0.05 : 1.6;
-    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(1, at + fade);
-    src.start(at, pre);
-    if (cur) { const o = cur; o.g.gain.setValueAtTime(o.g.gain.value, at); o.g.gain.linearRampToValueAtTime(0, at + fade); o.src.stop(at + fade + 0.05); }
-    cur = { src, g, key, t0: at }; mood = m; lastSwitch = performance.now(); pendingMood = null;
+    if (cur) { const o = cur; o.g.gain.setValueAtTime(o.g.gain.value, at); o.g.gain.linearRampToValueAtTime(0, at + fade); o.stop(at + fade + 0.05); }
+    cur = voice(key, b, at, fade); mood = m; lastSwitch = performance.now(); pendingMood = null;
   }
   function want(m) {
     if (m === mood && cur) { pendingMood = null; return; }
     if (performance.now() - lastSwitch < 6000 && cur) { pendingMood = m; return; }
     switchTo(m);
   }
-  // the boss fight is two songs: the second takes over at move 25, or as soon as the boss is down to five pieces. There is no way back
-  const bossLate = () => G.pos.full >= 25 || G.pos.full >= 10 && G.pos.b.filter(p => p && (p >> 3) !== G.player).length <= 5;
   setInterval(() => {
     if (!cur || !wanted || G.over) return;
-    if (theme === 'koto' && bossLate()) { theme = 'pursuit'; switchTo('battle'); }
+    if (cur.parts.length > 1) warm(cur);
     else if (pendingMood && performance.now() - lastSwitch >= 6000) switchTo(pendingMood);
   }, 1000);
   function fadeOut(sec) {
     if (!cur || !ctx) return;
     const o = cur, t = ctx.currentTime; cur = null;
-    o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.linearRampToValueAtTime(0, t + sec); o.src.stop(t + sec + 0.1);
+    o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.linearRampToValueAtTime(0, t + sec); o.stop(t + sec + 0.1);
   }
   return {
-    get key() { return cur && cur.key; },
+    get key() { return cur && cur.key; }, get heat() { return cur ? cur.heat : 0; },
     // the menu song, only while the main menu is open
     menu() { if (S.menuMusic === 'off') return; theme = null; wanted = true; pendingMood = null; ensure(); if (!cur || mood !== 'menu') switchTo('menu'); },
     // leaving the menu: its song fades out (a game starting hands over to the battle music by itself)
@@ -6494,7 +6647,7 @@ const Music = (() => {
     // a silence for a dramatic scene; resume() brings the same music back
     pause() { swId++; fadeOut(0.6); },
     resume() { if (!cur && wanted) switchTo(mood || 'battle'); },
-    start(song) { theme = song || null; wanted = true; pendingMood = null; ensure(); switchTo('battle'); if (song === 'koto') load('pursuit'); },
+    start(song) { theme = song || null; wanted = true; pendingMood = null; ensure(); switchTo('battle'); },
     // an opponent without a song: +2 or better → winning, −2 or worse → losing, otherwise battle (with a little hysteresis)
     onEval(cp) {
       if (G.over || !wanted || theme) return;
@@ -6502,15 +6655,17 @@ const Music = (() => {
       if (cp >= 200) m = 'winning'; else if (cp <= -200) m = 'losing';
       want(m);
     },
-    // the music leaves room for the last blow; a win brings the victory song in right after it
+    // the music leaves room for the last blow; a win stays silent until the victory scene asks for its song
     gameOver(outcome, blow) {
-      pendingMood = null; const my = ++swId; fadeOut(blow ? 0.5 : outcome === 'win' ? 0.3 : 3);
+      pendingMood = null; swId++; fadeOut(blow ? 0.5 : outcome === 'win' ? 0.3 : 3);
       if (outcome !== 'win') { wanted = false; return; }
       theme = null; wanted = true; mood = lastReq = 'winning'; load('feast');
-      setTimeout(() => { if (my === swId && G.over) switchTo('winning'); }, blow + 250);
+      if (S.anim === 'off' || G.drill) { const my = swId; setTimeout(() => { if (my === swId && G.over) switchTo('winning'); }, blow + 250); }   // no scene to wait for
     },
+    // the victory scene is over: its song comes in under the last chord
+    victory() { if (G.over && wanted && mood === 'winning' && !cur) switchTo('winning'); },
     setVolume() {
-      if (S.music !== 'on') { if (cur) { const o = cur; o.g.gain.setTargetAtTime(0, ctx.currentTime, 0.15); o.src.stop(ctx.currentTime + 0.8); cur = null; } return; }
+      if (S.music !== 'on') { if (cur) { const o = cur; o.g.gain.setTargetAtTime(0, ctx.currentTime, 0.15); o.stop(ctx.currentTime + 0.8); cur = null; } return; }
       if (master) master.gain.setTargetAtTime(vol(), ctx.currentTime, 0.08);
       if (!cur && wanted) switchTo(mood || 'battle');
     },
@@ -6761,16 +6916,19 @@ function renderMarks() {
 // ---------- v4.21: power FX. A canvas over (and a little past) the board draws light, shockwaves, sparks and smoke
 // with additive blending, so every power lands with a punch. Off with Animation: Off; calmer with Reduce Motion. ----------
 const PFX = (() => {
-  let cv = null, ctx = null, fxs = [], raf = 0, geo = null, last = 0;
+  let cv = null, ctx = null, fxs = [], raf = 0, geo = null, last = 0, stage = null;
+  // the effects play on the game's board, or on another one: stage = { el, pos }, seen from White's side (the power demos)
+  const home = () => (stage ? stage.el : boardEl), rules = () => (stage ? stage.pos : G.pos), side = () => (stage ? WHITE : G.orient);
   const reduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const on = () => S.anim !== 'off';
   function ensure() {
-    const wrap = boardEl.parentElement;
+    const wrap = home().parentElement;
     if (!cv) {
       cv = document.createElement('canvas'); cv.className = 'pfx'; cv.setAttribute('aria-hidden', 'true');
       cv.style.visibility = 'hidden'; wrap.appendChild(cv); ctx = cv.getContext('2d', { alpha: true });
     }
-    const r = boardEl.getBoundingClientRect(), wr = wrap.getBoundingClientRect(), pad = Math.round(r.width * 0.38);
+    if (cv.parentElement !== wrap) wrap.appendChild(cv);
+    const r = home().getBoundingClientRect(), wr = wrap.getBoundingClientRect(), pad = Math.round(r.width * 0.38);
     const dpr = Math.min(window.devicePixelRatio || 1, r.width > 640 ? 1 : 1.5);
     const w = r.width + pad * 2, h = r.height + pad * 2;
     cv.style.left = (r.left - wr.left - pad) + 'px'; cv.style.top = (r.top - wr.top - pad) + 'px';
@@ -6779,7 +6937,7 @@ const PFX = (() => {
     geo = { pad, sq: r.width / 8, w, h, dpr, bw: r.width };
   }
   // centre of a square in canvas px
-  const C = s => { const [x, y] = xy(s); return [geo.pad + (x + .5) * geo.sq, geo.pad + (y + .5) * geo.sq]; };
+  const C = s => { const [x, y] = stage ? [s & 7, 7 - (s >> 3)] : xy(s); return [geo.pad + (x + .5) * geo.sq, geo.pad + (y + .5) * geo.sq]; };
   const rgb = hex => { const n = parseInt(hex.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; };
   // a soft glow under every line, drawn as a wide faint stroke (canvas shadows are too slow on phones)
   function gstroke(build, c, a, w) { ctx.lineWidth = w * 3.2; ctx.strokeStyle = rgba(c, a * .22); ctx.beginPath(); build(); ctx.stroke();
@@ -6895,26 +7053,26 @@ const PFX = (() => {
     d.style.setProperty('--fc', col); d.style.setProperty('--fa', a); d.classList.remove('go'); void d.offsetWidth; d.classList.add('go');
   }
   function quake(level) {
-    if (reduced()) return; const w = boardEl.parentElement, cls = level > 1 ? 'quake2' : 'quake1';
+    if (reduced()) return; const w = home().parentElement, cls = level > 1 ? 'quake2' : 'quake1';
     w.classList.remove('quake1', 'quake2', 'punch'); void w.offsetWidth; w.classList.add(cls);
     clearTimeout(w._qt); w._qt = setTimeout(() => w.classList.remove(cls), 700);
   }
-  function punch() { if (reduced()) return; const w = boardEl.parentElement; w.classList.remove('punch'); void w.offsetWidth; w.classList.add('punch'); setTimeout(() => w.classList.remove('punch'), 400); }
+  function punch() { if (reduced()) return; const w = home().parentElement; w.classList.remove('punch'); void w.offsetWidth; w.classList.add('punch'); setTimeout(() => w.classList.remove('punch'), 400); }
   // the power's name slams onto the board, as in the trailer
   function title(text, color, who) {
-    const wrap = boardEl.parentElement; let d = wrap.querySelector('.pfx-title');
+    const wrap = home().parentElement; let d = wrap.querySelector('.pfx-title');
     if (!d) { d = document.createElement('div'); d.className = 'pfx-title'; d.setAttribute('aria-hidden', 'true'); wrap.appendChild(d); }
     d.innerHTML = (who ? `<small>${who}</small>` : '') + `<b>${text}</b>`; d.style.setProperty('--pc', color);
     d.classList.remove('go'); void d.offsetWidth; d.classList.add('go');
   }
   // ---- one look per power ----
   function play(m, who, plain) {   // plain: the picture without the power's name
-    if (!on() || !boardEl) return;
+    if (!on() || !home()) return;
     ensure();
     if (POWERS[m.power] && !plain) title(POWERS[m.power].name.toUpperCase(), POWERS[m.power].color, who);
-    const k = m.power, P0 = POWERS[k] || {}, col = rgb(P0.color || '#ffd54f'), b = G.pos.b, me = G.pos.turn;
+    const k = m.power, P0 = POWERS[k] || {}, col = rgb(P0.color || '#ffd54f'), b = rules().b, me = rules().turn;
     const A = m.a >= 0 ? C(m.a) : null, B = m.b >= 0 && k !== 'transform' ? C(m.b) : null, sq = geo.sq;
-    const ownUp = (G.orient === WHITE) === (me === WHITE) ? -1 : 1;   // screen direction of the mover's forward
+    const ownUp = (side() === WHITE) === (me === WHITE) ? -1 : 1;   // screen direction of the mover's forward
     switch (k) {
       case 'freeze':
         boardFlash([150, 220, 255], .28); glow(A, sq * 2.2, [120, 210, 255], .95, 600); ring(A, sq * .3, sq * 2.4, [170, 230, 255], sq * .14, 560);
@@ -6950,11 +7108,11 @@ const PFX = (() => {
         swirl(A, col, 500); glow(A, sq * 1.3, col, .8, 350); sparks(A, 16, col, { speed: sq * 3, grav: -sq * 3, life: 500 });
         glow(B, sq * 1.6, col, 1, 500, 220); ring(B, sq * .2, sq * 1.6, col, sq * .1, 420, 220); sparks(B, 16, col, { speed: sq * 4, life: 600, delay: 220 }); break;
       case 'escape': case 'royal': {
-        const KS = C(G.pos.kings[me]); arc(KS, A, col, 480, k === 'royal' ? 1.2 : .7); glow(A, sq * 1.6, col, .9, 500, 240); ring(A, sq * .3, sq * 1.8, col, sq * .12, 480, 240);
+        const KS = C(rules().kings[me]); arc(KS, A, col, 480, k === 'royal' ? 1.2 : .7); glow(A, sq * 1.6, col, .9, 500, 240); ring(A, sq * .3, sq * 1.8, col, sq * .12, 480, 240);
         if (k === 'royal' && b[m.a]) { glow(A, sq * 2, [255, 150, 70], 1, 500, 240); sparks(A, 30, [255, 190, 100], { speed: sq * 7, life: 700, delay: 240 }); }
         break; }
       case 'gust': {
-        const tgtCol = b[m.a] >> 3, away = (G.orient === WHITE) === (tgtCol === WHITE) ? 1 : -1;   // blown toward its own back rank
+        const tgtCol = b[m.a] >> 3, away = (side() === WHITE) === (tgtCol === WHITE) ? 1 : -1;   // blown toward its own back rank
         streaks(A, [0, away], [200, 240, 255], 650); glow(A, sq * 1.2, [180, 235, 255], .7, 450); sparks(A, 20, [220, 245, 255], { dir: away > 0 ? Math.PI / 2 : -Math.PI / 2, spread: 1.2, speed: sq * 6, grav: 0, life: 550 }); punch(); break; }
       case 'magnet': {
         const T = C(m.a + (me === WHITE ? -8 : 8));
@@ -6978,7 +7136,7 @@ const PFX = (() => {
         glow(A, sq * 1.8, [255, 70, 50], 1, 600); ring(A, sq * .3, sq * 1.8, [255, 90, 60], sq * .12, 480); sparks(A, 26, [255, 120, 80], { speed: sq * 4, grav: -sq * 6, life: 800 }); smoke(A, 6, 1200); break;
       // ---- v5.0 ----
       case 'recall': arc(A, B, col, 520, -1.0); glow(B, sq * 1.4, col, .9, 500, 250); ring(B, sq * .3, sq * 1.6, col, sq * .1, 450, 250); glow(A, sq, col, .6, 350); break;
-      case 'rocket': { const { hit, to } = G.pos.rocketPath(m.a), T = C(to);
+      case 'rocket': { const { hit, to } = rules().rocketPath(m.a), T = C(to);
         arc(A, T, [255, 160, 70], 420, .15); sparks(A, 26, [255, 170, 80], { dir: ownUp > 0 ? Math.PI / 2 : -Math.PI / 2, spread: .9, speed: sq * 5, grav: 0, life: 520 });
         smoke(A, 5, 900); glow(T, sq * 1.4, [255, 190, 110], .9, 450, 200); setTimeout(punch, 200);
         if (hit >= 0) { screenFlash('#ffb060', .35); quake(1); glow(T, sq * 2.6, [255, 140, 40], 1, 700, 200); ring(T, sq * .3, sq * 2.2, [255, 170, 80], sq * .2, 520, 200);
@@ -7016,7 +7174,7 @@ const PFX = (() => {
   }
   // Double Move / King's Haste / Rewind: energy runs round the board's edge
   function aura(col, dur = 1100) {
-    if (!on() || !boardEl) return; ensure(); const sq = geo.sq, x0 = geo.pad, y0 = geo.pad, L = geo.bw;
+    if (!on() || !home()) return; ensure(); const sq = geo.sq, x0 = geo.pad, y0 = geo.pad, L = geo.bw;
     add(dur, u => { ctx.globalCompositeOperation = 'lighter'; const a = Math.sin(Math.PI * Math.min(1, u * 1.2));
       gstroke(() => ctx.rect(x0 - sq * .1, y0 - sq * .1, L + sq * .2, L + sq * .2), col, a * .9, sq * .12);
       for (let i = 0; i < 4; i++) { const f = (u * 1.6 + i / 4) % 1, per = f * 4, side = Math.floor(per), t = per - side;
@@ -7026,7 +7184,7 @@ const PFX = (() => {
     screenFlash('rgb(' + col.join(',') + ')', .2); punch();
   }
   function rewind() {
-    if (!on() || !boardEl) return; ensure(); const sq = geo.sq;
+    if (!on() || !home()) return; ensure(); const sq = geo.sq;
     add(650, u => { ctx.globalCompositeOperation = 'lighter'; const y = geo.pad + geo.bw * (1 - eo(u));
       const g = ctx.createLinearGradient(0, y - sq, 0, y + sq * .3); g.addColorStop(0, 'rgba(74,163,223,0)'); g.addColorStop(.8, `rgba(140,210,255,${.7 * (1 - u)})`); g.addColorStop(1, 'rgba(74,163,223,0)');
       ctx.fillStyle = g; ctx.fillRect(geo.pad, y - sq, geo.bw, sq * 1.3);
@@ -7035,11 +7193,11 @@ const PFX = (() => {
   }
   // pieces taken by an ordinary capture: a small hit
   function capture(s, big) {
-    if (!on() || !boardEl || reduced()) return; ensure(); const p = C(s), sq = geo.sq;
+    if (!on() || !home() || reduced()) return; ensure(); const p = C(s), sq = geo.sq;
     glow(p, sq * (big ? 1.6 : 1.1), [255, 210, 150], big ? .9 : .55, 320); sparks(p, big ? 18 : 9, [255, 220, 170], { speed: sq * (big ? 5 : 3.5), life: 420 });
     if (big) quake(1);
   }
-  return { play, aura, rewind, capture, resize: () => { if (cv) ensure(); } };
+  return { play, on: s => { stage = s; }, aura, rewind, capture, resize: () => { if (cv) ensure(); } };
 })();
 const ARROW_COLORS = { o: 'rgba(255,170,0,.85)', g: 'rgba(52,155,58,.85)', r: 'rgba(214,40,40,.82)', b: 'rgba(30,90,200,.82)' };
 function arrowPath(from, to) {
@@ -7490,11 +7648,91 @@ function renderPowerBar() {
     (relics ? `<div class="pw-relics"><span class="lab">Relics</span>${relics}</div>` : '') +
     (theirs ? `<div class="pw-theirs"><span class="lab">${G.hot ? (G.player ? 'White' : 'Black') : botChar().name}</span>${theirs}</div>` : '');
 }
-// Powers tab: tap a card to open its details (phones show slim rows)
-{ const pcs = $('#powerCards'), tog = c => { const o = !c.classList.contains('open'); pcs.querySelectorAll('.pcard.open').forEach(x => { x.classList.remove('open'); x.setAttribute('aria-expanded', 'false'); });
-    if (o) { c.classList.add('open'); c.setAttribute('aria-expanded', 'true'); } };
-  pcs.addEventListener('click', e => { const c = e.target.closest('.pcard'); if (c) tog(c); });
-  pcs.addEventListener('keydown', e => { const c = e.target.closest('.pcard'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tog(c); } }); }
+// Powers tab: a card opens its demo
+// ---------- what a power does, shown on a small board ----------
+// A short scene for each power: a position and what happens in it, in the words the rules engine understands. 'undo' takes the last two moves back.
+// say: one line for each step, under the board.
+const DEMOS = {
+  double: ['6k1/5ppp/2r5/8/4b3/8/3Q1PPP/6K1 w - - 0 1', [['d2c2', 'The first move…'], ['pass'], ['c2c6', '…and the second, before they can answer.']]],
+  haste: ['7k/8/3p4/8/2p5/8/8/2K5 w - - 0 1', [['c1c2', 'One step…'], ['pass'], ['c2c3', '…and another.'], ['d6d5'], ['c3d4']]],
+  swap: ['6k1/5ppp/8/8/2b5/5B2/5PPP/R5K1 w - - 0 1', [['swap:a1f3', 'The rook and the bishop trade places.'], ['g8f8'], ['f3c3']]],
+  leap: ['6k1/3q1ppp/8/2R5/8/8/5PPP/6K1 w - - 0 1', [['leap:c5d7', 'The rook jumps like a knight, and takes the queen.']]],
+  boom: ['6k1/5ppp/2rbn3/3N4/2p1q3/8/5PPP/6K1 w - - 0 1', [['boom:d5', 'The knight goes up, and every enemy next to it.']]],
+  reinf: ['6k1/5ppp/8/8/8/8/5PPP/6K1 w - - 0 1', [['reinf:d2', 'A new pawn, on your second rank.'], ['g8f8'], ['d2d4']]],
+  sac: ['6k1/5ppp/8/8/1n6/8/1N3PPP/3R2K1 w - - 0 1', [['sac:b2', 'The knight is gone. Your other powers are 3 turns closer.'], ['d1d8', 'And you still have your move.']]],
+  shield: ['3r2k1/5ppp/8/8/3N4/8/5PPP/6K1 w - - 0 1', [['shield:d4', 'The rook cannot take the knight now.'], ['h2h3', 'You still have your move.'], ['d8c8']]],
+  freeze: ['3q2k1/5ppp/8/8/8/8/3R1PPP/6K1 w - - 0 1', [['freeze:d8', 'The queen cannot move for two turns.'], ['h2h3', 'You still have your move.'], ['g7g6'], ['d2d8', 'Nobody saw that coming. Except you.']]],
+  rush: ['6k1/5ppp/8/8/8/8/2P2PPP/6K1 w - - 0 1', [['c2c6', 'Up to four squares from the start.'], ['g8f8'], ['c6c7']]],
+  bstep: ['6k1/5ppp/8/3p4/3B4/8/5PPP/6K1 w - - 0 1', [['d4d5', 'One step straight, and it takes the pawn.'], ['g8f8'], ['d5e6']]],
+  retreat: ['6k1/5ppp/8/3P4/2n5/8/5PPP/6K1 w - - 0 1', [['d5c4', 'A pawn that looks over its shoulder.'], ['g8f8'], ['c4c3']]],
+  transform: ['6k1/5ppp/8/3P4/8/8/5PPP/6K1 w - - 0 1', [['transform:d5N', 'The pawn is a knight now.'], ['g8f8'], ['d5c7']]],
+  blink: ['3r2k1/2p2ppp/2P5/2R5/8/8/5PPP/6K1 w - - 0 1', [['blink:c5e5', 'Gone, and there again two squares away.'], ['g7g6'], ['e5e8', 'The long way round was never the plan.']]],
+  escape: ['6k1/5ppp/8/8/8/2q5/8/K7 w - - 0 1', [['escape:c1', 'The king is somewhere else.'], ['c3a3']]],
+  rally: ['6k1/5ppp/8/8/8/8/1PPPP3/6K1 w - - 0 1', [['rally', 'Every pawn, one step.'], ['g8f8'], ['rally', 'And again, when it is ready.']]],
+  smite: ['6k1/3p1ppp/8/8/8/8/3R1PPP/6K1 w - - 0 1', [['smite:d7', 'One pawn, one bolt.'], ['g7g6'], ['d2d8', 'The road was worth clearing.']]],
+  demote: ['6k1/5ppp/3r4/8/8/8/5PPP/6K1 w - - 0 1', [['demote:d6', 'The rook is a bishop.'], ['g7g6'], ['demote:d6', 'The bishop is a knight.']]],
+  gust: ['6k1/5ppp/8/8/3n4/8/5PPP/6K1 w - - 0 1', [['gust:d4', 'Two squares back where it came from.']]],
+  magnet: ['6k1/5ppp/3r4/8/2P5/8/5PPP/6K1 w - - 0 1', [['magnet:d6', 'One square towards you…'], ['g7g6'], ['c4d5', '…which was one square too far.']]],
+  ascend: ['6k1/5ppp/8/3P4/8/8/5PPP/6K1 w - - 0 1', [['ascend:d5', 'The pawn is a queen.'], ['g7g6'], ['d5d8']]],
+  royal: ['7k/8/8/4b3/8/3K4/8/8 w - - 0 1', [['royal:e5', 'The king jumps like a knight, and takes the bishop.']]],
+  phalanx: ['6k1/5ppp/8/2nP4/8/8/5PPP/6K1 w - - 0 1', [['d5c5', 'Sideways, and it takes that way too.'], ['g8f8'], ['c5b5']]],
+  cavalry: ['6k1/5ppp/8/3p4/3N4/8/5PPP/6K1 w - - 0 1', [['d4d5', 'A single step, and it takes the pawn.'], ['g8f8'], ['d5c7', 'It still jumps, of course.']]],
+  recall: ['6k1/2N2ppp/8/8/8/8/r4PPP/6K1 w - - 0 1', [['recall:c7b1', 'Home, in one go.'], ['a2b2']]],
+  rocket: ['6k1/3r1ppp/8/3P4/8/8/5PPP/6K1 w - - 0 1', [['rocket:d5', 'Two squares ahead. Both are gone.']]],
+  shove: ['6k1/5ppp/8/3b4/3R4/8/5PPP/6K1 w - - 0 1', [['shove:d4d5', 'Pushed one square away.'], ['g7g6'], ['d4d6', 'And followed.']]],
+  split: ['6k1/5ppp/8/8/3P4/8/5PPP/6K1 w - - 0 1', [['split:d4e4', 'One pawn becomes two.'], ['g8f8'], ['d4d5']]],
+  snipe: ['6k1/5ppp/3n4/8/8/8/3Q1PPP/6K1 w - - 0 1', [['snipe:d6', 'The knight is taken. Your queen never moved.']]],
+  convert: ['6k1/5ppp/8/3p4/8/8/5PPP/6K1 w - - 0 1', [['convert:d5', 'It is your pawn now.'], ['g8f8'], ['d5d6']]],
+  firewall: ['3rk3/3p4/3p4/8/3p4/8/3R1PPP/6K1 w - - 0 1', [['firewall:d6', 'Every enemy pawn on the file burns.'], ['e8e7'], ['d2d8', 'An open road.']]],
+  confuse: ['r5k1/5ppp/8/3n4/4P3/8/5PPP/6K1 w - - 0 1', [['confuse:d5a8', 'The rook and the knight have swapped places.'], ['g7g6'], ['e4d5']]],
+  whirl: ['6k1/5ppp/1n6/3r4/1P1p4/8/5PPP/6K1 w - - 0 1', [['whirl:c5', 'Everything around the square turns one step.']]],
+  quake: ['6k1/5ppp/8/8/1p1p4/2p5/5PPP/6K1 w - - 0 1', [['quake', 'Every enemy pawn on your side is thrown back a square.']]],
+  rewind: ['6k1/5ppp/8/8/3r4/8/3Q1PPP/6K1 w - - 0 1', [['d2e3', 'A move you wish you had not made…'], ['d4d1', '…and why.'], ['undo', 'Take both back, and try again.'], ['d2d4']]],
+};
+const Demo = (() => {
+  const RELIC = k => (isRelic(k) ? [[k], []] : [[], []]);
+  const start = (k, fen) => new E.Position(fen, { kingCapture: true, relics: RELIC(k) });
+  let run = 0;
+  const wait = ms => new Promise(res => setTimeout(res, ms));
+  const put = (el, s) => { el.style.left = (s & 7) * 12.5 + '%'; el.style.top = (7 - (s >> 3)) * 12.5 + '%'; };
+  // the pieces slide from one position to the next: a piece that is still there keeps its picture, and the rest go to the nearest free square of their kind
+  function show(box, was, now, m) {
+    const have = [...box.children].filter(el => !el.dataset.gone).map(el => ({ el, s: +el.dataset.s, p: +el.dataset.p })), need = []; now.forEach((p, s) => { if (p) need.push({ s, p }); });
+    const take = f => { for (const n of need) { if (n.el) continue; const i = have.findIndex(h => f(h, n)); if (i >= 0) { n.el = have[i].el; have.splice(i, 1); } } };
+    take((h, n) => h.s === n.s && h.p === n.p); if (m && !m.power) take((h, n) => h.s === m.from && n.s === m.to); take((h, n) => h.p === n.p); take((h, n) => h.s === n.s);
+    for (const h of have) { h.el.dataset.gone = '1'; h.el.classList.add('out'); setTimeout(() => h.el.remove(), 420); }
+    for (const n of need) { const fresh = !n.el; if (fresh) { n.el = document.createElement('img'); n.el.alt = ''; if (was) n.el.classList.add('in'); box.append(n.el); } n.el.src = pieceUrl(n.p); n.el.dataset.s = n.s; n.el.dataset.p = n.p; put(n.el, n.s); }
+  }
+  async function play(k, root) {
+    const me = ++run, [fen, steps] = DEMOS[k], box = root.querySelector('.dm-pcs'), line = root.querySelector('.dm-say'), alive = () => me === run && root.isConnected, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (let loud = true; alive(); loud = false) {
+      const pos = start(k, fen), past = [[...pos.b]]; PFX.on({ el: root.querySelector('.dm-board'), pos }); box.replaceChildren(); show(box, null, pos.b); line.textContent = ''; await wait(still ? 1500 : 1000);
+      for (const [token, say] of steps) {
+        if (!alive()) return; if (say) line.textContent = say;
+        if (token === 'undo') { if (loud) Sound.play('rewind'); show(box, pos.b, past[past.length - 3]); pos.unmake(); pos.unmake(); await wait(1500); continue; }
+        const m = find(pos, token); if (!m) { console.warn('[demo]', k, token); return; }
+        if (m.power && m.power !== 'pass') { PFX.play(m, null, true); if (loud) Sound.play(m.power); await wait(still ? 0 : 190); } else if (!m.power && loud) Sound.play(m.captured ? 'capture' : 'move', 110);
+        const before = [...pos.b]; pos.make(m); past.push([...pos.b]); show(box, before, pos.b, m); for (const el of box.children) { const q = el.dataset.gone ? -1 : +el.dataset.s; el.classList.toggle('iced', q >= 0 && pos.fz[q] > 0); el.classList.toggle('safe', q >= 0 && pos.sh[q] > 0); } await wait(token === 'pass' ? 60 : say ? 1900 : 900);
+      }
+      await wait(1100);
+    }
+  }
+  const find = (pos, token) => { const t = token.match(/^transform:(..)([NB])$/); return t ? { power: 'transform', a: E.sqFromName(t[1]), b: t[2] === 'N' ? N : B } : pos.findUci(token, pos.legal()); };
+  function open(k) {
+    const pw = POWERS[k], users = Object.values(CHARS).filter(c => c.power === k).map(c => c.name); let ov = $('#dmOv');
+    if (!ov) { ov = document.createElement('div'); ov.className = 'overlay'; ov.id = 'dmOv'; document.body.append(ov); ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('.close')) close(); const go = e.target.closest('[data-go]'); if (go) { Sound.play('flick'); open(go.dataset.go); } }); ov.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } }); }
+    const order = [...$$('#powerCards .pcard')].map(c => c.dataset.k), at = order.indexOf(k), near = d => order[(at + d + order.length) % order.length];
+    ov.innerHTML = `<div class="dm" role="dialog" aria-label="${pw.name}" style="--pc:${pw.color}"><button class="icon-btn close" title="Close">✕</button><div class="dm-wrap"><div class="dm-board" aria-hidden="true"><div class="dm-pcs"></div></div></div>
+      <div class="dm-text"><div class="dm-head"><div class="pcard-pic"><svg><use href="#${pw.icon}"/></svg></div><div><h3>${pw.name}</h3>${rarTag(k)}</div></div><p class="dm-say" aria-live="polite"></p><p>${pw.desc}</p>
+      <div class="meta">${typeLabel(k)}${pw.cd ? ` · cooldown ${pw.cd}` : ''}${users.length ? ` · ${users.join(', ')}'s power` : ''}</div><div class="dm-nav"><button type="button" data-go="${near(-1)}">‹ ${POWERS[near(-1)].name}</button><button type="button" data-go="${near(1)}">${POWERS[near(1)].name} ›</button></div></div></div>`;
+    ov.classList.add('on'); ov.querySelector('.close').focus({ preventScroll: true }); play(k, ov.querySelector('.dm'));
+  }
+  function close() { run++; PFX.on(null); const ov = $('#dmOv'); ov.classList.remove('on'); ov.replaceChildren(); }
+  return { open, close, find, start };
+})();
+
+$('#powerCards').addEventListener('click', e => { const c = e.target.closest('.pcard'); if (c) { Sound.init(); Sound.play('flick'); Demo.open(c.dataset.k); } });
+$('#powerCards').addEventListener('keydown', e => { const c = e.target.closest('.pcard'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); Demo.open(c.dataset.k); } });
 $('#powerbar').addEventListener('click', e => { const b = e.target.closest('.pw'); if (b && !isRelic(b.dataset.pw)) armPower(b.dataset.pw); });
 
 // make a move or power for whoever's turn it is. o.bot: part of the bot's turn; o.noFollow: don't start the next turn
@@ -7867,7 +8105,7 @@ const VOICES = {
 // which musical aura each opponent brings
 const CHAR_THEME = { bao: 'garden', pidge: 'garden', jen: 'garden', timmy: 'garden', hank: 'market', mei: 'market', bo: 'market', mo: 'market',
   sal: 'noir', ines: 'noir', okafor: 'noir', kai: 'noir', marco: 'dusk', vex: 'dusk', ana: 'dusk', ray: 'dusk',
-  knightfall: 'labyrinth', statue: 'labyrinth', owl: 'labyrinth', machine: 'pursuit', keeper: 'koto', leafy: 'deathwaltz' };
+  knightfall: 'labyrinth', statue: 'labyrinth', owl: 'labyrinth', machine: 'pursuit', keeper: 'trial', leafy: 'thorns' };
 const VOICE_MOOD = { greet: 'talk', think: 'think', botCapture: 'smug', botLosesPiece: 'hurt', botSac: 'smug', botCheck: 'smug', playerCheck: 'hurt', playerBlunder: 'surprise',
   botBlunder: 'hurt', botWinning: 'smug', botLosing: 'lose', botPower: 'power', playerPower: 'surprise', botWin: 'win', botLose: 'lose', draw: 'talk' };
 const Chat = (() => {
@@ -7952,6 +8190,7 @@ function endGame(result, reason) {
   if (G.net) Net.onEnd(result, reason);
   closePromo();
   G.over = true; G.thinking = false; G.premoves = []; G.searchId++; G.result = result; G.reason = reason; G.hint = null;
+  const isBossWon = isBoss();
   document.body.classList.remove('boss-fight');
   G.arm = null; G.double = 0; G.haste = false; banner(''); SFBot.stop();
   clearSelection(); hideToast();
@@ -7959,7 +8198,7 @@ function endGame(result, reason) {
   if (result === '1/2-1/2') { title = 'Draw'; icon = '½'; }
   else {
     const winner = result === '1-0' ? WHITE : BLACK;
-    title = G.mode === '2p' || G.hot ? (winner === WHITE ? 'White wins' : 'Black wins') : (winner === G.player ? 'You won!' : `${botChar().name} wins`);
+    title = G.mode === '2p' || G.hot ? (winner === WHITE ? 'White wins' : 'Black wins') : (winner === G.player ? 'Victory' : `${botChar().name} wins`);
     icon = `<img src="${pieceUrl((winner << 3) + K)}" alt="">`;
   }
   G.endTitle = title;
@@ -7973,11 +8212,14 @@ function endGame(result, reason) {
     $('#endFoe').hidden = false; } else $('#endFoe').hidden = true;
   $('.end').classList.toggle('won', outcome === 'win'); $('.end').classList.toggle('lost', outcome === 'loss');
   // v5.7: the final capture plays in slow motion, then a boom, then the result
-  const fin = result === '1/2-1/2' ? 0 : Finale.play(G.finMove, outcome); G.finMove = null;
+  const slamOn = S.anim !== 'off', gid0 = G.gameId, grand = slamOn && (outcome === 'win' || (G.hot && outcome !== 'draw'));
+  const won = (square, from) => guard('victory', () => Victory.show({ square, from, loser: result === '1-0' ? BLACK : WHITE, boss: isBossWon, title: G.hot ? title : 'VICTORY', line: isBossWon ? `${botChar().name} has fallen` : reason ? String(RESULT_TEXT[reason] || reason) : '',
+    next: staged => (scene ? scene.show(openEnd) : openEnd(staged)), song: () => { if (!scene) Music.victory(); } }));
+  const fin = result === '1/2-1/2' ? 0 : Finale.play(G.finMove, outcome, grand ? won : null); G.finMove = null;
+  if (grand && !fin) setTimeout(() => { if (G.over && G.gameId === gid0) won(G.pos.b.findIndex(p => p && (p & 7) === K && (p >> 3) === (result === '1-0' ? BLACK : WHITE))); }, 250);
   endSound(G.hot && outcome !== 'draw' ? 'win' : outcome, fin); Music.gameOver(outcome, fin);
   App.buzz(outcome === 'loss' && !G.hot ? 90 : 45);
-  const slamOn = S.anim !== 'off', gid0 = G.gameId;
-  setTimeout(() => guard('win banner', () => { if (G.over && G.gameId === gid0) Juice.slam(G.hot ? (result === '1/2-1/2' ? 'draw' : 'win') : outcome, G.hot && result !== '1/2-1/2' ? title.toUpperCase() + '!' : null, reason ? String(reason).replace(/^by /, '') : ''); }), 120 + fin);
+  if (!grand) setTimeout(() => guard('win banner', () => { if (G.over && G.gameId === gid0) Juice.slam(G.hot ? (result === '1/2-1/2' ? 'draw' : 'win') : outcome, G.hot && result !== '1/2-1/2' ? title.toUpperCase() + '!' : null, reason ? String(reason).replace(/^by /, '') : ''); }), 120 + fin);
   guard('quick rating', () => QuickRate.show(outcome));
   $('#eShare').hidden = !(outcome === 'win' && G.mode === 'bot' && !G.net && !G.hot);
   $('#eClip').hidden = !(outcome === 'win' && !G.net && G.hist.length > 0 && (WinClip.supported() || App.has('clipBegin')));
@@ -7987,9 +8229,9 @@ function endGame(result, reason) {
   if (G.daily) dailyResult(outcome);
   const medal = G.adventure && advResult(outcome);
   if (outcome === 'loss') afterLoss(fin);
-  const fresh = G.hot ? [] : evalTrophies(outcome, reason); if (!G.hot) guard('profile unlocks', () => Profile.check());
+  const fresh = G.hot ? [] : evalTrophies(outcome, reason); const looks = () => { if (!G.hot) guard('profile unlocks', () => Profile.check()); }; if (!grand) looks();
   $('#endTroph').innerHTML = fresh.map(t => `<div class="tro-pop"><i>${EMB(t.ic)}</i><span><small>Trophy unlocked</small><b>${t.name}</b></span></div>`).join('');
-  if (fresh.length || medal) Sound.play('trophy', fin + 900);
+  const earned = fresh.length || medal; if (earned && !grand) Sound.play('trophy', fin + 900);
   $('#endTitle').textContent = title; $('#endReason').textContent = RESULT_TEXT[reason] || reason; $('#endIcon').innerHTML = icon;
   const showStats = () => {
     const st = gameStats(), es = $('#endStats');
@@ -8000,9 +8242,10 @@ function endGame(result, reason) {
   $('#endStats').classList.remove('on');
   const gid = G.gameId;
   fillEvalGaps(() => { if (G.gameId === gid) showStats(); });
-  const openEnd = () => { if (G.over && G.gameId === gid && !$('#menu').classList.contains('on')) $('#endOv').classList.add('on'); };
+  const openEnd = staged => { if (!G.over || G.gameId !== gid || $('#menu').classList.contains('on')) return; Victory.stage($('.end'), staged === true); $('#endOv').classList.add('on'); if (grand) setTimeout(looks, 1900); if (earned && grand) Sound.play('trophy', staged === true ? 1500 : 200); };
   if (G.adventure) guard('next map', () => MapArt.warm());
   const scene = outcome === 'win' && G.mode === 'bot' && !G.net && !G.hot ? finalScene() : null;
+  if (grand) return;   // the victory scene opens the result
   if (scene) setTimeout(() => { if (G.over && G.gameId === gid) scene.show(openEnd); }, (slamOn ? 1700 : 500) + fin);
   else {   // a click, a tap or a key goes straight to the result
     const wait = setTimeout(go, (!slamOn ? 500 : G.adventure ? 450 : 1650) + fin), first = setTimeout(() => ['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, go)), 350);
@@ -8468,7 +8711,7 @@ function showTab(t) {
   if (t === 'updates') { S.seen = VERSION; saveSettings(); $('#updDot').hidden = true; }
 }
 // an Ascension frame around an icon; 'none' takes it off
-const framed = (el, frame) => { el.classList.toggle('framed', frame !== 'none'); el.style.setProperty('--frame', frame); };
+const framed = (el, frame) => { el.classList.toggle('framed', frame !== 'none'); el.classList.toggle('alive', frame.includes('frame6')); el.style.setProperty('--frame', frame); };
 const portraitUrl = ch => ch.portrait ? 'data:image/svg+xml,' + encodeURIComponent(ch.portrait) : `portraits/${ch.id}.svg`;   // rivals live in files; the dev bot and online foes are drawn in code
 const youUrl = () => 'icons/helm.webp';   // the knight, until you pick an icon of your own
 const powerChip = (k, extra = '') => { const pw = POWERS[k];
@@ -8513,7 +8756,7 @@ function buildMenu() {
   const shortType = k => ({ turn: 'Turn', free: 'Free', relic: 'Relic', instant: 'Undo' })[POWERS[k].type];
   $('#powerCards').innerHTML = pkeys.map(k => { const pw = POWERS[k];
     const users = Object.values(CHARS).filter(c => c.power === k).map(c => c.name);
-    return `<div class="pcard t-${pw.type}${rarCls(k)}" style="--pc:${pw.color}" data-k="${k}" role="button" tabindex="0" aria-expanded="false">
+    return `<div class="pcard t-${pw.type}${rarCls(k)}" style="--pc:${pw.color}" data-k="${k}" role="button" tabindex="0" title="See it on a board">
       <div class="pic"><svg><use href="#${pw.icon}"/></svg></div><h5>${pw.name} ${rarTag(k)}</h5>
       <span class="psum">${shortType(k)}${pw.cd ? ' · cd ' + pw.cd : ''}</span><span class="pchev" aria-hidden="true"></span>
       <div class="pmore"><p>${pw.desc}</p>
@@ -8739,7 +8982,7 @@ const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Mat
 const MAP_SHEETS = {
   scenery: ['map/scenery.webp', 7, 176, ['oak1', 'oak2', 'maple', 'rosetree', 'pine1', 'pine2', 'pine3', 'deadtree', 'willow', 'bush', 'rosebush', 'rocks', 'rock1', 'stump', 'hedge', 'topiary', 'fountain', 'arbour', 'statue_', 'shack', 'lamp', 'mushrooms', 'grave', 'reeds', 'bench', 'dock', 'rowboat', 'duckw']],
   stops: ['map/stops.webp', 3, 220, ['fight', 'elite', 'event', 'shop', 'treasure', 'rest']],
-  totems: ['map/totems.webp', 5, 256, ['owl', 'raven', 'stag', 'dragon', 'bear', 'rune', 'moai', 'kraken', 'frog', 'cat', 'rex', 'duckling', 'teapot', 'boat', 'crownt', 'king']],
+  totems: ['map/totems.webp', 5, 256, ['owl', 'raven', 'stag', 'dragon', 'bear', 'rune', 'moai', 'kraken', 'frog', 'cat', 'rex', 'duckling', 'teapot', 'boat', 'crownt', 'king', 'palequeen', 'blindbishop', 'jester', 'headsman', 'littleprince', 'wolf', 'foxt', 'hare', 'fisherman', 'maskdancer', 'kneelknight', 'weepangel', 'lion', 'tortoise', 'gargoyle', 'windup']],
 };
 const sheetCell = (sheet, name) => { const [, cols, cell, names] = MAP_SHEETS[sheet], i = names.indexOf(name); return [(i % cols) * cell, Math.floor(i / cols) * cell, cell]; };
 // one picture from a sheet as HTML (for buttons and legends)
@@ -8750,20 +8993,25 @@ const sheetSvg = (sheet, name, x, y, size) => { const [file, cols, cell, names] 
 
 // ---- your totem
 const TOTEMS = {
-  king: ['Tattered King', 'Royal'], crownt: ['Lost Crown', 'Royal'], owl: ['Night Owl', 'Carved'], raven: ['Raven', 'Carved'], bear: ['Bear', 'Carved'], stag: ['Stag Skull', 'Carved'], dragon: ['Longship Dragon', 'Carved'],
+  king: ['Tattered King', 'Royal'], crownt: ['Lost Crown', 'Royal'], jester: ['Jester', 'Royal'], palequeen: ['Pale Queen', 'Royal'], blindbishop: ['Blind Bishop', 'Royal'], headsman: ['Headsman', 'Royal'], littleprince: ['Little Prince', 'Royal'],
+  owl: ['Night Owl', 'Carved'], raven: ['Raven', 'Carved'], bear: ['Bear', 'Carved'], stag: ['Stag Skull', 'Carved'], dragon: ['Longship Dragon', 'Carved'],
+  foxt: ['Fox', 'Carved'], hare: ['Clock Hare', 'Carved'], fisherman: ['Old Fisherman', 'Carved'], wolf: ['Wolf', 'Carved'], maskdancer: ['Masked Dancer', 'Carved'],
   rune: ['Runestone', 'Stone'], moai: ['Stone Face', 'Stone'], frog: ['Lucky Frog', 'Stone'], cat: ['Temple Cat', 'Stone'], kraken: ['Kraken', 'Stone'],
-  duckling: ['Brass Duck', 'Charms'], rex: ['Pewter Rex', 'Charms'], teapot: ['Silver Teapot', 'Charms'], boat: ['Little Boat', 'Charms'],
+  lion: ['Lion', 'Stone'], tortoise: ['Tortoise', 'Stone'], kneelknight: ['Kneeling Knight', 'Stone'], weepangel: ['Weeping Angel', 'Stone'], gargoyle: ['Gargoyle', 'Stone'],
+  duckling: ['Brass Duck', 'Charms'], rex: ['Pewter Rex', 'Charms'], teapot: ['Silver Teapot', 'Charms'], boat: ['Little Boat', 'Charms'], windup: ['Wind-up Soldier', 'Charms'],
 };
 const Totem = (() => {
   const chosen = () => TOTEMS[S.totem] && !lookLocked('totem', S.totem) ? S.totem : 'owl';
   const mine = () => TOTEMS[ADV.totem] ? ADV.totem : chosen();   // a run keeps the totem it started with
-  const SIZE = 78, FOOT = 0.26;
+  const gilt = () => S.goldTotem === 'on' && beatAll();   // the Ascension 5 reward: any totem, in gold
+  const SIZE = 108, FOOT = 0.26;
   // on the map it is seen from behind, heading for the next stop: five pictures side by side, from hard left (-70 degrees) to hard right (70)
   const CELL = 256, heading = (dx, dy) => Math.max(-70, Math.min(70, Math.atan2(dx, -dy) * 180 / Math.PI)), view = deg => { const far = Math.abs(deg), turn = far < 9 ? 0 : far < 52 ? 1 : 2; return `${(2 + Math.sign(deg) * turn) * CELL} 0 ${CELL} ${CELL}`; };
-  const onMap = ([x, y], deg) => `<g class="walker" data-x="${x}" data-y="${y}" transform="translate(${x} ${y})"><g class="wk-body"><svg x="${-SIZE / 2}" y="${-SIZE * (1 - FOOT) + 4}" width="${SIZE}" height="${SIZE}" viewBox="${view(deg)}"><image href="map/walk/${mine()}.webp" width="${5 * CELL}" height="${CELL}"/></svg></g></g>`;
-  const picker = () => ['Royal', 'Carved', 'Stone', 'Charms'].map(set => `<h6 class="tt-set">${set}</h6><div class="tt-row">${Object.keys(TOTEMS).filter(k => TOTEMS[k][1] === set).map(k => { const shut = lookLocked('totem', k);
-    return `<button type="button" class="tt${k === chosen() ? ' on' : ''}" data-totem="${k}" ${shut ? 'disabled' : ''}>${sheetPic('totems', k)}<b>${TOTEMS[k][0]}</b>${shut ? `<small>${lookHow('totem', k)}</small>` : ''}</button>`; }).join('')}</div>`).join('');
+  const onMap = ([x, y], deg) => `<g class="walker" data-x="${x}" data-y="${y}" transform="translate(${x} ${y})"><g class="wk-body"><svg x="${-SIZE / 2}" y="${-SIZE * (1 - FOOT) + 4}" width="${SIZE}" height="${SIZE}" viewBox="${view(deg)}"><image${gilt() ? ' class="gilt"' : ''} href="map/walk/${mine()}.webp" width="${5 * CELL}" height="${CELL}"/></svg></g></g>`;
+  const picker = () => `<label class="tt-gold${beatAll() ? '' : ' shut'}"><input type="checkbox" ${gilt() ? 'checked' : ''} ${beatAll() ? '' : 'disabled'}><span><b>Gold totem</b><small>${beatAll() ? 'Yours for beating the last Ascension' : 'Win a run on Ascension 5'}</small></span></label>` + ['Royal', 'Carved', 'Stone', 'Charms'].map(set => `<h6 class="tt-set">${set}</h6><div class="tt-row">${Object.keys(TOTEMS).filter(k => TOTEMS[k][1] === set).map(k => { const shut = lookLocked('totem', k);
+    return `<button type="button" class="tt${k === chosen() ? ' on' : ''}" data-totem="${k}" ${shut ? 'disabled' : ''}>${sheetPic('totems', k, gilt() ? 'gilt' : '')}<b>${TOTEMS[k][0]}</b>${shut ? `<small>${lookHow('totem', k)}</small>` : ''}</button>`; }).join('')}</div>`).join('');
   function wire(box) {
+    box.addEventListener('change', e => { if (!e.target.closest('.tt-gold')) return; S.goldTotem = e.target.checked ? 'on' : 'off'; saveSettings(); Sound.init(); Sound.play('good'); box.querySelectorAll('.tt .spr').forEach(x => x.classList.toggle('gilt', gilt())); });
     box.addEventListener('click', e => { const b = e.target.closest('[data-totem]'); if (!b || b.disabled) return;
       S.totem = b.dataset.totem; saveSettings(); Sound.init(); Sound.play('arrive'); box.querySelectorAll('.tt').forEach(t => t.classList.toggle('on', t === b));
       if (!ADV.started || ADV.over || ADV.setup === 'totem') return;
@@ -8782,28 +9030,35 @@ const Totem = (() => {
     const body = el.querySelector('.wk-body'), pic = body.querySelector('svg'), light = ov.querySelector('#pmLight'), from = [+el.dataset.x, +el.dataset.y], to = node.getAttribute('transform').match(/-?[\d.]+/g).map(Number);
     const len = path ? path.getTotalLength() : Math.hypot(to[0] - from[0], to[1] - from[1]), sc = ov.querySelector('.map-scroll');
     const at = k => { if (path) { const p = path.getPointAtLength(len * k); return [p.x, p.y]; } return [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k]; };
-    const hops = Math.max(3, Math.round(len / 21)), still = matchMedia('(prefers-reduced-motion: reduce)').matches || S.anim === 'none', ms = still ? 1 : Math.min(1700, hops * 185);
-    const top0 = sc ? sc.scrollTop : 0, rise = sc ? (from[1] - to[1]) * sc.scrollHeight / ov.querySelector('.pmap').viewBox.baseVal.height : 0;
+    const hops = Math.max(3, Math.round(len / 27)), still = matchMedia('(prefers-reduced-motion: reduce)').matches || S.anim === 'none', ms = still ? 1 : Math.min(2600, hops * 215);
+    const sheet = ov.querySelector('.map-sheet'), svg = ov.querySelector('.pmap'), high = svg.viewBox.baseVal.height, wary = MapArt.life(svg);
+    let seen = sc ? sc.scrollTop : 0; if (!still) sheet.classList.add('walking');
     return new Promise(res => {
       let t0 = null, landed = 0;
       const frame = now => {
         t0 = t0 ?? now; const k = Math.min(1, (now - t0) / ms), [x, y] = at(k), h = k * hops, up = k < 1 ? Math.sin((h % 1) * Math.PI) : 0, lean = Math.floor(h) % 2 ? 7 : -7;
         el.setAttribute('transform', `translate(${x.toFixed(1)} ${(y + 6 * k).toFixed(1)})`);
-        body.setAttribute('transform', `translate(0 ${(-up * 8).toFixed(1)}) rotate(${(lean * up).toFixed(1)})`);
+        body.setAttribute('transform', `translate(0 ${(-up * 11).toFixed(1)}) rotate(${(lean * up).toFixed(1)})`);
         const [x0, y0] = at(Math.max(0, k - 0.03)), [x1, y1] = at(Math.min(1, k + 0.03)); pic.setAttribute('viewBox', view(heading(x1 - x0, y1 - y0)));
         if (light) { light.setAttribute('cx', x.toFixed(1)); light.setAttribute('cy', (y - 14).toFixed(1)); }
-        if (Math.floor(h) > landed) { landed = Math.floor(h); if (landed < hops) { guard('footstep', () => Sound.play(ADV.act === 1 ? 'step-leaves' : 'step')); puff(el, x, y); } }
-        if (sc) sc.scrollTop = top0 - rise * k;
-        if (k < 1) requestAnimationFrame(frame); else { node.classList.add('reached'); guard('arrival', () => Sound.play('arrive')); App.buzz(18); setTimeout(res, still ? 0 : 110); }
+        if (Math.floor(h) > landed) { landed = Math.floor(h); if (landed < hops) { guard('footstep', () => Sound.play(ADV.act === 1 ? 'step-leaves' : 'step')); puff(el, x, y); step(svg, x0, y0, x1, y1, landed); wary(x, y); } }
+        // the camera: it follows a little behind, and leans in while you walk
+        if (sc) { const want = y / high * sc.scrollHeight - sc.clientHeight * 0.56; seen += (want - seen) * 0.09; sc.scrollTop = seen; }
+        if (!still) sheet.style.transformOrigin = `${(x / svg.viewBox.baseVal.width * 100).toFixed(1)}% ${(y / high * 100).toFixed(1)}%`;
+        if (k < 1) requestAnimationFrame(frame); else { sheet.classList.remove('walking'); node.classList.add('reached'); guard('arrival', () => Sound.play('arrive')); App.buzz(18); setTimeout(res, still ? 0 : 110); }
       };
       requestAnimationFrame(frame);
     });
   }
-  function puff(el, x, y) {
-    const c = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse'); c.setAttribute('class', 'wk-dust'); c.setAttribute('cx', x); c.setAttribute('cy', y + 5); c.setAttribute('rx', 8); c.setAttribute('ry', 3);
-    el.before(c); setTimeout(() => c.remove(), 520);
-  }
-  return { chosen, mine, onMap, heading, picker, wire, choose, walk, pic: k => sheetPic('totems', k) };
+  const svgNode = (tag, attrs) => { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
+  function puff(el, x, y) { for (const [dx, r] of [[-7, 9], [7, 8], [0, 12]]) { const c = svgNode('ellipse', { class: 'wk-dust', cx: x + dx, cy: y + 5, rx: r, ry: r * 0.4, style: `--dx:${dx * 1.8}px` }); el.before(c); setTimeout(() => c.remove(), 720); } }
+  // a footprint: left, right, left, across the way you are going
+  const print = (x0, y0, x1, y1, i) => { const d = Math.hypot(x1 - x0, y1 - y0) || 1, side = i % 2 ? 4.5 : -4.5, x = x1 - (y1 - y0) / d * side, y = y1 + (x1 - x0) / d * side; return `translate(${x.toFixed(1)} ${(y + 4).toFixed(1)}) rotate(${(Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI).toFixed(0)})`; };
+  const step = (svg, x0, y0, x1, y1, i) => svg.querySelector('.prints').append(svgNode('ellipse', { rx: 4.2, ry: 2.3, transform: print(x0, y0, x1, y1, i) }));
+  // the prints on a road you have walked before
+  const prints = q => { const at = t => [0, 1].map(i => (1 - t) ** 2 * q[i] + 2 * t * (1 - t) * q[i + 2] + t * t * q[i + 4]), n = Math.round(Math.hypot(q[4] - q[0], q[5] - q[1]) / 14); let out = '';
+    for (let i = 2; i < n - 1; i++) out += `<ellipse rx="4.2" ry="2.3" transform="${print(...at((i - 0.5) / n), ...at(i / n), i)}"/>`; return out; };
+  return { chosen, mine, onMap, heading, picker, wire, choose, walk, prints, pic: k => sheetPic('totems', k, gilt() ? 'gilt' : '') };
 })();
 
 // ---- the landscape
@@ -8819,7 +9074,7 @@ const MapArt = (() => {
 
   // where everything goes; the same run always gives the same park
   function layout(map, act, seed, wide) {
-    const W = wide ? 620 : 400, side = wide ? 112 : 44, row = wide ? 88 : 80, H = 118 + BOSS_ROW * row + 74, R = rng((seed || 7) * 31 + act * 977), rr = (a, b) => a + R() * (b - a);
+    const W = wide ? 620 : 400, side = wide ? 112 : 44, row = wide ? 124 : 112, H = 118 + BOSS_ROW * row + 74, R = rng((seed || 7) * 31 + act * 977), rr = (a, b) => a + R() * (b - a);
     const at = (r, n) => [side + (W - 2 * side) * ((n.c + 0.5 + (n.jx || 0)) / MAP_COLS), H - 66 - r * row + (r === BOSS_ROW ? -6 : (n.jy || 0) * row)];
     const stops = map.flatMap((rw, r) => rw.map(n => at(r, n))), roads = [], samples = [];
     map.forEach((rw, r) => rw.forEach(n => { if (r === BOSS_ROW) return; const [x1, y1] = at(r, n);
@@ -8837,7 +9092,7 @@ const MapArt = (() => {
     const put = (k, x, y, size, flip) => things.push({ k, x, y, size, flip });
     const spot = (rad, pred, tries = 260) => { let best = null; for (let i = 0; i < tries; i++) { const x = rr(rad * 0.7, W - rad * 0.7), y = rr(92, H - 26), q = room(x, y); if (q > rad && clear(x, y, rad * 0.9) && (!pred || pred(x, y)) && (!best || q > best[2])) best = [x, y, q]; } return best; };
     const landmark = (k, rad, size, name, pred) => { const s = spot(rad, pred); if (!s) return null; put(k, s[0], s[1] + rad * 0.4, size); taken.push([s[0], s[1], rad * 1.1]); if (name) places.push([s[0], s[1] + rad * 0.4 + 17, name]); return s; };
-    const scatter = (kinds, n, rad, size, tall, pred) => { for (let i = 0, got = 0; i < n * 14 && got < n; i++) { const x = rr(-8, W + 8), y = rr(70, H + 14); if (!stands(x, y, rad, tall) || !clear(x, y, rad) || (pred && !pred(x, y))) continue;
+    const scatter = (kinds, few, rad, size, tall, pred) => { const n = Math.round(few * 1.4); for (let i = 0, got = 0; i < n * 14 && got < n; i++) { const x = rr(-8, W + 8), y = rr(70, H + 14); if (!stands(x, y, rad, tall) || !clear(x, y, rad) || (pred && !pred(x, y))) continue;
       const k = kinds[Math.floor(R() * kinds.length)]; put(k, x, y, size * rr(0.84, 1.16), R() < 0.5); taken.push([x, y, rad * 0.72]); got++; } };
     const rim = (x) => x < side * 0.95 || x > W - side * 0.95;
     const ponds = [];
@@ -8893,7 +9148,17 @@ const MapArt = (() => {
   }
   // paint the map that will be needed next, while a battle or its last moment is still on screen
   function warm() { const L = plan(ADV.map, ADV.act, ADV.seed, innerWidth > 760); if (!kept.art) show(document.createElement('canvas'), L); if (ADV.act < 2) image(`map/ground${ADV.act + 1}.webp`); }
-  return { LOOK, plan, paint, show, warm };
+  // what lives along the road and notices you: birds leave the nearest trees, and lamps burn brighter as you pass
+  function life(svg) {
+    const L = kept.L, lamps = [...svg.querySelectorAll('.pm-lamp')], trees = L.things.filter(t => /oak|maple|willow|pine|rosetree|deadtree/.test(t.k)).map(t => ({ ...t, left: false })); let flights = 0;
+    return (x, y) => {
+      lamps.forEach((el, i) => el.classList.toggle('near', Math.hypot(L.lights[i][0] - x, L.lights[i][1] + 42 - y) < 130));
+      const t = trees.find(q => !q.left && Math.hypot(q.x - x, (q.y - y) * 1.2) < 92); if (!t || flights >= 4) return;
+      t.left = true; flights++; const side = t.x < x ? -1 : 1, g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('transform', `translate(${t.x.toFixed(0)} ${(t.y - t.size * 0.5).toFixed(0)})`); g.setAttribute('class', 'pm-birds');
+      g.innerHTML = [0, 1, 2, 3].map(i => `<g style="--x:${side * (90 + i * 34)}px;--y:${-120 - (i * 53 % 70)}px;animation-delay:${i * 70}ms"><path d="M-7 0 Q-3.5 -5 0 0 Q3.5 -5 7 0"/></g>`).join(''); svg.append(g); setTimeout(() => g.remove(), 2400);
+    };
+  }
+  return { LOOK, plan, paint, show, warm, life };
 })();
 
 // the map of the current act as HTML; MapArt.paint then fills its canvas
@@ -8902,6 +9167,7 @@ function advMapView(wide) {
   const trail = new Set((ADV.trail || []).map(([r, c]) => r + ':' + c)), done = (r, c) => trail.has(r + ':' + c), boss = CHARS[advBoss()];
   const roads = L.roads.map(({ r, n, m, q }) => { const walked = done(r, n.c) && (done(r + 1, m.c) || (r + 1 === ADV.layer && ADV.next !== null && map[r + 1][ADV.next] === m)), d = `M${f(q[0])} ${f(q[1])} Q${f(q[2])} ${f(q[3])} ${f(q[4])} ${f(q[5])}`;
     return (walked ? `<path class="cord-shade" d="${d}"/>` : '') + `<path class="path${walked ? ' walked' : ''}" data-e="${r}:${n.c}:${m.c}" d="${d}"/>`; }).join('');
+  const steps = L.roads.filter(({ r, n, m }) => done(r, n.c) && done(r + 1, m.c)).map(d => Totem.prints(d.q)).join(''), lamps = L.lights.map(([x, y]) => `<circle class="pm-lamp" cx="${f(x)}" cy="${f(y)}" r="46"/>`).join('');
   const stops = map.flatMap((row, r) => row.map((n, j) => { const [x, y] = at(r, n), can = !ADV.over && r === ADV.layer && advCanPick(j), was = done(r, n.c), cls = `${can ? ' can' : ''}${r === ADV.layer && ADV.next === j ? ' chosen' : ''}${was ? ' was' : ''}${r < ADV.layer && !was ? ' gone' : ''}`;
     const face = n.t === 'boss' ? `<circle class="hit" r="44"/><circle r="33" fill="#1a100a"/><clipPath id="bclip"><circle r="32"/></clipPath><image href="${portraitUrl(boss)}" x="-32" y="-32" width="64" height="64" clip-path="url(#bclip)"/><image class="ring" href="map/ring.webp" x="-52" y="-59" width="104" height="104"/>`
       : `<ellipse class="halo" cy="3" rx="27" ry="19"/><g class="stop">${sheetSvg('stops', n.t, -32, -41, 64)}</g><circle class="hit" r="24"/>`;
@@ -8914,8 +9180,8 @@ function advMapView(wide) {
   const extras = A === 2 ? Array.from({ length: 6 }, (_, i) => { const x = i % 2 ? W - 16 - R() * 60 : 16 + R() * 60, y = 120 + R() * (H - 220); return `<g class="pm-eyes" style="animation-delay:${f(R() * 5)}s"><ellipse cx="${f(x - 3)}" cy="${f(y)}" rx="1.8" ry="1.2"/><ellipse cx="${f(x + 3)}" cy="${f(y)}" rx="1.8" ry="1.2"/></g>`; }).join('')
     + Array.from({ length: 4 }, (_, i) => `<path class="pm-fog" d="M${f(-40 + R() * 120)} ${f(150 + i * (H - 230) / 3)} q60 -14 120 0 t120 0 t120 0 t120 0" style="animation-delay:${-i * 3}s"/>`).join('') : '';
   return { L, html: `<div class="map-sheet a${A}" style="aspect-ratio:${W}/${H}"><canvas class="map-land"></canvas><svg class="pmap a${A}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of ${act.name}">
-    <defs><radialGradient id="pmLight" gradientUnits="userSpaceOnUse" cx="${f(px)}" cy="${f(py - 14)}" r="${wide ? 400 : 330}"><stop offset="0" stop-color="${look.glow}" stop-opacity=".16"/><stop offset=".22" stop-color="${look.glow}" stop-opacity=".05"/><stop offset=".45" stop-color="${look.night}" stop-opacity="${f(look.dark * 4) / 10}"/><stop offset="1" stop-color="${look.night}" stop-opacity="${look.dark}"/></radialGradient></defs>
-    <g>${roads}</g><rect class="pm-night" width="${W}" height="${H}" fill="url(#pmLight)"/>${extras}<g>${stops}</g>
+    <defs><radialGradient id="pmLight" gradientUnits="userSpaceOnUse" cx="${f(px)}" cy="${f(py - 14)}" r="${wide ? 400 : 330}"><stop offset="0" stop-color="${look.glow}" stop-opacity=".16"/><stop offset=".22" stop-color="${look.glow}" stop-opacity=".05"/><stop offset=".45" stop-color="${look.night}" stop-opacity="${f(look.dark * 4) / 10}"/><stop offset="1" stop-color="${look.night}" stop-opacity="${look.dark}"/></radialGradient><radialGradient id="pmGlow"><stop offset="0" stop-color="#ffd88a" stop-opacity=".8"/><stop offset="1" stop-color="#ffb45a" stop-opacity="0"/></radialGradient></defs>
+    <g>${roads}</g><g class="prints">${steps}</g><rect class="pm-night" width="${W}" height="${H}" fill="url(#pmLight)"/>${lamps}${extras}<g>${stops}</g>
     ${L.places.map(([x, y, t]) => `<text class="pm-place" x="${f(Math.max(14 + t.length * 4.3, Math.min(W - 14 - t.length * 4.3, x)))}" y="${f(y)}">${t}</text>`).join('')}
     ${ADV.over ? '' : Totem.onMap([px, py], facing)}</svg></div>` };
 }
@@ -8923,6 +9189,8 @@ function advMapView(wide) {
 // Who may run an act, and the powers each opponent brings to an Adventure battle.
 // Opponents have powers and nothing else: the same powers you can own, with the same cooldowns, one a turn, all shown beside the board.
 const BOSS_POOL = [['hank', 'mei', 'bo', 'mo', 'ines'], ['sal', 'okafor', 'marco', 'vex', 'ana', 'ray']];
+// the song each one fights to: a waltz for the duellists, slow iron for the heavy ones, the charge for those who come at you
+const BOSS_SONG = { hank: 'iron', mei: 'iron', bo: 'waltz', mo: 'charge', ines: 'waltz', sal: 'waltz', okafor: 'iron', marco: 'charge', vex: 'waltz', ana: 'charge', ray: 'iron', keeper: 'trial', leafy: 'thorns' };
 // in order: a harder battle takes more from the front of the list. The powers of one list work together
 const KITS = {
   pidge: ['gust', 'blink', 'swap', 'smite'], bao: ['reinf', 'rocket', 'gust', 'shove'], jen: ['rocket', 'rally', 'haste', 'smite'], timmy: ['rally', 'split', 'smite', 'rocket'],
@@ -9122,7 +9390,7 @@ function gameSong() {
   if (G.puzzle || G.drill) return 'clockwork';
   if (G.mode !== 'bot') return null;
   if (!G.adventure || G.charId === 'leafy') return CHAR_THEME[G.charId] || null;
-  return advNode() && advNode().t === 'boss' ? 'koto' : advBattleSong();
+  return advNode() && advNode().t === 'boss' ? BOSS_SONG[G.charId] : advBattleSong();
 }
 const advBattleSong = () => ADV.hustle ? 'noir' : (advNode() && advNode().t === 'elite' ? ADV_MUSIC.elite : ADV_MUSIC.fight)[ADV.act];
 const ACTS = [
@@ -9276,18 +9544,102 @@ function advCrate() { let n = 0;   // up to three pawns, on the board where ther
   for (let j = 0; j < 3 && advRoomFor('P'); j++) { const q = ADV.roster.filter(r => r.sq >= 0).length < advDeployMax() ? freeSquareFor('P', advTaken()) : -1; ADV.roster.push({ t: 'P', sq: q, paid: 5 }); n++; }
   return n; }
 function advGiveItem(k) { if (ADV.items.length >= ADV_ITEM_MAX) { addGold(Math.floor(ITEMS[k].cost / 2)); return `${ITEMS[k].name} (your bag is full: sold for ${Math.floor(ITEMS[k].cost / 2)} gold)`; } ADV.items.push(k); return ITEMS[k].name; }
+// ---------- the pictures of the events ----------
+// Each event is a small 3D scene (events/<id>.webp) and has one more picture for each way it can end (<id>-<state>.webp).
+// A file holds the picture and, below it, how far away everything is: with that the scene turns a little as you look at it, and fog and light know what is in front.
+const EvArt = (() => {
+  // the endings that have a picture of their own: '0g' = the first choice, well ended; 'b' = any choice, badly ended
+  const ENDS = {bargain: ['b'], busk: ['b', 'g'], carver: ['0g', '1g'], chalk: ['b', 'g'], chest: ['0g', '1g', 'open', 'open1'], coach: ['0g', '1g'], crown: ['0b', '1g'], cursed: ['0b', '1b', '1g'], deserter: ['0g', '1b'], duel: ['b', 'g'], fountain: ['0g', '1g', 'b'], gates: ['0b', '1g'], hustler: [], master: ['b', 'g'], mirror: ['0g', '1g'], mourner: ['0g', '1g'], pawn: ['0g', '1g'], rest: [], storm: ['0b', '0g', '1b'], thief: ['0b', '0g', '1g'], toll: ['0g', '1b', '2b', '2g'], vendor: ['b', 'g'], wounded: ['0g', '1g']};
+  const MOOD = { hustler: 'glow', pawn: 'leaves', vendor: 'glow', cursed: 'fog', fountain: 'glow', coach: 'leaves', thief: 'leaves', carver: 'leaves', busk: 'glow', bargain: 'fog', crown: 'fog', wounded: 'leaves', master: 'leaves', toll: 'leaves', mirror: 'fog', storm: 'rain', chalk: 'leaves', duel: 'fog', deserter: 'leaves', chest: 'leaves', gates: 'glow', mourner: 'fog', rest: 'glow' };
+  const AIR = ['none', 'leaves', 'glow', 'fog', 'rain'], TURN = ['fade', 'burst', 'dark', 'flash', 'ripple'];
+  const VERT = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+  const FRAG = `precision highp float;varying vec2 v;uniform sampler2D A,B;uniform float T,mixv,turn,air,tense,still;uniform vec2 look;
+    float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}
+    float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+    float fbm(vec2 p){return n(p)*.5+n(p*2.1+3.)*.3+n(p*4.3+7.)*.2;}
+    vec2 pic(vec2 u){return vec2(u.x,1.-(1.-u.y)*.6667);}
+    vec2 dep(vec2 u){u=clamp(u,.004,.996);return vec2(u.x*.5,u.y*.3333);}
+    vec3 at(sampler2D S,vec2 u,out float z){vec2 q=u;for(int i=0;i<3;i++){z=texture2D(S,dep(q)).r;q=u+(z-.55)*look;}z=texture2D(S,dep(q)).r;return texture2D(S,pic(clamp(q,.002,.998))).rgb;}
+    void main(){vec2 u=(v-.5)*(.955-.06*tense)+.5;float s=T*40.;u+=tense*vec2(sin(s),cos(s*1.3))*.0022;float m=mixv,z,zb;
+      if(turn>3.5){float d=length((u-vec2(.5,.35))*vec2(2.4,1.));u+=normalize(u-.5+1e-4)*sin(d*46.-T*11.)*.012*sin(3.1416*m);}
+      vec3 a=at(A,u,z),b=at(B,u,zb);float k=smoothstep(0.,1.,m);vec3 c;vec2 f=(u-vec2(.5,.52))*vec2(2.4,1.);float r=length(f);
+      if(turn<.5)c=mix(a,b,k);
+      else if(turn<1.5){float w=smoothstep(m*2.6-.5,m*2.6-.9,r);c=mix(a,b,w);float e=exp(-pow((r-(m*2.6-.7))*5.,2.))*sin(3.1416*m);c+=vec3(1.,.78,.36)*(e*.9+exp(-r*3.2)*sin(3.1416*min(1.,m*1.7))*.9);}
+      else if(turn<2.5){float d=m<.5?1.-smoothstep(.1,.5,m)*(.55+r*.6):smoothstep(.55,1.,m);c=(m<.5?a:b)*clamp(d,0.,1.)+vec3(.5,.04,.02)*exp(-pow((m-.5)*9.,2.))*(.25+.5*exp(-r*2.5));}
+      else if(turn<3.5){float l=max(exp(-pow((m-.18)*26.,2.)),max(exp(-pow((m-.3)*34.,2.))*.7,exp(-m*2.)*step(.34,m)*1.4));c=mix(a,b,step(.3,m))+vec3(.8,.9,1.)*l;}
+      else c=mix(a,b,smoothstep(.35,.75,m));
+      z=mix(z,zb,step(.5,m));float warm=clamp((c.r-c.b)*1.7,0.,1.)*clamp(c.r*1.3,0.,1.);c*=1.+warm*(.10*(n(vec2(T*3.1,1.))-.5)+.07*(n(vec2(T*8.,5.))-.5))*still;
+      if(air>.5&&air<1.5)for(int i=0;i<9;i++){float q=float(i),sp=.05+.035*h(vec2(q,2.)),ph=h(vec2(q,7.))+T*sp;vec2 c0=vec2(fract(h(vec2(q,floor(ph)))+.14*sin(T*.9+q)),1.1-fract(ph)*1.25);vec2 d=(u-c0)*vec2(2.4,1.);float an=T*(1.+q*.13)+q;d=mat2(cos(an),-sin(an),sin(an),cos(an))*d;float sz=.011+.008*h(vec2(q,4.));float e=smoothstep(1.,.75,length(d/vec2(sz*1.5,sz*(.35+.3*sin(T*1.7+q)))));c=mix(c,mix(vec3(.62,.25,.07),vec3(.86,.55,.15),h(vec2(q,9.)))*(.55+.6*c.g+.25),e*.92*still);}
+      if(air>1.5&&air<2.5)for(int i=0;i<14;i++){float q=float(i);vec2 c0=vec2(fract(h(vec2(q,1.))+.03*sin(T*.31+q*2.)+T*.004),.18+.72*fract(h(vec2(q,3.))+.05*sin(T*.23+q)));float d=length((u-c0)*vec2(2.4,1.));float p=max(0.,sin(T*(.6+h(vec2(q,5.)))+q*4.));c+=vec3(1.,.82,.42)*(exp(-d*d*9000.)*1.2+exp(-d*130.)*.55)*p*still;}
+      if(air>2.5&&air<3.5){float g=fbm(vec2(u.x*3.2-T*.045,u.y*5.+T*.02))*smoothstep(.95,.1,u.y);c=mix(c,vec3(.62,.68,.76)*(.35+.65*dot(c,vec3(.33))+.12),g*(1.-z*.75)*.62*still);}
+      if(air>3.5){float w=0.;for(int i=0;i<3;i++){float q=float(i)+1.;vec2 p=vec2(u.x*2.4*q*13.+u.y*q*2.,u.y*q*1.6+T*(3.2+q*.7));vec2 id=floor(vec2(p.x,p.y));w+=step(.93,h(id))*smoothstep(.5,.0,abs(fract(p.x)-.5)*3.)*smoothstep(.0,.35,fract(p.y))*smoothstep(1.,.6,fract(p.y))/q;}c+=vec3(.62,.72,.85)*w*.34*still;c*=1.+2.2*step(.992,n(vec2(floor(T*9.)*.37,3.)))*still;}
+      c*=1.-.5*pow(length((v-.5)*vec2(1.1,1.25)),3.)*2.2-tense*.55*pow(r,1.4);gl_FragColor=vec4(c,1.);}`;
+  const pics = {}, box = document.createElement('div'); box.className = 'ev-art'; box.setAttribute('aria-hidden', 'true');
+  let gl = null, loc = {}, run = null, now = null, tense = 0, aim = [0, 0], eye = [0, 0];
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || S.anim === 'off';
+  const file = (id, state) => `events/${id}${state ? '-' + state : ''}.webp`, has = id => !!ENDS[id];
+  const load = (id, state = '') => pics[id + state] ||= new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = file(id, state); });
+  const ending = (id, i, mood) => { const m = mood === 'bad' ? 'b' : 'g', list = ENDS[id] || []; return list.find(s => s === i + m) || list.find(s => s === m) || ''; };
+  function setup() {
+    const cv = document.createElement('canvas'); cv.width = 960; cv.height = 400; box.replaceChildren(cv);
+    gl = cv.getContext('webgl', { antialias: false, alpha: false }); if (!gl) return;
+    const pr = gl.createProgram(); for (const [t, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(pr, s); }
+    gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.warn('[event art]', gl.getProgramInfoLog(pr)); gl = null; return; }
+    gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'p'); gl.vertexAttribPointer(gl.getAttribLocation(pr, 'p'), 2, gl.FLOAT, false, 0, 0);
+    for (const k of ['A', 'B', 'T', 'mixv', 'turn', 'air', 'tense', 'still', 'look']) loc[k] = gl.getUniformLocation(pr, k);
+    for (const i of [0, 1]) {  gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const k of ['WRAP_S', 'WRAP_T']) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], gl.CLAMP_TO_EDGE); for (const k of ['MIN_FILTER', 'MAG_FILTER']) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], gl.LINEAR); }
+    gl.uniform1i(loc.A, 0); gl.uniform1i(loc.B, 1);
+    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; if (now) still(now.b); });
+  }
+  const still = im => { if (im) box.replaceChildren(Object.assign(document.createElement('div'), { className: 'ev-flat', style: `background-image:url(${im.src})` })); };   // no WebGL: the picture alone
+  const paint = (i, im) => { gl.activeTexture(gl.TEXTURE0 + i); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); };
+  function frame(t) {
+    if (!box.isConnected || !gl || !now) { run = null; return; }
+    const quiet = calm(), m = now.t0 ? Math.min(1, (t - now.t0) / now.ms) : 1; if (now.t0 === 0) now.t0 = t;
+    eye = eye.map((e, i) => e + (aim[i] - e) * .06); tense += ((now.tense ? 1 : 0) - tense) * .07;
+    gl.uniform1f(loc.T, t / 1000 % 1000); gl.uniform1f(loc.mixv, m); gl.uniform1f(loc.turn, TURN.indexOf(now.turn)); gl.uniform1f(loc.air, AIR.indexOf(MOOD[now.id])); gl.uniform1f(loc.tense, quiet ? 0 : tense); gl.uniform1f(loc.still, quiet ? 0 : 1);
+    gl.uniform2f(loc.look, quiet ? 0 : .013 * Math.sin(t / 3100) + eye[0] * .02, quiet ? 0 : .007 * Math.sin(t / 4300 + 1) + eye[1] * .014);
+    gl.drawArrays(gl.TRIANGLES, 0, 3); if (m === 1 && now.done) { now.done(); now.done = null; }
+    run = requestAnimationFrame(frame);
+  }
+  addEventListener('pointermove', e => { aim = [e.clientX / innerWidth - .5, .5 - e.clientY / innerHeight]; }, { passive: true });
+  // puts the scene into a card. A card that follows another one of the same event keeps what is on show
+  async function mount(host, id, state = '') {
+    host.replaceChildren(box); if (now && now.id === id && now.state === state) { run ||= requestAnimationFrame(frame); return; }
+    box.classList.remove('in'); const im = await load(id, state); if (!im || box.parentNode !== host) return;
+    if (!gl) setup();
+    now = { id, state, b: im, t0: 1, ms: 1, turn: 'fade', tense: false }; if (gl) { paint(0, im); paint(1, im); run ||= requestAnimationFrame(frame); } else still(im);
+    box.classList.add('in'); (ENDS[id] || []).forEach(s => load(id, s));
+  }
+  const hold = on => { if (now) now.tense = on; };
+  // the scene becomes another one; resolves when it has, or at once on a click
+  async function turn(state, how = 'fade', ms = 1250) {
+    if (!now || now.state === state) return; const im = await load(now.id, state); if (!im) return;
+    if (calm()) ms = 200; if (!gl) { now = { ...now, state, b: im }; still(im); return; }
+    paint(0, now.b); paint(1, im);
+    return new Promise(res => { const end = () => { removeEventListener('pointerdown', quick, true); res(); }, quick = () => { if (now) now.ms = 1; }; now = { ...now, state, b: im, t0: 0, ms, turn: how, tense: false, done: end }; setTimeout(() => addEventListener('pointerdown', quick, true), 300); setTimeout(end, ms + 600); run ||= requestAnimationFrame(frame); });
+  }
+  const WAYS = { fountain: 'ripple', storm: 'flash' }, way = (id, mood) => WAYS[id] || (mood === 'bad' ? 'dark' : 'burst');
+  const leave = () => { now = null; box.remove(); };
+  return { has, load, mount, hold, turn, ending, way, leave, state: () => now && now.id + now.state };
+})();
+
 // a card in the middle of the screen with a story and choices (events, rest, the merchant)
 function advModal(o) {
   let ov = $('#advEvOv'); if (!ov) { ov = document.createElement('div'); ov.className = 'overlay'; ov.id = 'advEvOv'; document.body.appendChild(ov); }
   return new Promise(res => {
-    ov.innerHTML = `<div class="adv-ev ${o.cls || ''}"><div class="ev-ic">${EMB(o.icon || 'question', 'emb big')}</div><div class="ev-kicker">${o.kicker || ''}</div><h3>${o.title}</h3><p>${o.text}</p>${o.body || ''}
+    // art: the event's picture on top, [event, ending]. The card then stays open after a choice, so the picture can answer it (advClose ends it)
+    const again = o.art && ov.classList.contains('on');
+    ov.innerHTML = `<div class="adv-ev ${o.cls || ''}${o.art ? ' art' : ''}${again ? ' again' : ''}">${o.art ? '<div class="ev-pic"></div>' : ''}<div class="ev-ic">${EMB(o.icon || 'question', 'emb big')}</div><div class="ev-kicker">${o.kicker || ''}</div><h3>${o.title}</h3><p>${o.text}</p>${o.body || ''}
       <div class="ev-choices">${o.choices.map((c, i) => `<button class="ev-c${c.primary ? ' primary' : ''}${c.cls ? ' ' + c.cls : ''}" data-i="${i}" ${c.disabled ? 'disabled' : ''}><b>${c.label}</b>${c.sub ? `<small>${c.sub}</small>` : ''}</button>`).join('')}</div></div>`;
+    if (o.art) EvArt.mount(ov.querySelector('.ev-pic'), ...o.art);
     ov.classList.add('on'); if (o.sound !== null) Sound.play(o.sound || 'notify');
     ov.style.pointerEvents = 'none'; setTimeout(() => { ov.style.pointerEvents = ''; }, 260);   // the second half of a double click is not a choice
     if (o.onBody) o.onBody(ov);
-    ov.querySelectorAll('.ev-c').forEach(b => b.onclick = () => { ov.classList.remove('on'); res(+b.dataset.i); });
+    ov.querySelectorAll('.ev-c').forEach(b => b.onclick = () => { if (o.art && !o.last) { b.classList.add('picked'); ov.querySelector('.adv-ev').classList.add('held'); ov.querySelectorAll('.ev-c').forEach(x => { x.disabled = x !== b; }); b.onclick = null; } else advClose(); res(+b.dataset.i); });
   });
 }
+function advClose() { $('#advEvOv')?.classList.remove('on'); EvArt.leave(); }
 const PIECE_WORTH = { P: 1, N: 3, B: 3, R: 5, Q: 9 };
 const advPieceName = t => PIECE_NAME[ADV_TYPE[t]];
 // your best (or least) piece, as an index into the roster; -1 when you have none that fits
@@ -9407,38 +9759,54 @@ function advChanges(a, b) {
 }
 // a held breath before a roll of the dice
 function advSuspense(icon, says = 'Fate decides') {
-  const ov = $('#advEvOv'); ov.innerHTML = `<div class="adv-ev luck${icon === 'chest' ? ' shake' : ''}"><div class="ev-ic">${EMB(icon, 'emb big')}</div><div class="ev-kicker">${says}</div></div>`; ov.classList.add('on');
+  const ov = $('#advEvOv'); ov.innerHTML = `<div class="adv-ev luck"><div class="ev-ic">${EMB(icon, 'emb big')}</div><div class="ev-kicker">${says}</div></div>`; ov.classList.add('on');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches; if (!still) guard('suspense', () => Sound.play('luck'));   // the dice stop as the card turns
   return new Promise(res => setTimeout(() => { ov.classList.remove('on'); res(); }, still ? 300 : 1350));
 }
-async function advOutcome([icon, title, text, mood = 'good'], tags) {
+async function advOutcome([icon, title, text, mood = 'good'], tags, art) {
   App.buzz(mood === 'bad' ? 60 : 24);
-  await advModal({ sound: mood === 'bad' ? 'bad' : 'good', icon, cls: 'outcome ' + mood, title, text, body: tags ? `<div class="chgs">${tags}</div>` : '', choices: [{ label: 'Continue', primary: true }] });
+  await advModal({ art, last: true, sound: mood === 'bad' ? 'bad' : 'good', icon, cls: 'outcome ' + mood, title, text, body: tags ? `<div class="chgs">${tags}</div>` : '', choices: [{ label: 'Continue', primary: true }] });
+}
+// the picture of an event answers your choice: a held breath if there is luck in it, then the scene changes
+const advBreath = ms => new Promise(res => setTimeout(res, matchMedia('(prefers-reduced-motion: reduce)').matches ? 200 : ms));
+async function advAnswer(id, i, mood, luck) {
+  const end = EvArt.ending(id, i, mood);
+  if (luck) { EvArt.hold(true); guard('suspense', () => Sound.play('luck')); await advBreath(1250); } else await advBreath(180);
+  await EvArt.turn(end, EvArt.way(id, mood)); return [id, end];
+}
+// a chest opens: the lid lifts, and the light comes out
+async function advChestOpens(title) {
+  const ov = $('#advEvOv') || (advModal({ choices: [], title: '', text: '', sound: null }), $('#advEvOv'));
+  ov.innerHTML = `<div class="adv-ev art bare"><div class="ev-pic"></div><div class="ev-kicker">${title}</div></div>`; ov.classList.add('on');
+  await EvArt.mount(ov.querySelector('.ev-pic'), 'chest'); EvArt.hold(true); guard('suspense', () => Sound.play('luck')); await advBreath(1250);
+  await EvArt.turn('open1', 'fade', 260); await EvArt.turn('open', 'burst', 1100); await advBreath(350); advClose();
 }
 async function advEvent() {
   if (ADV.hustle) { Hustle.play(); return 'match'; }
   if (ADV.evDone === advSpot()) return;   // the page was closed on the result card: it has already happened
-  if (ADV.chalk) { const { before } = ADV.chalk; return advEventOver(await Chalk.run(), before); }   // the page was closed in front of the board
+  if (ADV.chalk) { const { before } = ADV.chalk; const r = await Chalk.run(); return advEventOver(r, before, r && ['chalk', EvArt.ending('chalk', 0, r[3])]); }   // the page was closed in front of the board
   const ev = advSeeded('ev' + advSpot(), () => { const seen = ADV.evSeen || (ADV.evSeen = []), ok = EVENTS.filter(e => !e.fits || e.fits()), fresh = ok.filter(e => !seen.includes(e.id)), e = pick1(fresh.length ? fresh : ok.filter(e => e.id !== ADV.lastEv)); ADV.lastEv = e.id; seen.push(e.id); if (e.pre) e.pre(); return e; });
-  const ch = ev.choices(), i = await advModal({ sound: 'ev-' + ev.id, icon: ev.icon, kicker: `${ACTS[ADV.act].name} · event`, title: ev.title, text: ev.text, choices: ch, body: ev.body ? ev.body() : '', onBody: ev.onBody });
-  const before = advSnap(); if (ch[i].luck) await advSuspense(ev.icon);
-  let r = advSeeded('luck' + advSpot() + i, ch[i].go); if (r === 'match') return r;
-  if (r === 'chalk') { saveAdv(); r = await Chalk.run(); }
-  await advEventOver(r, before);
+  const ch = ev.choices(), art = EvArt.has(ev.id), i = await advModal({ art: art ? [ev.id] : null, sound: 'ev-' + ev.id, icon: ev.icon, kicker: `${ACTS[ADV.act].name} · event`, title: ev.title, text: ev.text, choices: ch, body: ev.body ? ev.body() : '', onBody: ev.onBody });
+  const before = advSnap(); let r = advSeeded('luck' + advSpot() + i, ch[i].go);
+  if (r === 'match') { advClose(); return r; }
+  if (r === 'chalk') { advClose(); saveAdv(); r = await Chalk.run(); return advEventOver(r, before, r && ['chalk', EvArt.ending('chalk', i, r[3])]); }
+  let shown = null; if (r && art) shown = await advAnswer(ev.id, i, r[3], ch[i].luck); else { advClose(); if (ch[i].luck) await advSuspense(ev.icon); }
+  await advEventOver(r, before, shown);
 }
-async function advEventOver(r, before) {
+async function advEventOver(r, before, art) {
   const tags = advChanges(before, advSnap()); ADV.evDone = advSpot();
   if (ADV.econ.includes('interest')) { const g = Math.min(30, Math.floor(ADV.gold / 5)); if (g) { addGold(g); toast(`Savings Jar: +${g} gold interest`, 1600); } }
   saveAdv();
-  if (r) await advOutcome(r, tags);
+  if (r) await advOutcome(r, tags, art);
 }
 // what earlier events promised and is due now: a grown pawn, an opened chest, a copy that has left
 async function advDue() {
   const grown = ADV.roster.findIndex(r => r.grow === 0), before = advSnap();
-  if (grown >= 0) { delete ADV.roster[grown].grow; if (advCount('N') < ADV_CAP.N) { advTurnInto(grown, 'N'); saveAdv(); await advOutcome(['knight', 'All grown up', 'Three battles ago it could barely see over the grass. Look at it now.', 'good'], advChanges(before, advSnap())); } }
-  if (ADV.left) { const t = ADV.left; ADV.left = null; saveAdv(); await advOutcome(['eye', 'The mirror takes it back', `Your second ${t} is gone. There is only a cold patch in the grass where it stood.`, 'bad']); }
+  if (grown >= 0) { delete ADV.roster[grown].grow; if (advCount('N') < ADV_CAP.N) { advTurnInto(grown, 'N'); saveAdv(); await advOutcome(['knight', 'All grown up', 'Three battles ago it could barely see over the grass. Look at it now.', 'good'], advChanges(before, advSnap()), ['coach', '0g']); } }
+  if (ADV.left) { const t = ADV.left; ADV.left = null; saveAdv(); await advOutcome(['eye', 'The mirror takes it back', `Your second ${t} is gone. There is only a cold patch in the grass where it stood.`, 'bad'], '', ['mirror']); }
   if (ADV.chest === 0) {
     const opts = advSeeded('chest' + advSpot(), () => shuffle(advNewPowers(['legendary'])).slice(0, 2));
+    await advChestOpens('The locked chest');
     if (opts.length) ADV.powers.push(opts[await advGearChoice(opts.map(k => 'p:' + k), { icon: 'chest', kicker: 'The locked chest', title: 'The lock gives way', text: 'Three wins, and it opens by itself. Take one Legendary power.' })]); else addGold(100);
     ADV.chest = null; saveAdv();
   }
@@ -9447,10 +9815,10 @@ async function advDue() {
 async function advDebt() {
   if (ADV.kind !== 1 || !advRoomFor('N')) return;
   const before = advSnap(); ADV.kind = 2; advAddPiece('N', 25); saveAdv();
-  await advOutcome(['knight', 'A debt repaid', 'He is waiting by the gate, armour mended. "I never forgot the bread."', 'good'], advChanges(before, advSnap()));
+  await advOutcome(['knight', 'A debt repaid', 'He is waiting by the gate, armour mended. "I never forgot the bread."', 'good'], advChanges(before, advSnap()), ['wounded', '0g']);
 }
 async function advRest() {
-  const quiet = Sound.hum('fire'), i = await advModal({ sound: null, icon: 'campfire', kicker: `${ACTS[ADV.act].name} · campfire`, title: 'A quiet bench', text: 'You find a calm spot by a campfire. Choose how to spend the evening.',
+  const quiet = Sound.hum('fire'), i = await advModal({ art: ['rest'], last: true, sound: null, icon: 'campfire', kicker: `${ACTS[ADV.act].name} · campfire`, title: 'A quiet bench', text: 'You find a calm spot by a campfire. Choose how to spend the evening.',
     choices: [{ label: 'Sharpen a pawn', sub: ADV.roster.some(r => r.t === 'P') ? 'one of your pawns becomes a bishop' : 'you have no pawn', disabled: !ADV.roster.some(r => r.t === 'P'), primary: true },
       { label: 'Drill your army', sub: '+1 piece on the board for the rest of the run' }, { label: 'Odd jobs', sub: `+${advAsc() >= 1 ? 34 : 45} gold` }] });
   quiet();
@@ -9460,6 +9828,16 @@ async function advRest() {
 }
 const PROMO = [['P', 'N', 35], ['N', 'R', 60], ['B', 'R', 60], ['R', 'Q', 110]];   // merchant training: piece → stronger piece, price
 const trainPrice = f => { const pr = PROMO.find(x => x[0] === f); return disc(pr[2] + ADV_STEP[pr[1]] * advCount(pr[1])); };
+// how many stops to the nearest merchant you can still reach: 0 = you are at one, -1 = none left in this act
+function advShopAhead() {
+  const at = advNode(); if (at && at.t === 'shop') return 0;
+  const first = ADV.map[ADV.layer]; if (!first) return -1;
+  let row = at ? [at] : first.filter((n, j) => advCanPick(j));
+  for (let r = ADV.layer, d = 1; r <= BOSS_ROW; r++, d++) { if (row.some(n => n.t === 'shop')) return d; const next = new Set(row.flatMap(n => n.next)); row = (ADV.map[r + 1] || []).filter(n => next.has(n.c)); }
+  return -1;
+}
+const advShopSign = () => { const d = advShopAhead();
+  return d === 0 ? ['open', 'The merchant is open', 'Press Enter to see what is for sale'] : d < 0 ? ['', 'No merchant ahead', 'There is no shop left on your road in this act'] : ['', 'The merchant is not here', `Nothing is for sale in camp. ${d === 1 ? 'One of the next stops is a shop' : `The nearest shop is ${d} stops ahead`}`]; };
 async function advShop() {
   const here = advSpot(), stock = ADV.stall && ADV.stall.at === here ? ADV.stall.stock : advSeeded('shop' + here, () => ['P', 'N', 'B', 'R', 'Q'].map(k => 'k:' + k).concat(drawWeighted(Object.keys(ADV_COST).filter(k => !ADV.powers.includes(k)), 3, k => RARITY[rarityOf(k)].w).map(k => 'p:' + k))
     .concat(drawWeighted(Object.keys(ECON).filter(k => !ADV.econ.includes(k)), 1, () => 1).map(k => 'e:' + k), shuffle(Object.keys(ITEMS)).slice(0, 2).map(k => 'i:' + k)));
@@ -9553,8 +9931,9 @@ function advShowMap() {
       <div class="map-btns"><button type="button" id="mapMenu">Menu</button><button type="button" class="primary" id="mapArmy">${ADV.next !== null && advNode() ? 'To your army ›' : 'View your army'}</button></div></div></div>`;
     MapArt.show(ov.querySelector('.map-land'), view.L).catch(e => console.error('[map]', e));
     if (intro) { ADV.newAct = false; saveAdv(); ov.querySelector('.map-wrap').classList.add('newact'); }
-    const sc = ov.querySelector('.map-scroll'), cur = ov.querySelector('.mnode.can, .mnode.chosen');
-    if (sc && cur) requestAnimationFrame(() => { const r = cur.getBoundingClientRect(), sr = sc.getBoundingClientRect(); sc.scrollTop += r.top - sr.top - sr.height / 2; });
+    // you stand low in the picture, with the road ahead above you
+    const sc = ov.querySelector('.map-scroll'), cur = ov.querySelector('.walker') || ov.querySelector('.mnode.chosen');
+    if (sc && cur) requestAnimationFrame(() => { const r = cur.getBoundingClientRect(), sr = sc.getBoundingClientRect(); sc.scrollTop += r.bottom - sr.top - sr.height * 0.9; });
   };
   if (!ov.classList.contains('on')) { guard('map sound', () => Sound.play('paper')); }
   paint(); ov.classList.add('on');
@@ -9575,7 +9954,7 @@ async function advDraft(opts, modal, choices = []) {
   const best = draftBest(opts), gift = k => best - ADV_PRICE[k];
   const i = await advModal({ icon: 'knight', ...modal,
     body: `<div class="draft">${opts.map((k, j) => `<button class="dpc" data-d="${j}"><img src="${pieceUrl((WHITE << 3) + ADV_TYPE[k])}" alt=""><b class="cap">${PIECE_NAME[ADV_TYPE[k]]}</b><span class="gift">${gift(k) ? `<svg><use href="#i-coin"/></svg>+${gift(k)} gold` : 'no extra gold'}</span></button>`).join('')}</div>`,
-    onBody: ov => ov.querySelectorAll('.dpc').forEach(b => b.onclick = () => ov.querySelector(`.ev-c[data-i="${b.dataset.d}"]`).click()),
+    onBody: ov => ov.querySelectorAll('.dpc').forEach(b => b.onclick = () => advTake(ov, b)),
     choices: opts.map(k => ({ label: `Take the ${PIECE_NAME[ADV_TYPE[k]]}`, cls: 'hide' })).concat(choices) });
   if (i < opts.length && gift(opts[i])) addGold(gift(opts[i]));
   return i;
@@ -9593,8 +9972,17 @@ async function advPickPiece(title, text) {
 const advGearChoice = (opts, modal, choices = []) => advModal({ icon: 'chest', cls: 'wide', ...modal,
     body: `<div class="ev-shop">${opts.map((o, j) => { const [t, k] = o.split(':'), it = t === 'p' ? POWERS[k] : ECON[k];
       return `<button class="ev-item${t === 'p' ? rarCls(k) : ''}" data-d="${j}" style="--pc:${it.color || '#d9a441'}"><span class="pic">${t === 'p' ? `<svg><use href="#${it.icon}"/></svg>` : EMB(it.ic)}</span><span class="ot"><b>${it.name}</b><small>${t === 'p' ? rarTag(k) + typeLabel(k) : 'relic · always on'}</small><em>${it.desc}</em></span><span class="price">free</span></button>`; }).join('')}</div>`,
-    onBody: ov => ov.querySelectorAll('.ev-item').forEach(b => b.onclick = () => ov.querySelector(`.ev-c[data-i="${b.dataset.d}"]`).click()),
+    onBody: ov => ov.querySelectorAll('.ev-item').forEach(b => b.onclick = () => advTake(ov, b)),
     choices: opts.map(() => ({ label: 'take', cls: 'hide' })).concat(choices) });
+// one card of a few is taken: it lifts and drops into your bag, and the others fall to ash
+function advTake(ov, b) {
+  const go = () => ov.querySelector(`.ev-c[data-i="${b.dataset.d}"]`).click(); if (matchMedia('(prefers-reduced-motion: reduce)').matches || S.anim === 'off') { go(); return; }
+  ov.style.pointerEvents = 'none'; Sound.play('flick');
+  for (const x of ov.querySelectorAll('[data-d]')) if (x !== b) {
+    x.classList.add('ash'); for (let i = 0; i < 14; i++) { const f = document.createElement('i'); f.style.cssText = `left:${Math.random() * 100}%;top:${20 + Math.random() * 75}%;--x:${Math.random() * 60 - 20}px;animation-delay:${Math.random() * 260}ms`; x.append(f); } }
+  b.classList.add('taken'); b.animate([{ transform: 'none' }, { transform: 'translateY(-16px) scale(1.06)', offset: .42, opacity: 1, easing: 'cubic-bezier(.6,0,.9,.4)' }, { transform: `translateY(${Math.round(ov.querySelector('.adv-ev').getBoundingClientRect().bottom - b.getBoundingClientRect().top)}px) scale(.12) rotate(14deg)`, opacity: .6 }], { duration: 760, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'forwards' });
+  setTimeout(go, 780);
+}
 async function advPickGear(title, text, relics) {
   const [pw, rl] = advSeeded('gear' + advSpot() + title, () => [drawWeighted(Object.keys(ADV_COST).filter(k => !ADV.powers.includes(k)), (relics ? 2 : 3) + (ADV.econ.includes('clover') ? 1 : 0), k => RARITY[rarityOf(k)].w + (relics ? 3 : 0)).map(k => 'p:' + k),
     relics ? drawWeighted(Object.keys(ECON).filter(k => !ADV.econ.includes(k)), 1, () => 1).map(k => 'e:' + k) : []]);
@@ -9604,11 +9992,11 @@ async function advPickGear(title, text, relics) {
   saveAdv();
 }
 async function advTreasure() {
-  const i = await advModal({ icon: 'chest', kicker: `${ACTS[ADV.act].name} · treasure`, title: 'A chest under the bench', text: 'Someone left a chest behind. Open it for a power or relic, or take the coins inside.',
+  const i = await advModal({ art: ['chest'], icon: 'chest', kicker: `${ACTS[ADV.act].name} · treasure`, title: 'A chest under the bench', text: 'Someone left a chest behind. Open it for a power or relic, or take the coins inside.',
     choices: [{ label: 'Open it', sub: 'choose a power or relic', primary: true }, { label: 'Take the coins', sub: `+${40 + ADV.act * 15} gold` }] });
-  if (i === 0) await advSuspense('chest', 'The lock gives way');
+  if (i === 0) await advChestOpens('The lock gives way');
   if (i === 0) await advPickGear('What\'s inside?', 'Take one. Relics work all the time; powers are buttons under the board in battle.', true);
-  else { addGold(40 + ADV.act * 15); Sound.play('ready'); saveAdv(); }
+  else { advClose(); addGold(40 + ADV.act * 15); Sound.play('ready'); saveAdv(); }
 }
 // rewards waiting after a battle; shown when you come back to the camp
 async function advSpoils() {
@@ -9667,7 +10055,7 @@ let ADV = ADV_NEW();
 ADV.fx = ADV.fx || {}; ADV.items = ADV.items || [];
 const saveAdv = () => writeSaved('chess2.adventure', ADV);
 const advStage = () => { if (ADV.hustle) return { ...ADV_STAGES[0], id: ADV.hustle.foe || 'sal', army: '', rating: ADV.hustle.rating }; const i = advTier(), c = CHARS[ADV.foe], n = advNode(), up = !n ? 0 : n.t === 'boss' ? BOSS_SKILL[ADV.act] : n.t === 'elite' ? ELITE_SKILL[ADV.act] + (advAsc() >= 5 ? 120 : 0) : 0;
-  return { ...ADV_STAGES[i], id: ADV.foe || 'mo', army: ADV.foeArmy || '', rating: Math.max(300, Math.min(n && n.t === 'boss' ? 3000 : c && c.rating !== 'max' ? c.rating : 2000, ADV_PLAY[i] + up) + (advAsc() >= 5 ? 320 : advAsc() >= 4 ? 80 : 0) - (ADV.fx.bribe ? 150 : 0) - (ADV.fx.calm ? 100 : 0) + (ADV.fx.dare ? 100 : 0) - (n && n.t === 'boss' && BOSS_EASE[ADV.foe] || 0)) }; };
+  return { ...ADV_STAGES[i], id: ADV.foe || 'mo', army: ADV.foeArmy || '', rating: Math.max(300, Math.min(n && n.t === 'boss' ? 3000 : c && c.rating !== 'max' ? c.rating : 2000, ADV_PLAY[i] + up) + (advAsc() >= 5 ? 320 : advAsc() >= 4 ? 80 : 0) - (ADV.fx.bribe ? 150 : 0) - (ADV.fx.calm ? 100 : 0) + (ADV.fx.dare ? 100 : 0) - (n && n.t === 'boss' && BOSS_EASE[ADV.foe] || 0) - (ADV.foeForm && ADV.foeForm.k !== 'line' ? FORM_EASE[ADV.act] : 0)) }; };
 const advBotPowers = () => advFoePowers();
 const pieceVal = t => ({ P: 1, N: 3, B: 3, R: 5, Q: 9 })[t];
 const armyVal = list => list.reduce((a, t) => a + pieceVal(t), 0);
@@ -9702,13 +10090,42 @@ function advAutoPlace() {
   for (const i of go.filter(i => ADV.roster[i].t === 'P').concat(go.filter(i => ADV.roster[i].t !== 'P'))) {   // ...but pawns take their squares first
     const q = freeSquareFor(ADV.roster[i].t, taken); if (q >= 0) { ADV.roster[i].sq = q; taken.add(q); } }
 }
-// the enemy's formation for a stage (black, mirrored onto ranks 7–8)
+// How an enemy army stands. Squares are [file, steps forward from their back rank]; each list is filled from the front, and what does not fit goes to the nearest free square.
+// king: the files he may hide on. like: the styles that favour it. tough: a little harder to beat than the plain line, so it comes up half as often.
+const FORMATIONS = {
+  line: { king: [1, 2, 3, 4, 5, 6], P: [[3, 1], [4, 1], [2, 1], [5, 1], [1, 1], [6, 1], [0, 1], [7, 1]], N: [[1, 0], [6, 0]], B: [[2, 0], [5, 0]], R: [[0, 0], [7, 0]], Q: [[3, 0]], like: ['balanced', 'simplifier'] },
+  wall: { king: [3, 4, 5], P: [[3, 2], [4, 2], [2, 2], [5, 2], [1, 1], [6, 1], [0, 1], [7, 1]], N: [[2, 1], [5, 1]], B: [[3, 1], [4, 1]], R: [[2, 0], [5, 0], [1, 0]], Q: [[3, 0], [4, 0]], like: ['fortress', 'pawnstorm'] },
+  wedge: { king: [1, 2, 5, 6], P: [[3, 3], [2, 2], [4, 2], [1, 1], [5, 1], [6, 1], [0, 1], [7, 1]], N: [[3, 2], [5, 2]], B: [[2, 1], [4, 1]], R: [[3, 0], [0, 0]], Q: [[3, 1]], like: ['pawnstorm', 'attacker', 'gambiteer'] },
+  flank: { king: [1, 2], P: [[2, 2], [1, 2], [3, 2], [0, 1], [4, 1], [5, 1], [6, 1], [7, 1]], N: [[2, 1], [0, 0]], B: [[3, 1], [1, 1]], R: [[3, 0], [4, 0], [0, 0]], Q: [[3, 0], [4, 0]], like: ['attacker', 'trickster'] },
+  castled: { king: [6], P: [[6, 1], [5, 1], [7, 1], [3, 2], [2, 1], [1, 1], [4, 1], [0, 1]], N: [[5, 2], [2, 2], [3, 1]], B: [[3, 1], [4, 2], [1, 1]], R: [[5, 0], [0, 0], [4, 0]], Q: [[3, 0]], like: ['balanced', 'positional', 'fortress'] },
+  open: { king: [1, 6], P: [[1, 1], [6, 1], [0, 1], [7, 1], [2, 1], [5, 1], [3, 1], [4, 1]], N: [[2, 2], [5, 2]], B: [[3, 1], [4, 1]], R: [[3, 0], [4, 0]], Q: [[3, 0], [4, 0], [2, 0]], like: ['gambiteer', 'queenlover', 'simplifier'] },
+  outposts: { tough: 1, king: [3, 4], P: [[1, 2], [3, 2], [5, 2], [2, 1], [4, 1], [6, 1], [0, 1], [7, 1]], N: [[2, 2], [4, 2], [6, 2]], B: [[1, 1], [5, 1]], R: [[1, 0], [6, 0]], Q: [[3, 1]], like: ['knight', 'trickster'] },
+  nests: { tough: 1, king: [2, 3, 4, 5], P: [[1, 2], [6, 2], [3, 1], [4, 1], [0, 1], [7, 1], [2, 1], [5, 1]], N: [[2, 0], [5, 0], [3, 2]], B: [[1, 1], [6, 1]], R: [[3, 0], [4, 0], [0, 0]], Q: [[3, 0], [4, 0]], like: ['positional', 'balanced'] },
+  ring: { tough: 1, king: [4], P: [[4, 2], [3, 2], [5, 2], [2, 1], [6, 1], [1, 1], [7, 1], [0, 1]], N: [[3, 1], [5, 1]], B: [[4, 1], [2, 0], [6, 0]], R: [[3, 0], [5, 0]], Q: [[4, 1], [3, 0], [5, 0]], like: ['fortress', 'queenlover'] },
+};
+// what a formation is worth to them, in rating points (measured in thousands of battles): taken off again, so a fight is as hard as it was with the plain line
+const FORM_EASE = [0, 28, 12];
+// a formation this opponent would choose: one they like comes up more often, and never one of the last three you met
+function advPickForm(style) {
+  const seen = (ADV.forms || []).slice(-3), all = Object.keys(FORMATIONS).filter(k => !seen.includes(k)), k = pick1(all.flatMap(k => Array((FORMATIONS[k].like.includes(style) ? 3 : 1) * (FORMATIONS[k].tough ? 1 : 2)).fill(k)));
+  return { k, flip: Math.random() < 0.5, king: pick1(FORMATIONS[k].king) };
+}
+// their army on the board (Black's half). A run saved before 7.2 has no formation yet: it keeps the plain line
 function foeFormation(st) {
-  const b = new Array(64).fill(0), taken = new Set();
-  const kf = ADV.foeKing ?? 4; b[56 + kf] = (BLACK << 3) + K; taken.add(kf);   // their king hides on a random back-rank square
-  const army = st.army.split('').sort((x, y) => 'PQRBN'.indexOf(x) - 'PQRBN'.indexOf(y));   // pawns first, so their rooks sit behind them too
-  for (const t of army) { const q = freeSquareFor(t, taken); if (q < 0) continue; taken.add(q); b[(7 - (q >> 3)) * 8 + (q & 7)] = (BLACK << 3) + ADV_TYPE[t]; }
+  const form = ADV.foeForm || { k: 'line', flip: false, king: ADV.foeKing ?? 4 }, F = FORMATIONS[form.k], b = new Array(64).fill(0), sq = ([f, d]) => (7 - d) * 8 + (form.flip ? 7 - f : f);
+  const put = (t, q) => { b[q] = (BLACK << 3) + t; }, free = list => list.map(sq).find(q => !b[q]), rows = d => [3, 4, 2, 5, 1, 6, 0, 7].map(f => [f, d]);
+  put(K, sq([form.king, 0]));
+  const army = st.army.split('').sort((x, y) => 'PQRBN'.indexOf(x) - 'PQRBN'.indexOf(y));
+  for (const t of army) { const q = free(t === 'P' ? [...F.P, ...rows(1), ...rows(2)] : [...F[t], ...rows(0), ...rows(1), ...rows(2)]); if (q !== undefined) put(ADV_TYPE[t], q); }
   return b;
+}
+// an army, where it stands and where its king hides: tried again while it would give something away on the first move, or open with a check
+function advMarshal(seed) {
+  for (let k = 0; k < 14; k++) {
+    advSeeded(seed + k, () => { ADV.foeArmy = advMakeFoeArmy(); ADV.foeForm = advPickForm(CHARS[ADV.foe].style); });
+    if (!advFreeCapture()) break;
+  }
+  ADV.forms = [...(ADV.forms || []), ADV.foeForm.k].slice(-3);
 }
 
 function boardFen(b, turn) {
@@ -9796,6 +10213,7 @@ function renderCamp() {
   for (const x of ADV.roster) if (x.grow || x.tmp) gear.push(`<span class="pchip" style="--pc:#8d7bb8">${EMB(x.grow ? 'pawn' : 'eye')} ${x.grow ? `Young pawn: a knight after ${x.grow} more win${x.grow > 1 ? 's' : ''}` : `Mirrored ${advPieceName(x.t)}: leaves after this act's boss`}</span>`);
   $('#advGear').innerHTML = (gear.length ? gear.join('') : '<span class="pchip none">nothing yet</span>') +
     `<div class="items"><span class="il">Items <small>${ADV.items.length}/${ADV_ITEM_MAX} · click to use</small></span>${ADV.items.map((k, i) => `<button class="item" data-item="${i}" title="${ITEMS[k].name}: ${ITEMS[k].desc}">${EMB(ITEMS[k].ic)}<b>${ITEMS[k].name}</b></button>`).join('') || '<span class="pchip none">none: find them at the Merchant and in events</span>'}</div>`;
+  { const [cls, title, text] = advShopSign(); $('#advShopSign').className = 'shop-sign ' + cls; $('#advShopSign').innerHTML = `${sheetPic('stops', 'shop')}<div><b>${title}</b><small>${text}</small></div>`; }
   $('#advAch').innerHTML = Object.entries(ADV_ACH).map(([k, [n, d]]) => `<span class="ach${ADV.ach[k] ? ' got' : ''}" title="${d}"><svg class="emb" viewBox="0 0 512 512"><use href="#e-medal"/></svg> ${n}</span>`).join('');
   // the enemy
   const node = advNode(), target = advStage().rating, fp = advFoePowers(), np = fp.length, know = ADV.fx.spy || ADV.econ.includes('lens') || (node && node.t === 'boss');
@@ -9809,11 +10227,11 @@ function renderCamp() {
   let html = '';
   for (let r = 7; r >= 0; r--) for (let f = 0; f < 8; f++) {
     const q = r * 8 + f, light = (r + f) % 2 === 1, zone = q < 16;
-    let pc = q >= 48 ? 0 : fb[q], ri = -1;   // the enemy's half is hidden until the battle
+    let pc = q >= 32 ? 0 : fb[q], ri = -1;   // the enemy's half is hidden until the battle
     if (q === 4) pc = (WHITE << 3) + K;
     if (zone) { ri = ADV.roster.findIndex(x => x.sq === q); if (ri >= 0) pc = (WHITE << 3) + ADV_TYPE[ADV.roster[ri].t]; }
     const can = sel && zone && q !== 4 && (sel.t !== 'P' || q >= 8);
-    html += `<div class="ms ${light ? 'l' : 'd'}${q >= 48 ? ' fog' : ''}${zone ? ' zone' : ''}${ri === advSel && ri >= 0 ? ' sel' : ''}${can ? ' can' : ''}" data-q="${q}">${pc ? `<img src="${pieceUrl(pc)}" alt="">` : ''}</div>`;
+    html += `<div class="ms ${light ? 'l' : 'd'}${q >= 32 ? ' fog' : ''}${zone ? ' zone' : ''}${ri === advSel && ri >= 0 ? ' sel' : ''}${can ? ' can' : ''}" data-q="${q}">${pc ? `<img src="${pieceUrl(pc)}" alt="">` : ''}</div>`;
   }
   $('#advBoard').innerHTML = html;
   const bench = ADV.roster.map((r, i) => [r, i]).filter(([r]) => r.sq < 0);
@@ -9872,6 +10290,7 @@ $('#advGear').addEventListener('click', e => { const b = e.target.closest('[data
 // can White win a piece for nothing with the very first move?
 function advFreeCapture() {
   const pos = new E.Position(advBattleFen(), { kingCapture: true, relics: [[], []] }), V = [0, 1, 3, 3, 5, 9, 99];
+  if (pos.inCheck()) return true;
   return pos.legal().some(m => m.captured && !m.power && V[m.captured & 7] >= 3 && V[m.captured & 7] - (pos.attacked(m.to, BLACK) ? V[pos.b[m.from] & 7] : 0) >= 2);
 }
 // the battle as it stood at your last turn: closing the page is no way out of a losing game
@@ -9900,7 +10319,7 @@ const advLostAny = () => G.hist.some(h => h.mover !== G.player && (h.move.captur
 function advGo() {
   const at = advSpot() + (ADV.leafyFight ? 'L' : '') + ':' + ADV.foe;   // v5.7.2: a retry (after a Charm or Phoenix save) faces the same army
   if (!ADV.foeArmy || ADV.foeArmyAt !== at + (ADV.fx.smoke ? 'S' : '')) {
-    for (let k = 0; k < 14; k++) { advSeeded('army' + at + k, () => { ADV.foeArmy = advMakeFoeArmy(); ADV.foeKing = 1 + Math.floor(Math.random() * 6); }); if (!advFreeCapture()) break; }   // no gifts on the first move
+    advMarshal('army' + at);
     ADV.foeArmyAt = at + (ADV.fx.smoke ? 'S' : ''); } saveAdv();
   if (S.variant !== 'adventure' || S.mode !== 'bot') { S.variant = 'adventure'; S.mode = 'bot'; saveSettings(); }   // the camp always leads to an Adventure battle
   dailyRun = false;
@@ -9919,11 +10338,13 @@ function advWinText(node, wasAct, drop) {
       if (looks.length) text += ` <b class="newbest">New look: ${looks.join(' and ')} (Board tab)</b>`;
       buildMenu(); syncMenu();   // the new board and pieces can be picked straight away
     }
+    const firstCrown = asc >= ASC_MAX && !beatAll();
     if (asc > readSaved('chess2.ascBest', 0)) writeSaved('chess2.ascBest', asc);
+    if (firstCrown) { text += ' <b class="newbest"><svg class="emb" viewBox="0 0 512 512"><use href="#e-crown"/></svg> You beat the last Ascension. Yours now: the Champion\'s Board, a gold version of every totem (Board tab) and the Champion border (Profile tab)</b>'; buildLooks(); }
     return text;
   }
   if (ADV.leafyFight) return `<svg class="emb" viewBox="0 0 512 512"><use href="#e-rose"/></svg> <b>The mask is off.</b> The Groundskeeper was <b>Leafy Roseman</b> all along, and he won't go quietly. One more fight for the Deep Dark Woods.`;
-  if (node.t === 'boss') return `<svg class="emb" viewBox="0 0 512 512"><use href="#e-king"/></svg> <b>${ACTS[wasAct].name} is yours!</b> Next: <b>Act ${ADV.act + 1}, ${ACTS[ADV.act].name}</b>. ${ACTS[ADV.act].blurb}`;
+  if (node.t === 'boss') return `<svg class="emb" viewBox="0 0 512 512"><use href="#e-king"/></svg> <b>${ACTS[wasAct].name} cleared!</b> Next: <b>Act ${ADV.act + 1}, ${ACTS[ADV.act].name}</b>. ${ACTS[ADV.act].blurb}`;
   return `Victory! ${drop ? `The elite dropped an item: <b>${drop}</b>. ` : ''}Your spoils are waiting at camp.`;
 }
 function advResult(outcome) {
@@ -10547,11 +10968,12 @@ function startGame(rematch) {
   G.lastSec = [99, 99]; G.lastTick = performance.now();
   applyTheme(); buildSquares(); replaceAllPieces();
   renderAll({ instant: true }); renderEvalBar(); requestEval();
-  Music.start(gameSong());
   const sid = G.searchId;
   chatReset();
   const intro = G.mode === 'bot' && S.intro !== 'off' && !G.net && !puz && !drill ? showVs() : 0;
-  if (intro) afterVs = () => Sound.play('start'); else Sound.play('start');   // the drums open the board, so they wait until the card is gone
+  // the drums open the board, so they wait until the card is gone. A boss walks in without music: his song starts when he sits down
+  const song = gameSong(), quiet = intro && isBoss(); if (quiet) Music.pause(); else Music.start(song);
+  if (intro) afterVs = () => { Sound.play('start'); if (quiet && sid === G.searchId && !G.over) Music.start(song); }; else Sound.play('start');
   if (puz) setTimeout(() => { if (sid === G.searchId && G.puzzle) Puzzles.intro(); }, 500);
   if (G.net) toast(`Online match vs <b>${esc(CHARS.net.name)}</b>. You play ${G.player === WHITE ? 'White' : 'Black'}${G.myPowers.length ? '' : ' · no powers'}`, 3200);
   if (!puz && G.powersOn && (G.myPowers || []).some(k => !isRelic(k)) && !S.tipPowers) {   // first powers game: show how powers work, once
@@ -10709,27 +11131,37 @@ dock: () => motes(16),
 let vsTimer = null, afterVs = null;   // afterVs: what happens once the card has closed
 const vsClosed = () => { clearTimeout(vsTimer); const f = afterVs; afterVs = null; if (f) f(); };
 const isBoss = () => G.mode === 'bot' && (G.charId === 'keeper' || G.charId === 'leafy' || isGod() || (G.campaign && ['mo', 'ray'].includes(G.charId)) || (G.adventure && !!advNode() && advNode().t === 'boss'));
-// the final boss gets a cutscene instead of the plain card
+// ---------- a boss walks in ----------
+// Each entrance is a scene played to its own sound. hit: when the big blow of that sound lands (ms); the name and the shake come on it
+const ENTRANCES = {
+  'boss-rise': { hit: 1080, scene: '<i class="en-embers"></i>' },                       // he rises out of the dark
+  'boss-steel': { hit: 500, scene: '<i class="en-cut a"></i><i class="en-cut b"></i>' },   // two blades cross
+  'boss-keeper': { hit: 4550, scene: `<div class="en-lamps">${[0, 1, 2, 3].map(i => `<i style="--n:${i}"></i>`).join('')}</div><div class="en-gate"><i></i><i></i></div>` },   // the lamps go out one by one, a step for each, and the gate opens
+  'boss-leafy': { hit: 3150, scene: '<img class="en-rose" src="flora/rose0.webp" alt="">' + [0, 1, 2, 3, 4].map(i => `<img class="en-petal" style="--n:${i}" src="flora/petal${i}.webp" alt="">`).join('') },   // a rose falls
+};
+const entranceOf = () => G.charId === 'keeper' ? 'boss-keeper' : G.charId === 'leafy' ? 'boss-leafy' : (G.adventure && ADV.act === 1) || (G.campaign && G.charId === 'ray') ? 'boss-steel' : 'boss-rise';
 function showBoss() {
-  const ch = botChar(), ov = $('#vsOv'), god = isGod(), name = god ? 'THE MACHINE GOD' : ch.name.toUpperCase();
-  const line = (ch.lines.greet || [''])[Math.floor(Math.random() * ch.lines.greet.length)];
-  const powers = (G.botPowers || []).map(k => powerChip(k)).join('');
-  ov.classList.add('boss');
-  ov.innerHTML = `<div class="boss-cut"><div class="bolt-flash"></div>
-    <div class="boss-tag">${G.campaign && CAMP.stage === CAMPAIGN.length - 1 ? 'FINAL BOSS' : G.adventure && advNode() && advNode().t === 'boss' ? (ADV.act === 2 ? 'FINAL BOSS' : `BOSS · ACT ${ADV.act + 1}`) : god ? 'SECRET BOSS' : 'BOSS'}</div>
+  const ch = botChar(), ov = $('#vsOv'), god = isGod(), key = entranceOf(), { hit, scene } = ENTRANCES[key];
+  const line = one(ch.lines.greet || ['']), last = G.campaign ? CAMP.stage === CAMPAIGN.length - 1 : G.adventure && ADV.act === 2;
+  ov.classList.add('boss'); ov.dataset.entrance = key; ov.style.setProperty('--hit', hit + 'ms');
+  ov.innerHTML = `<div class="en-scene" aria-hidden="true">${scene}</div><div class="boss-cut"><div class="bolt-flash"></div>
+    <div class="boss-tag">${last ? 'FINAL BOSS' : G.adventure ? `BOSS · ACT ${ADV.act + 1}` : god ? 'SECRET BOSS' : 'BOSS'}</div>
     <div class="boss-av"><img src="${portraitUrl(ch)}" alt=""></div>
-    <div class="boss-name">${name}</div><div class="boss-title">${god ? 'Every power. No mercy.' : ch.title}</div>
-    <div class="boss-gear">${powers}</div><div class="boss-line"></div><div class="vs-tap">${matchMedia('(pointer:coarse)').matches ? 'tap' : 'click'} to face them</div></div>`;
-  ov.classList.add('on'); document.body.classList.add('shaking');
-  Sound.play('bossboom');
-  setTimeout(() => document.body.classList.remove('shaking'), 900);
-  // type the greeting out, letter by letter, in their voice
+    <div class="boss-name">${god ? 'THE MACHINE GOD' : ch.name.toUpperCase()}</div><div class="boss-title">${god ? 'Every power. No mercy.' : ch.title}</div>
+    <div class="boss-gear">${(G.botPowers || []).map(k => powerChip(k)).join('')}</div><div class="boss-line"></div><div class="vs-tap">${matchMedia('(pointer:coarse)').matches ? 'tap' : 'click'} to face them</div></div>`;
+  ov.classList.add('on');
+  const hush = Sound.cue(key), clocks = [], later = (f, ms) => clocks.push(setTimeout(f, ms));
+  later(() => { document.body.classList.add('shaking'); App.buzz(120); }, hit);
+  later(() => document.body.classList.remove('shaking'), hit + 900);
+  // the greeting is typed out, letter by letter, in their voice
   const el = ov.querySelector('.boss-line'); let i = 0;
-  setTimeout(() => { Sound.voice(VOICES[ch.id], line, 'smug'); chatAdd('them', line); const tick = setInterval(() => { el.textContent = '“' + line.slice(0, ++i) + (i >= line.length ? '”' : ''); if (i >= line.length) clearInterval(tick); }, 28); }, 1500);
-  const close = () => { ov.classList.remove('on', 'boss'); vsClosed(); };
-  ov.onclick = close; clearTimeout(vsTimer); vsTimer = setTimeout(close, 5200);
-  return 5200;
+  const type = () => { el.textContent = '“' + line.slice(0, ++i) + (i >= line.length ? '”' : ''); if (i < line.length) later(type, 28); };
+  later(() => { Sound.voice(VOICES[ch.id], line, 'smug'); chatAdd('them', line); type(); }, hit + 1500);
+  const close = () => { if (!ov.classList.contains('boss')) return; clocks.forEach(clearTimeout); document.body.classList.remove('shaking'); hush(); ov.classList.remove('on', 'boss'); vsClosed(); };
+  ov.onclick = close; clearTimeout(vsTimer); vsTimer = setTimeout(close, hit + 4900);
+  return hit + 4900;
 }
+
 function showVs() {
   if (isBoss()) return showBoss();
   const ch = botChar(), ov = $('#vsOv'), god = isGod();
@@ -10894,6 +11326,17 @@ const Profile = (() => {
   const ICONS = [
     { id: 'helm', name: 'The Knight', url: () => pic('helm') },
     { id: 'deadking', name: 'The Dead King', url: () => pic('deadking') },
+    { id: 'warhorse', name: 'War Horse', url: () => pic('warhorse') },
+    { id: 'palehorse', name: 'Pale Horse', url: () => pic('palehorse') },
+    { id: 'greathelm', name: 'Great Helm', url: () => pic('greathelm') },
+    { id: 'emblem', name: 'The First Emblem', url: () => pic('emblem') },
+    { id: 'redking', name: 'The Red Crown', url: () => pic('redking'), need: () => tro('regicide'), hint: 'Win by capturing the king' },
+    { id: 'blacksteed', name: 'Black Steed', url: () => pic('blacksteed'), need: () => TRO.wins >= 10, hint: 'Win 10 games' },
+    { id: 'ironknight', name: 'Iron Knight', url: () => pic('ironknight'), need: () => TRO.wins >= 3, hint: 'Win 3 games' },
+    { id: 'swordhelm', name: 'Crossed Swords', url: () => pic('swordhelm'), need: () => tro('pure'), hint: 'Beat a 1500+ opponent with no takebacks or hints' },
+    { id: 'greeneye', name: 'The Green Visor', url: () => pic('greeneye'), need: () => tro('god'), hint: 'Beat the Machine God' },
+    { id: 'marbleking', name: 'The King Under Stone', url: () => pic('marbleking'), need: () => actsCleared() >= 3, hint: 'Finish an Adventure run' },
+    { id: 'gildedhorse', name: 'Gilded Horse', url: () => pic('gildedhorse'), need: beatAll, hint: 'Win an Adventure run on Ascension 5' },
     { id: 'pawnc', name: 'Carved Pawn', url: () => pic('pawnc') },
     { id: 'acorn', name: 'Acorn', url: () => pic('acorn') },
     { id: 'duckw', name: 'Pond Duck', url: () => pic('duckw') },
@@ -10953,6 +11396,7 @@ const Profile = (() => {
   // an Ascension's set: its banner, plus a frame of the same material around the player's icon
   const SETS = [['Carved Oak', '#5a3518'], ['Forged Silver', '#686a78'], ['Royal Gold', '#8a6424'], ['Thorn and Rose', '#4a0f18'], ['Last Light', '#3a1866']];
   SETS.forEach(([name, col], i) => BANNERS.push({ id: 'asc' + (i + 1), name, col, sub: `Ascension ${i + 1}`, frame: `url(banners/frame${i + 1}.webp)`, need: () => ascMax() >= i + 1, hint: `Unlock Ascension ${i + 1} in Adventure` }));
+  BANNERS.push({ id: 'champion', name: 'The Champion', col: '#17120c', sub: 'Every Ascension beaten', frame: 'url(banners/frame6.webp)', need: beatAll, hint: 'Win an Adventure run on Ascension 5' });
   BANNERS.forEach(b => { b.css = art(b.id, b.col); });
   const open = it => !it.need || it.need();
   const icon = () => ICONS.find(i => i.id === PROF.icon && open(i)) || ICONS[0];
@@ -10975,7 +11419,7 @@ const Profile = (() => {
       const art = kind === 'icon' ? `<img src="${it.id === 'custom' && !PROF.custom ? '' : it.url()}" alt="" ${it.id === 'custom' && !PROF.custom ? 'hidden' : ''}>${it.id === 'custom' && !PROF.custom ? '<span class="pf-up"><svg class="emb" viewBox="0 0 512 512"><use href="#e-upgrade"/></svg></span>' : ''}` : `<span class="pf-bn${it.frame ? ' framed' : ''}" style="background:${it.css};--frame:${it.frame || 'none'}"></span>`;
       return `<button type="button" class="pf-t ${kind}${on ? '' : ' locked'}${sel ? ' on' : ''}${it.rival ? ' rival' : ''}" data-k="${kind}" data-id="${it.id}" title="${on ? it.name : 'Locked: ' + it.hint}" ${it.bg ? `style="--rb:${it.bg}"` : ''}>
         ${art}${on ? '' : '<i class="pf-lock"><svg class="emb" viewBox="0 0 512 512"><use href="#e-lock"/></svg></i>'}<b>${it.name}</b>${it.sub ? `<em>${it.sub}</em>` : ''}${on ? '' : `<small>${it.hint}</small>`}</button>`; };
-    pane.innerHTML = `<div class="pf-preview" style="--banner:${banner().css}"><span class="pf-ic${banner().frame ? ' framed' : ''}" style="--frame:${frame()}"><img src="${url()}" alt=""></span><div><b>You</b><small>${icon().name} · ${banner().name} banner</small></div>
+    pane.innerHTML = `<div class="pf-preview" style="--banner:${banner().css}"><span class="pf-ic${banner().frame ? ' framed' : ''}${banner().id === 'champion' ? ' alive' : ''}" style="--frame:${frame()}"><img src="${url()}" alt=""></span><div><b>You</b><small>${icon().name} · ${banner().name} banner</small></div>
         <span class="pf-count">${ni + nb} of ${ICONS.length + BANNERS.length} unlocked</span></div>
       <p class="pf-note">Your icon and banner show on your side of the board and on the match intro. Win games, collect trophies, beat rivals and climb Adventure's Ascensions to unlock more. Every Ascension banner also frames your icon.</p>
       <h4 class="pf-h">Icons <small>${ni}/${ICONS.length}</small></h4>
@@ -11727,13 +12171,57 @@ if (window.__chess) window.__chess.DailyRun = DailyRun;
 
 // v5.7: the last capture in slow motion. The winning piece glides in, the victim trembles, then a boom.
 // crossed swords over a shield, in gold
-const VICTORY_EMB = `<div class="vs-emb"><img src="victory.webp" alt="" draggable="false"></div>`;
 // preload so the emblem is ready the moment a game is won
 new Image().src = 'victory.webp';
+// ---------- winning ----------
+// The last blow lands and everything stops. The enemy king goes over, slowly, and the camera goes to him. Then VICTORY, struck like a bell, and the rewards on the chords that follow.
+// Every time below is in ms from the blow. CHORDS: when the crown music ('win-crown') moves on, in ms from its first note; the last one is the big one.
+const Victory = (() => {
+  const FALL = 420, DOWN = 1150, CHORDS = [1700, 2350, 3000], SONG = 4600;
+  // the king tips over, away from the piece that hit him. His own picture is hidden, and a copy falls
+  function topple(s, from, slow, loser) {
+    const pc = pieceEls.find(c => c.s === s && G.pos.b[s] === (loser << 3) + K), [x, y] = xy(s), [fx] = from === undefined ? [x - 1] : xy(from), dir = fx > x || (fx === x && x > 3) ? -1 : 1;
+    const g = document.createElement('div'), im = document.createElement('i'); g.className = 'piece vic-king'; g.style.transform = `translate(${x * 100}%, ${y * 100}%)`;
+    im.style.backgroundImage = `url(${pieceUrl((loser << 3) + K)})`; g.append(im); pcLayer.append(g); if (pc) pc.el.style.visibility = 'hidden';
+    const room = pc ? .12 : .62, away = `${dir * 100 * (dir > 0 ? Math.min(room, 7 - x) : Math.min(room, x))}% 4%`, T = DOWN * slow;
+    im.style.transformOrigin = dir > 0 ? '66% 88%' : '34% 88%';
+    im.animate([{ rotate: '0deg', translate: '0 0', easing: 'ease-out' }, { rotate: `${dir * 9}deg`, translate: '0 0', offset: .3, easing: 'cubic-bezier(.6,0,.95,.55)' }, { rotate: `${dir * 88}deg`, translate: away, offset: .82, easing: 'ease-out' }, { rotate: `${dir * 79}deg`, translate: away, offset: .9, easing: 'ease-in' }, { rotate: `${dir * 87}deg`, translate: away }], { duration: T, delay: FALL, fill: 'both' });
+    return FALL + T * .82;
+  }
+  // show(done): the scene. square: where the enemy king is; boss: slower, and with a name
+  function show({ square, from, loser, boss, title, line, next, song }) {
+    const wrap = $('.board-wrap'), slow = boss ? 1.45 : 1, clocks = [], gid = G.gameId, later = (f, ms) => clocks.push(setTimeout(() => { if (G.gameId === gid && G.over) f(); else clear(); }, ms));
+    let hush = () => {}, over = false;
+    document.body.classList.add('vic-still');
+    const land = square >= 0 ? topple(square, from, slow, loser) : 300;
+    if (square >= 0) { const [x, y] = xy(square); wrap.style.transformOrigin = `${(x + .5) * 12.5}% ${(y + .5) * 12.5}%`; wrap.style.setProperty('--vx', (3.5 - x) * 4 + '%'); wrap.style.setProperty('--vy', (3.5 - y) * 6 + '%'); wrap.style.setProperty('--vic', land + 400 + 'ms'); wrap.classList.add('vic-near'); Sound.play('fell', land); }
+    const strike = land + (boss ? 800 : 450), el = document.createElement('div'); el.className = 'vic' + (boss ? ' boss' : '');
+    el.innerHTML = `<div class="vic-dark"></div><div class="vic-card"><img src="victory.webp" alt=""><h2>${esc(title)}</h2>${line ? `<p>${esc(line)}</p>` : ''}</div>`;
+    later(() => { document.body.append(el); hush = Sound.cue('win-crown'); App.buzz(90); wrap.classList.remove('vic-near'); document.body.classList.add('shaking'); }, strike);
+    later(() => document.body.classList.remove('shaking'), strike + 500);
+    later(() => leave(true), strike + CHORDS[0] - 180 + (boss ? 500 : 0));
+    later(song, strike + SONG);
+    setTimeout(() => { if (!over) ['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, skip)); }, 350);
+    function skip() { clear(); hush(); song(); leave(false); }
+    function clear() { clocks.forEach(clearTimeout); document.body.classList.remove('shaking', 'vic-still'); wrap.classList.remove('vic-near'); el.remove(); unhook(); }
+    function unhook() { over = true; ['pointerdown', 'keydown'].forEach(t => document.removeEventListener(t, skip)); }
+    function leave(staged) { unhook(); document.body.classList.remove('vic-still'); el.classList.add('go'); setTimeout(() => el.remove(), 450); next(staged); }
+  }
+  // the rewards on the result card come in one at a time, the total on the last chord
+  function stage(card, on) {
+    card.classList.toggle('staged', on); if (!on) return;
+    const rows = [...card.querySelectorAll('.rw-lines > div')], span = CHORDS[2] - CHORDS[0], list = rows.filter(r => !r.classList.contains('tot'));
+    list.forEach((r, i) => r.style.setProperty('--d', Math.round(300 + i * Math.min(260, (span - 420) / Math.max(1, list.length - 1))) + 'ms'));
+    card.querySelector('.rw-lines .tot')?.style.setProperty('--d', span + 'ms');
+  }
+  return { show, stage };
+})();
+
 const Finale = (() => {
   const SLOW = 950;
   function at(el, s, dur, ease) { const [x, y] = xy(s); el.style.transition = dur ? `transform ${dur}ms ${ease}` : 'none'; el.style.transform = `translate(${x * 100}%, ${y * 100}%)`; el._at = s; }
-  function play(fm, outcome) {
+  // onHit(square, from): a win goes on from the blow in Victory, so the king is not blown apart here
+  function play(fm, outcome, onHit) {
     if (S.anim === 'off' || !fm || !fm.m) return 0;
     const m = fm.m, wrap = $('.board-wrap'); if (!wrap) return 0;
     const to = m.power ? [m.to, m.b, m.a].find(v => typeof v === 'number' && v >= 0) : m.to;
@@ -11751,11 +12239,12 @@ const Finale = (() => {
     let vSq = -1;
     if (!m.power && m.captured) { vSq = (m.flags & 4) ? m.to + ((m.piece >> 3) === WHITE ? -8 : 8) : m.to;
       const g = document.createElement('div'); g.className = 'piece fin-victim'; g.style.backgroundImage = `url(${pieceUrl(m.captured)})`; at(g, vSq, 0); pcLayer.appendChild(g);
-      setTimeout(() => { g.classList.add('shatter'); setTimeout(() => g.remove(), 750); }, SLOW); }
+      setTimeout(() => { if (onHit && (m.captured & 7) === K) { g.remove(); return; } g.classList.add('shatter'); setTimeout(() => g.remove(), 750); }, SLOW); }
     // checkmate without a capture: the mated king takes the hit
     let hit = vSq >= 0 ? vSq : to;
     if (vSq < 0 && !m.power) { const k = G.pos.b.findIndex(p => p && (p & 7) === K && (p >> 3) !== (m.piece >> 3)); if (k >= 0) hit = k; }
     setTimeout(() => {
+      if (onHit) onHit(hit, m.power ? undefined : m.from);
       const b = document.createElement('div'); b.className = 'piece fin-boom'; at(b, hit, 0); pcLayer.appendChild(b); setTimeout(() => b.remove(), 1100);
       const f = document.createElement('div'); f.className = 'fin-flash ' + outcome; document.body.appendChild(f); setTimeout(() => f.remove(), 700);
       wrap.classList.remove('quake2'); void wrap.offsetWidth; wrap.classList.add('quake2'); setTimeout(() => wrap.classList.remove('quake2'), 600);
@@ -11772,10 +12261,10 @@ const Finale = (() => {
 const Juice = (() => {
   function slam(outcome, label, sub) {
     if ((S.anim === 'off')) return false;
-    const t = { win: ['VICTORY!', '#ffc83d'], loss: ['DEFEAT', '#ff4d3d'], draw: ['DRAW', '#cfd8d3'] }[outcome]; if (!t) return false;
+    const t = { loss: ['DEFEAT', '#ff4d3d'], draw: ['DRAW', '#cfd8d3'] }[outcome]; if (!t) return false;
     document.querySelectorAll('.vslam').forEach(e => e.remove());
     const el = document.createElement('div'); el.className = 'vslam ' + outcome; el.style.setProperty('--pc', t[1]); el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = `<div class="vs-band"></div>${outcome === 'win' ? VICTORY_EMB : ''}<div class="vs-t">${sub ? `<small>${esc(sub)}</small>` : ''}<b>${esc(label || t[0])}</b></div>`;
+    el.innerHTML = `<div class="vs-band"></div><div class="vs-t">${sub ? `<small>${esc(sub)}</small>` : ''}<b>${esc(label || t[0])}</b></div>`;
     document.body.appendChild(el); setTimeout(() => el.remove(), 1900);
     const wrap = $('.board-wrap');
     if (outcome === 'loss' && wrap) { wrap.classList.remove('quake2'); void wrap.offsetWidth; wrap.classList.add('quake2'); setTimeout(() => wrap.classList.remove('quake2'), 600); }

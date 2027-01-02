@@ -15,11 +15,12 @@ Piece sets (via Lichess, https://github.com/lichess-org/lila/tree/master/public/
     Carved Wood and Brass & Iron from Celtic (MIT); Sea Glass and Jade & Ruby from Spatial (MIT);
     Marble and Rose & Wine from Papercut (CC BY 4.0, changed: new colours, light and texture); Amethyst from Merida (GPLv2+)
 
-Music: every song is published on OpenGameArt under CC0 1.0 and was cut into a loop for this game.
+Music: the boss songs The Charge, Iron Crown, The Duel Waltz and Thorns, the boss entrances, the check and the victory fanfare were written for this game and are played by
+  VSCO 2: Community Edition, recordings of an orchestra by Versilian Studios, CC0 1.0. Every other song is published on OpenGameArt under CC0 1.0 and was cut into a loop for this game.
   RandomMind - "Medieval: The Bard's Tale", "Medieval: The Old Tower Inn", "Medieval: Victory Theme"; MintoDog - "Jazzy Battle Theme", "Great Labyrinth"; Umplix - "Battle! (Rocky Cliffs)";
-  Eldritch Grim - "Call to Battle", "Death to the King"; skrjablin - "A Clockwork"; nene - "Beautiful Forest"; Tozan - "Mysterious Sparrow Lake"; HaelDB - "Creepy Forest"; SpringySpringo - "Bossa Shop Theme";
-  Trex0n - "A Small Fire Will Do"; itsKiwiVT_ - "Pondering Possible Puzzle Permutations"; Chester01 - "Epic Combat"; nightm4re - "Viking March"; iamoneabe - "King Crumble"; G_P - "Boss_Koto";
-  Emma_MA - "Determined Pursuit"; northivanastan - "Death Waltz"; SkyleTheFrench - "An Untold Legend"; HoliznaCC0 - "City In The Rearview", "Puppy Love", "Sleep", "Dancing".
+  Eldritch Grim - "Call to Battle", "Death to the King", "Epic Trial"; skrjablin - "A Clockwork"; nene - "Beautiful Forest"; Tozan - "Mysterious Sparrow Lake"; HaelDB - "Creepy Forest"; SpringySpringo - "Bossa Shop Theme";
+  Trex0n - "A Small Fire Will Do"; itsKiwiVT_ - "Pondering Possible Puzzle Permutations"; Chester01 - "Epic Combat"; nightm4re - "Viking March"; iamoneabe - "King Crumble";
+  Emma_MA - "Determined Pursuit"; SkyleTheFrench - "An Untold Legend"; HoliznaCC0 - "City In The Rearview", "Puppy Love", "Sleep", "Dancing".
 
 Sound effects: Kenney (kenney.nl), SFX Kit by Wyzowl, and recordings shared on OpenGameArt and Freesound, all CC0 1.0.
 
