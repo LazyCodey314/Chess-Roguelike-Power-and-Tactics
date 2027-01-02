@@ -1,6 +1,6 @@
 // Chess Roguelike service worker. The page, its sounds and everything that belongs to one version: network first, the copy only when offline.
 // Pictures that never change under their name, fonts and the chess engine: the copy at once, and a fresh one is fetched for next time.
-const CACHE = 'chess2-v7-3-0', KEEP = 'chess2-pictures';
+const CACHE = 'chess2-v7-3-1', KEEP = 'chess2-pictures';
 const STEADY = /\/play\/(scenes|portraits|pieces|icons|banners|events|menu|flora|fonts|sf)\/|\/boards\/(?!thumbs)|\/map\/(walk\/|ground|act)/;
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'play/', 'manifest.webmanifest', 'icon-192.png']).catch(() => {}))); });
 self.addEventListener('activate', e => e.waitUntil(Promise.all([self.clients.claim(), caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('chess2-') && k !== CACHE && k !== KEEP).map(k => caches.delete(k))))])));   // older versions leave nothing behind

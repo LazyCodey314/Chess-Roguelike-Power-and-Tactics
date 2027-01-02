@@ -61,6 +61,7 @@ Chess Roguelike installs like an app: its own icon, full screen, no browser bar,
 This is a playtest and every message is read. Press the **feedback** button beside the board in the game, or [open an issue](https://github.com/LazyCodey314/Chess-Roguelike-Power-and-Tactics/issues/new/choose) (bug report or idea).
 
 ## What's new
+- **7.3.1**: notes from a playtest. 3,865 opening names, fairer trophies, clearer power tiles, and a fixed move list.
 - **7.3.0**: the optimization update. A lighter map, menu, battles and events, a faster start, and less work for the battery.
 - **7.2.1**: the choice you make stays put and the others evaporate.
 - **7.2.0**: boss entrances, an orchestra for the boss fights that grows with the battle, a real victory scene, a 3D picture for every event, nine enemy formations, a longer map with footprints, 16 new totems, power demos and a reward for Ascension 5.

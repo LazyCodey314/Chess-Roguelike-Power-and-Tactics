@@ -704,7 +704,7 @@ body[data-scene="day"] .scene .vignette { background: radial-gradient(ellipse 62
 .ms.sel { box-shadow: inset 0 0 0 3px #ffd36b; background: #e9cf7f; }
 .tray { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-height: 46px; background: var(--tile); border-radius: 10px; padding: 4px 8px; cursor: pointer; }
 .tray .tl { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-right: 4px; }
-.tray .tnote { font-size: 12px; color: var(--faint); }
+.tray .tnote { font-size: 12px; color: #aab09c; }
 .tp { border: none; background: transparent; width: 40px; height: 40px; padding: 0; border-radius: 8px; cursor: pointer; }
 .tp img { width: 100%; height: 100%; }
 .tp.sel { background: rgba(255,211,107,.3); box-shadow: inset 0 0 0 2px #ffd36b; }
@@ -1936,7 +1936,7 @@ body[data-arena="rose"] .board-wrap .frame::before { content: ''; position: abso
 .pf-bn { width: 100%; height: 52px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
 .pf-up { width: 78px; height: 78px; border-radius: 12px; display: grid; place-items: center; font-size: 24px; background: #2a3a30; border: 2px dashed #d9a441; }
 .pf-t.locked img, .pf-t.locked .pf-bn, .pf-t.locked .pf-up { filter: grayscale(1) brightness(.4); }
-.pf-t.locked b { opacity: .6; }
+.pf-t.locked b { opacity: .85; }
 .pf-lock { position: absolute; top: 6px; right: 6px; font-style: normal; font-size: 12px; }
 @media (max-width: 640px) { .pf-grid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); } .pf-t img, .pf-up { width: 46px; height: 46px; } .pf-grid.banners { grid-template-columns: 1fr 1fr; } .pf-ic { width: 58px; height: 58px; } .pf-count { display: none; } }
 
@@ -2456,6 +2456,15 @@ body.vic-still::after { content: ""; position: fixed; inset: 0; z-index: 125; po
 body.covered :is(.leaves i, .dapple, #bFeedback2, .pw::after), body.in-menu :is(#bFeedback2, .pw::after), body.vic-still :is(.leaves i, .dapple), body.over-map .pmap :is(.halo, .pm-eyes, .pm-fog, .pm-lamp) { animation-play-state: paused !important; }
 /* long lists: what is not in view is not worked out */
 .cl { content-visibility: auto; contain-intrinsic-size: auto 210px; } .pf-t { content-visibility: auto; contain-intrinsic-size: auto 110px; }
+
+/* ---------- v7.3.1: READY sits beside the picture, never on it; four powers stand two by two ---------- */
+.pw-mine .pw.go::before { font-size: 7.5px; letter-spacing: .02em; line-height: 12px; top: 3px; left: 3px; padding: 0 3px; }
+.powerbar:not(.many) .pw-mine:has(> .pw:nth-child(4):last-child) .pw { flex-basis: 40%; }
+.how-adv[hidden] { display: none; }
+/* words on a banner stay readable whatever the picture is */
+.pf-count { background: rgba(8,14,10,.78); color: #f3ecd8; }
+.pf-preview > span small, .pf-preview > span b { text-shadow: 0 1px 2px #000, 0 0 8px rgba(0,0,0,.9); }
+@media (max-width: 640px) { .themes .opt { font-size: 11.5px; letter-spacing: -.01em; } }
 </style>
 </head>
 <body>
@@ -2685,7 +2694,7 @@ body.covered :is(.leaves i, .dapple, #bFeedback2, .pw::after), body.in-menu :is(
           <div class="row"><label>Board</label><div class="themes" data-key="theme"></div></div>
           <div class="row"><label>Your totem <em>stands for you on the Adventure map; a run keeps the one it started with</em></label><div class="tt-pick" id="totemPick"></div></div>
           <div class="row"><label>Board size</label>
-            <div class="sound-row"><input type="range" class="slider" id="bsize" min="320" max="1200"><button class="mini" id="bfit"><svg><use href="#i-expand"/></svg>Fit</button></div></div>
+            <div class="sound-row"><input type="range" class="slider" id="bsize" aria-label="Board size" min="320" max="1200"><button class="mini" id="bfit"><svg><use href="#i-expand"/></svg>Fit</button></div></div>
           <div class="row"><label>Animation</label><div class="seg pills" data-key="anim">
             <button class="opt" data-v="off">Off</button><button class="opt" data-v="fast">Fast</button><button class="opt" data-v="normal">Smooth</button></div></div>
           <div class="row"><label>Move with</label><div class="seg pills" data-key="input">
@@ -5321,8 +5330,17 @@ const Coach = (() => {
 const TYPE_CH = ' PNBRQK';
 
 // ---------- version + changelog ----------
-const VERSION = '7.3.0';
+const VERSION = '7.3.1';
 const CHANGELOG = [
+  { v: '7.3.1', date: '2 Jan 2027', title: 'Playtest Notes', items: [
+    'Classic games now know 3,865 openings by name instead of about 90',
+    'Untouchable Queen needs a queen, Last Ones Standing needs an army to lose, and Idol Collector counts only totems you earned. Trophies you already have stay yours',
+    'The READY label no longer covers the picture of a power, and four powers stand two by two',
+    'The camp drops its beginner rules after the first act, and the map stops promising a merchant once the last one is behind you',
+    'Clearer text on locked profile icons and in the camp, and the board size slider has a name for screen readers',
+    'Names on banners are easier to read, and Pass & Play says who is playing',
+    'Fixed: changing the pieces after going back to camp could break the screen behind it',
+  ] },
   { v: '7.3.0', date: '2 Jan 2027', title: 'Smooth Running', items: [
     'The whole game runs lighter: the menu, the map, every battle and every event',
     'The Adventure map opens without a pause, and your totem walks it smoothly on slower computers too',
@@ -7351,6 +7369,12 @@ const RESULT_TEXT = { 'opponent left': 'your opponent left the match', checkmate
   'threefold repetition': 'by threefold repetition', 'fivefold repetition': 'by fivefold repetition', '50-move rule': 'by the 50-move rule',
   '75-move rule': 'by the 75-move rule', resignation: 'by resignation', timeout: 'on time', 'timeout vs insufficient material': 'time ran out, but the opponent cannot checkmate',
   agreement: 'by agreement', 'king captured': 'by capturing the king', 'no moves': 'no moves left' };
+// the common openings come with the game; the full book (3,865 names, lichess-org/chess-openings, public domain) is fetched with the first move of a standard game
+let bookAsked = false;
+function learnOpenings() {
+  if (bookAsked) return; bookAsked = true;
+  fetch('openings.txt').then(r => r.ok ? r.text() : '').then(t => { for (const l of t.split('\n')) { const [moves, name] = l.split('|'); if (name && !OPENINGS[moves]) OPENINGS[moves] = name; } }).catch(() => { bookAsked = false; });
+}
 function renderMoves() {
   const box = $('#moves'); let html = '';
   const cur = G.view === null ? G.hist.length - 1 : G.view;
@@ -7366,7 +7390,7 @@ function renderMoves() {
   });
   const cell = t => !t ? '<span class="mv">…</span>' : `<span class="mturn">${t.idx.map(j => `<span class="mv${j === cur ? ' cur' : ''}" data-i="${j}">${sanHtml(G.hist[j])}</span>`).join(' ')}</span>`;
   rows.forEach((r, n) => { html += `<div class="mrow"><span class="mnum">${n + 1}.</span>${cell(r.w)}${r.b ? cell(r.b) : '<span></span>'}</div>`; });
-  if (G.over) html += `<div class="result-row"><b>${G.result.replace('1/2-1/2', '½–½').replace('-', '–')}</b>${G.endTitle} · ${RESULT_TEXT[G.reason] || G.reason}</div>`;
+  if (G.over && G.result) html += `<div class="result-row"><b>${G.result.replace('1/2-1/2', '½–½').replace('-', '–')}</b>${G.endTitle} · ${RESULT_TEXT[G.reason] || G.reason}</div>`;
   box.innerHTML = html;
   const curEl = box.querySelector('.mv.cur');
   // scroll only the move list itself: scrollIntoView would also scroll the page (on phones the list sits below the board)
@@ -7375,8 +7399,8 @@ function renderMoves() {
     if (er.top < br.top) box.scrollTop -= br.top - er.top; else if (er.bottom > br.bottom) box.scrollTop += er.bottom - br.bottom; }
   const sans = G.hist.slice(0, cur + 1).map(h => h.san.replace(/[+#]/g, ''));
   let name = '';
-  if (G.startFen === E.START_FEN)
-    for (let n = Math.min(sans.length, 20); n > 0; n--) { const k = sans.slice(0, n).join(' '); if (OPENINGS[k]) { name = OPENINGS[k]; break; } }
+  if (G.startFen === E.START_FEN && sans.length) { learnOpenings();
+    for (let n = Math.min(sans.length, 20); n > 0; n--) { const k = sans.slice(0, n).join(' '); if (OPENINGS[k]) { name = OPENINGS[k]; break; } } }
   if (G.view === null && name) G.openingName = name;
   $('#opening').textContent = G.puzzle ? G.puzzle.tip : G.view === null ? (G.openingName || (G.hist.length ? '' : 'Starting position')) : name;
 }
@@ -7399,6 +7423,7 @@ function gameInfoText() {
   const tc = !G.clockOn ? 'No clock' : (G.inc ? `${G.baseMin} min + ${G.inc / 1000}s` : `${G.baseMin} min`);
   const v = G.net ? `Online · ${PVP_FMT[G.net.cfg.fmt].name}` : G.daily ? `Daily #${G.daily.n}` : G.adventure ? `Adventure · Act ${ADV.act + 1}` : G.campaign ? `Campaign ${CAMP.stage + 1}/${CAMPAIGN.length}` : isPowers() ? 'Powers' : 'Classic';
   if (G.net) return `vs ${botLabel()[0]} · ${v} · ${tc}`;
+  if (G.hot) return `White vs Black · Pass & Play · ${v} · ${tc}`;
   return G.mode === 'bot' ? `vs ${botLabel()[0]} (${botLabel()[1]}) · ${v} · ${tc}` : `Two players · ${tc}`;
 }
 function renderControls() {
@@ -10009,7 +10034,7 @@ function advShowMap() {
     ov.innerHTML = `<div class="map-wrap"><div class="map-head"><img class="act-em" src="map/act${ADV.act + 1}.webp" alt=""><div><b>${act.name}</b><small>Act ${ADV.act + 1} of 3${ADV.asc ? ` · Ascension ${ADV.asc}` : ''} · ${boss.name} waits at the end</small></div>
       <span class="goldtag"><svg><use href="#i-coin"/></svg>${ADV.gold}</span>${advLifeTag()}</div>
       <div class="map-scroll">${view.html}</div>
-      <div class="map-foot"><p class="map-hint">${ADV.over ? 'This run is over.' : ADV.next !== null && advNode() && isBattle(advNode().t) ? 'Your next stop is chosen. Set up your army and fight.' : 'Pick a glowing stop and follow the road. Every route passes a merchant sooner or later.'}</p>
+      <div class="map-foot"><p class="map-hint">${ADV.over ? 'This run is over.' : ADV.next !== null && advNode() && isBattle(advNode().t) ? 'Your next stop is chosen. Set up your army and fight.' : 'Pick a glowing stop and follow the road.' + (advShopAhead() > 0 ? ' Every route passes a merchant sooner or later.' : '')}</p>
       <div class="map-legend">${['fight', 'elite', 'event', 'shop', 'treasure', 'rest'].map(t => `<span>${sheetPic('stops', t)}${NODE[t].name}</span>`).join('')}</div>
       <div class="map-btns"><button type="button" id="mapMenu">Menu</button><button type="button" class="primary" id="mapArmy">${ADV.next !== null && advNode() ? 'To your army ›' : 'View your army'}</button></div></div></div>`;
     MapArt.show(ov.querySelector('.map-land'), view.L).catch(e => console.error('[map]', e));
@@ -10267,6 +10292,7 @@ function renderCamp() {
   const st = advStage(), ch = CHARS[st.id];
   $('#advStage').textContent = `${ADV.daily ? `Daily Run ${ADV.daily} · ` : ''}${ADV.asc ? `Ascension ${ADV.asc} · ` : ''}Act ${ADV.act + 1} of 3 · ${ACTS[ADV.act].name} · ${ADV.wins} won · ${ADV.earned} gold earned`;
   document.body.dataset.act = ADV.act; renderMap();
+  $('.how-adv').hidden = ADV.act > 0 || ascReached() > 0;   // the rules are for newcomers
   let path = $('#advPath'); if (!path) { path = document.createElement('div'); path.id = 'advPath'; path.hidden = true; $('.adv-top').after(path); }
   path.innerHTML = '';
   $('#advGold').innerHTML = `<svg><use href="#i-coin"/></svg>${ADV.gold}`;
@@ -11355,10 +11381,11 @@ function evalTrophies(outcome, reason) {
   if (win && !G.net && G.charId) TRO.beaten[G.charId] = 1;
   const moves = mine.filter(h => !h.move.power).length, end = G.hist[G.hist.length - 1], left = G.pos.b.reduce((n, x) => n + (x && x >> 3 === G.player ? 1 : 0), 0);
   const tookKing = win && reason === 'king captured' && end && !end.move.power ? G.pos.b[end.move.to] & 7 : 0;
+  const began = boardAt(0).b.filter(x => x && x >> 3 === G.player), hadQ = began.includes(Qc) || G.hist.some(h => h.mover === G.player && (h.move.promo & 7) === Q);
   const has = {
     first: win, classic: win && !isPowers() && !G.adventure, powers: win && isPowers(),
     mate: win && reason === 'checkmate', regicide: win && reason === 'king captured', quick: win && mine.length <= 20 && ['checkmate', 'king captured'].includes(reason),
-    queen: win && mine.length >= 25 && !lostQ, combo: win && used.size >= 3,
+    queen: win && mine.length >= 25 && hadQ && !lostQ, combo: win && used.size >= 3,
     boom: mine.some(h => h.move.power === 'boom' && h.blown && h.blown.length >= 3), rewind: win && !!(G.stats && G.stats.rewinds),
     time: win && reason === 'timeout', pure: win && !G.net && rating >= 1500 && !G.assisted, giant: win && !G.net && rating >= 1800,
     keeper: win && G.charId === 'keeper', leafy: win && G.charId === 'leafy', god: win && isGod(), collect: Object.keys(TRO.beaten).length >= 10,
@@ -11370,8 +11397,8 @@ function evalTrophies(outcome, reason) {
     w25: TRO.wins >= 25, w100: TRO.wins >= 100, all20: Object.keys(TRO.beaten).length >= 20, streak7: !!G.daily && DAILY.streak >= 7,
     blink: win && moves > 0 && moves <= 10 && reason !== 'timeout' && reason !== 'resignation' && !(G.adventure && G.advMoves0), nopower: win && !G.net && isPowers() && G.myPowers.some(k => !isRelic(k)) && !used.size,
     pawnking: tookKing === P, horse: tookKing === N, diy: tookKing === K, under: win && G.hist.some(h => h.mover === G.player && h.move.promo && (h.move.promo & 7) !== Q),
-    back: win && !G.net && G.evalHist.some(e => e && e.depth >= 6 && (G.player === WHITE ? e.cp : -e.cp) <= -500), bare: win && left <= 3,
-    ...advTrophies(win), asc3: !!(G.adventure && ADV.champion && ADV.asc >= 3), idols: Object.keys(TOTEMS).filter(k => !lookLocked('totem', k)).length >= 10
+    back: win && !G.net && G.evalHist.some(e => e && e.depth >= 6 && (G.player === WHITE ? e.cp : -e.cp) <= -500), bare: win && left <= 3 && began.length >= 6,
+    ...advTrophies(win), asc3: !!(G.adventure && ADV.champion && ADV.asc >= 3), idols: Object.keys(LOOK_LOCK.totem).filter(k => !lookLocked('totem', k)).length >= 10
   };
   const fresh = TROPHIES.filter(t => has[t.id] && !TRO.got[t.id]);
   for (const t of fresh) TRO.got[t.id] = Date.now();
@@ -11977,7 +12004,7 @@ if (/[?&]daily\b/.test(location.search)) {
   setTimeout(() => { Sound.init(); dailyRun = true; $('#menu').classList.remove('on'); startGame(false); }, 300);
 } else if (S.seen !== VERSION) setTimeout(showNews, 350);
 // console helper for testing: __chess.loadFen('<fen>')
-window.__chess = { POWERS_: POWERS, isRelic, runBotActions, powerTargetsFor, boardAt, forSearch, Totem, KITS, advKit, Hustle, BOSS_POOL, advBoss, MapArt, Chalk, Duel, get Battles() { return Battles; }, advDue, advSavedBattle, advMakeFoeArmy, advFreeCapture, EVENTS, advEvent, advDebt, Arena, Unmask, Stats, Dev, advShowMap: () => advShowMap(), advMakeMap: (a, asc) => advMakeMap(a, asc), ASCENSIONS, ascUnlocked, Profile: () => Profile, advFoePowers: () => advFoePowers(), advStage: () => advStage(), setAdv: o => Object.assign(ADV, o), drawWeighted, rarityOf, RARITY, offerReward, renderPieces, renderMarks, renderCards, renderMoves, renderControls, renderPowerBar, renderAll, makeStockfish, SFBot, TRO: () => TRO, evalTrophies, renderTrophies, Net, PVP_POOL, audioStates: () => AUDIO_CTXS.map(c => c.state), openHelp, dailySpec, askYesNo, openFeedback, feedbackInfo, Brain, Talk, VOICES, G, S, E, Sound, SF, Music, Chat, endGame, ADV: () => ADV, Coach, openCamp, advResult, requestEval, commit, startGame, displayBoard, armPower, usePower, powerTargets, CAMP: () => CAMP, POWERS, CHARS,
+window.__chess = { AI: BOTAI, isRelic, runBotActions, powerTargetsFor, boardAt, forSearch, Totem, KITS, advKit, Hustle, BOSS_POOL, advBoss, MapArt, Chalk, Duel, get Battles() { return Battles; }, advDue, advSavedBattle, advMakeFoeArmy, advFreeCapture, EVENTS, advEvent, advDebt, Arena, Unmask, Stats, Dev, advShowMap: () => advShowMap(), advMakeMap: (a, asc) => advMakeMap(a, asc), ASCENSIONS, ascUnlocked, Profile: () => Profile, advFoePowers: () => advFoePowers(), advStage: () => advStage(), setAdv: o => Object.assign(ADV, o), drawWeighted, rarityOf, RARITY, offerReward, renderPieces, renderMarks, renderCards, renderMoves, renderControls, renderPowerBar, renderAll, makeStockfish, SFBot, TRO: () => TRO, evalTrophies, renderTrophies, Net, PVP_POOL, audioStates: () => AUDIO_CTXS.map(c => c.state), openHelp, dailySpec, askYesNo, openFeedback, feedbackInfo, Brain, Talk, VOICES, G, S, E, Sound, SF, Music, Chat, endGame, ADV: () => ADV, Coach, openCamp, advResult, requestEval, commit, startGame, displayBoard, armPower, usePower, powerTargets, CAMP: () => CAMP, POWERS, CHARS,
   pieceEls: () => pieceEls, loadFen(fen) {
   G.searchId++; G.acting = false; G.pos = new E.Position(fen, G.pos.rules); G.startFen = fen; G.hist = []; G.pages = []; turnPage(); G.legal = G.pos.legal(); G.over = false;
   G.view = null; G.premoves = []; G.openingName = ''; G.eval = null; G.evalHist = []; clearSelection(); replaceAllPieces(); renderAll({ instant: true }); requestEval();
